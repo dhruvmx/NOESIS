@@ -1,0 +1,530 @@
+.graphPage {
+  background: var(--white);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  --gr: #f8f8fb;
+}
+.graphCenter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.graphTools,
+.graphZoom,
+.gLegend,
+.gRow,
+.gBar,
+.nodeActions,
+.graphPills,
+.gOptions,
+.gRailHead,
+.gSearch,
+.gOptions label,
+.gTags {
+  display: flex;
+  align-items: center;
+}
+.graphTools {
+  padding: 13px 20px;
+  gap: 16px;
+}
+.gRow {
+  gap: 3px;
+}
+.graphPage svg {
+  height: 16px;
+  width: 16px;
+  flex: none;
+}
+.graphPage .ic {
+  width: 31px;
+  height: 31px;
+  min-height: 31px;
+}
+.graphTools .gRow {
+  margin-left: auto;
+}
+.gSearch {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  gap: 8px;
+  color: var(--dim);
+  width: min(260px, 46%);
+  min-width: 0;
+}
+.gSearch:focus-within {
+  border-color: var(--action);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+.gSearch input {
+  border: 0;
+  background: none;
+  outline: none;
+  min-width: 0;
+  font-size: 13.5px;
+  padding: 8px 0;
+  color: var(--ink);
+}
+.gSearch input::placeholder {
+  color: var(--dim);
+}
+.graphPage small,
+.graphPage p {
+  color: var(--dim);
+}
+.graphPage small {
+  font-size: 12.5px;
+}
+.gOptions,
+.graphPills {
+  padding: 0 20px 9px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.gOptions label {
+  margin: 0;
+  gap: 8px;
+  font-size: 13px;
+}
+.gOptions select {
+  padding: 6px;
+  font-size: 13px;
+}
+.gOptions input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--action);
+}
+.graphPills button,
+.gTags button {
+  background: var(--tint);
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  min-height: 27px;
+}
+.graphPills button svg {
+  width: 12px;
+}
+.graphPills button:last-child {
+  background: none;
+  color: var(--dim);
+}
+.networkStage {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+.networkMap {
+  position: absolute;
+  inset: 0 0 36px;
+}
+.networkMap canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  display: block;
+  outline-offset: -3px;
+}
+.networkMap canvas.hoverPoint {
+  cursor: pointer;
+}
+.networkMap canvas:active {
+  cursor: grabbing;
+}
+.graphZoom {
+  position: absolute;
+  bottom: -35px;
+  right: 18px;
+  border-radius: 9px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  gap: 3px;
+  padding: 3px;
+}
+.graphZoom .scalePercent {
+  font-size: 12px;
+  min-width: 44px;
+}
+.graphZoom .ic:first-child {
+  margin-right: 6px;
+}
+.graphEmpty,
+.arranging {
+  position: absolute;
+  top: 42%;
+  width: 100%;
+  text-align: center;
+  color: var(--dim);
+  pointer-events: none;
+}
+.graphEmpty button {
+  pointer-events: auto;
+}
+.gLegend {
+  gap: 6px;
+  padding: 8px 14px 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+.gLegend button {
+  padding: 5px 8px;
+  color: var(--dim);
+  gap: 6px;
+}
+.gLegend button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--purple);
+}
+.gLegend i,
+.gList i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.graphRail {
+  width: clamp(259px, 20vw, 324px);
+  flex: none;
+  border-left: 1px solid var(--line);
+  overflow: auto;
+  background: var(--white);
+  overscroll-behavior: contain;
+}
+.gRailHead {
+  border-bottom: 1px solid var(--line);
+  gap: 9px;
+  padding: 9px 15px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--white);
+}
+.gRailHead > button:not(.ic) {
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--dim);
+  gap: 7px;
+}
+.gRailHead > button.active {
+  background: var(--tint);
+  color: var(--purple);
+}
+.gRailHead .ic {
+  margin-left: auto;
+}
+.gBar {
+  justify-content: space-between;
+  gap: 5px;
+}
+.graphRail h3 {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  font-weight: 650;
+  margin: 0;
+}
+.graphRail h3 small,
+.graphRail h4 small {
+  font-weight: 450;
+  margin-left: 5px;
+}
+.graphRail p {
+  font-size: 13px;
+  line-height: 1.56;
+}
+.activity {
+  padding: 19px 17px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.activity .gRow {
+  gap: 0;
+}
+.activity .gRow > button {
+  font-size: 12px;
+}
+.activity .ic {
+  width: 25px;
+}
+.activity .gBar {
+  flex-wrap: wrap;
+}
+.activity h3 span {
+  color: var(--purple);
+}
+.gCal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px 0;
+  margin: 14px 0 12px;
+  font-size: 12px;
+  text-align: center;
+}
+.gCal > span {
+  color: var(--dim);
+  font-weight: 590;
+  font-size: 11px;
+  line-height: 22px;
+}
+.gCal button {
+  border-radius: 50%;
+  width: 30px;
+  min-height: 30px;
+  justify-self: center;
+  position: relative;
+}
+.gCal button:disabled {
+  color: var(--dim);
+  opacity: 1;
+  font-weight: 400;
+}
+.gCal button.hasItems {
+  color: var(--purple);
+  font-weight: 680;
+}
+.gCal button.hasItems:after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: calc(50% - 2px);
+  bottom: 2px;
+  background: currentColor;
+  border-radius: 50%;
+  width: 4px;
+  height: 4px;
+}
+.gCal button[aria-current="date"] {
+  background: var(--tint);
+  color: var(--purple);
+}
+.gCal button[aria-pressed="true"] {
+  background: var(--action);
+  color: white;
+}
+.activity > small,
+.nodeInfo .gBar small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.activity > small svg {
+  width: 14px;
+}
+.tagBrowser,
+.nodeInfo,
+.gList {
+  padding: 16px 18px 12px;
+}
+.tagBrowser .gBar,
+.gList .gBar {
+  margin-bottom: 11px;
+}
+.tagBrowser input {
+  margin-bottom: 8px;
+}
+.graphRail .tagEntry,
+.gList > button {
+  font-size: 13px;
+  justify-content: start;
+  padding: 7px 6px;
+  text-align: left;
+  line-height: 1.4;
+  gap: 9px;
+  font-weight: 480;
+  width: 100%;
+  border-radius: 5px;
+}
+.graphRail .tagEntry span,
+.gList button span,
+.gNeighbor span {
+  flex: 1;
+  min-width: 0;
+}
+.tagEntry svg {
+  width: 14px;
+  color: var(--dim);
+}
+.tagEntry small,
+.gList button small {
+  font-variant-numeric: tabular-nums;
+}
+.tagEntry[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--purple);
+}
+.gSample {
+  font-size: 13px;
+  padding: 10px;
+  margin: 0 5% 18px;
+  width: 90%;
+  color: var(--purple);
+  justify-content: start;
+  border: 1px solid var(--line);
+}
+.gSample svg:last-child {
+  margin-left: auto;
+}
+.nodeInfo h3 {
+  margin: 13px 0 6px;
+  font-size: 20px;
+}
+.nodeInfo blockquote {
+  margin: 15px 0;
+  font:
+    16px/1.5 Georgia,
+    serif;
+}
+.gTags,
+.nodeActions {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.nodeActions .primary {
+  margin-right: auto;
+  padding: 7px 10px;
+  font-size: 13px;
+  gap: 4px;
+}
+.nodeInfo section {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.nodeInfo h4 {
+  font-size: 14px;
+  margin: 14px 0 8px;
+}
+.gNeighbor,
+.gText {
+  font-size: 13px;
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+  padding: 7px 3px;
+  line-height: 1.45;
+  align-items: start;
+}
+.gText {
+  color: var(--purple);
+  align-items: center;
+}
+.gNeighbor svg {
+  color: var(--dim);
+  margin-top: 1px;
+}
+.gNeighbor small {
+  display: block;
+  font-size: 12px;
+  font-weight: 440;
+  margin-top: 3px;
+}
+.graphScrim {
+  display: none;
+}
+@media (max-width: 1200px) {
+  .networkCount {
+    display: none;
+  }
+  .graphTools .gSearch {
+    width: min(60%, 250px);
+  }
+}
+@media (max-width: 979px) {
+  .graphRail {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 3;
+    width: min(92%, 305px);
+    box-shadow: -8px 0 26px #21213714;
+  }
+  .graphScrim,
+  .graphScrim:hover:not(:disabled) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+    background: #22233222;
+    z-index: 2;
+  }
+  .gLegend {
+    justify-content: center;
+  }
+  .gLegend button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) {
+  .graphTools {
+    padding: 12px;
+    gap: 5px;
+  }
+  .graphTools .gSearch {
+    flex: 1;
+  }
+  .gLegend {
+    gap: 1px 4px;
+    padding: 8px 8px 10px;
+  }
+  .gLegend button {
+    padding: 4px 5px;
+    min-height: 28px;
+  }
+  .graphZoom {
+    right: calc(50% - 97px);
+  }
+  .gOptions,
+  .graphPills {
+    padding: 0 12px 6px;
+  }
+  .graphPills {
+    gap: 4px;
+  }
+}
+@media (max-height: 530px) {
+  .graphCenter {
+    overflow: auto;
+  }
+  .networkStage {
+    flex: none;
+    height: 340px;
+  }
+}
+.graphRail h3 small,
+.graphRail h4 small {
+  display: inline;
+}
+.graphRail:focus {
+  outline: none;
+}
+.graphRail:focus-visible {
+  outline: 2px solid var(--outline);
+  outline-offset: -3px;
+}
+@media (max-width: 979px) {
+  .gRailHead .ic,
+  .gRailHead > button:not(.ic) {
+    min-height: 38px;
+  }
+}
+.networkStage {
+  overflow: hidden;
+}
+.networkMap {
+  bottom: 43px;
+}
+.networkMap .graphZoom {
+  bottom: -41px;
+}

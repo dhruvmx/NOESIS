@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Network,
   Compass,
   MessageSquareQuote,
   Layers,
@@ -82,6 +83,8 @@ import { useWorkspace } from "./storage";
 import "./style.css";
 import "./reader.css";
 
+const Graph = lazy(() => import("./Graph"));
+const GraphExample = lazy(() => import("./GraphExample"));
 const Ask = lazy(() => import("./Ask"));
 const Discovery = lazy(() => import("./Discovery"));
 type Dialog = {
@@ -92,6 +95,7 @@ type Dialog = {
   link?: Link;
 };
 const headings: Record<ModalName, string> = {
+  graphExample: "Explore a connected project",
   example: "Check a citation across editions",
   note: "New note",
   file: "Import a file",
@@ -129,6 +133,7 @@ const startView = (): View => (window.innerWidth < 768 ? "List" : "Canvas");
 const choices = [
   ["Canvas", LayoutDashboard],
   ["List", List],
+  ["Graph", Network],
   ["Brief", FileText],
 ] as const;
 const commands = [
@@ -187,23 +192,29 @@ function App({ remote }: { remote?: Remote }) {
     canUndo,
     canRedo,
   } = useWorkspace(remote);
+  const [entry, focusEntry] = useState("");
   const [view, go] = useState<View>(() =>
-      !remote && new URLSearchParams(location.search).has("ask")
-        ? "Ask"
-        : !remote && new URLSearchParams(location.search).has("discover")
-          ? "Discover"
-          : startView(),
+      !remote && new URLSearchParams(location.search).has("graph")
+        ? "Graph"
+        : !remote && new URLSearchParams(location.search).has("ask")
+          ? "Ask"
+          : !remote && new URLSearchParams(location.search).has("discover")
+            ? "Discover"
+            : startView(),
     ),
     [group, choose] = useState(""),
     [nav, sidebar] = useState(window.innerWidth >= 1050),
     [modal, setModal] = useState<Dialog | undefined>(() =>
-      !remote && new URLSearchParams(location.search).get("example") === "pdf"
-        ? { name: "example" }
-        : undefined,
+      !remote && new URLSearchParams(location.search).get("example") === "graph"
+        ? { name: "graphExample" }
+        : !remote &&
+            new URLSearchParams(location.search).get("example") === "pdf"
+          ? { name: "example" }
+          : undefined,
     );
   const [previewId, preview] = useState("");
   useEffect(() => {
-    if (location.search === "?example=pdf")
+    if (["?example=pdf", "?example=graph"].includes(location.search))
       window.history.replaceState(null, "", location.pathname);
   }, []);
   const [query, search] = useState(""),
@@ -256,7 +267,8 @@ function App({ remote }: { remote?: Remote }) {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => tell(""), 3300);
   }
-  function viewPage(v: View, g = "") {
+  function viewPage(v: View, g = "", itemId = "") {
+    focusEntry(itemId);
     choose(g);
     go(v);
     close();
@@ -431,6 +443,17 @@ function App({ remote }: { remote?: Remote }) {
   function content(): ReactNode {
     if (!name) return;
     switch (name) {
+      case "graphExample":
+        return (
+          <Suspense fallback={<p>Opening example…</p>}>
+            <GraphExample
+              open={(x) => {
+                create(x);
+                viewPage("Graph");
+              }}
+            />
+          </Suspense>
+        );
       case "example":
         return (
           <Example
@@ -538,6 +561,11 @@ function App({ remote }: { remote?: Remote }) {
             <Reader
               {...shared}
               readOnly={readOnly || !!modal?.temporary}
+              graph={
+                modal?.temporary
+                  ? undefined
+                  : () => viewPage("Graph", "", current.id)
+              }
               b={modal?.box}
               i={current}
               add={add}
@@ -752,6 +780,15 @@ function App({ remote }: { remote?: Remote }) {
               />
             </div>
             {choices.length > 0 && <h4>Commands</h4>}
+            {global &&
+              "graph backlinks tags network".includes(
+                query.trim().toLowerCase(),
+              ) && (
+                <button className="row" onClick={() => viewPage("Graph")}>
+                  <Network />
+                  Graph view
+                </button>
+              )}
             {global &&
               "ask sources evidence citations".includes(
                 query.trim().toLowerCase(),
@@ -1078,7 +1115,28 @@ function App({ remote }: { remote?: Remote }) {
             </button>
           </div>
         )}
-        {currentView === "Ask" ? (
+        {currentView === "Graph" ? (
+          <Suspense
+            fallback={
+              <div className="loading" role="status">
+                Opening graph…
+              </div>
+            }
+          >
+            <Graph
+              key={p.id + ":" + entry}
+              {...shared}
+              dark={theme === "Dark"}
+              put={put}
+              initial={entry}
+              ask={(s) => viewPage("Ask", "", s.id)}
+              brief={() => {
+                preview(p.id);
+                viewPage("Brief");
+              }}
+            />
+          </Suspense>
+        ) : currentView === "Ask" ? (
           <Suspense
             fallback={
               <div role="status" className="loading">
@@ -1089,6 +1147,7 @@ function App({ remote }: { remote?: Remote }) {
             <Ask
               key={p.id}
               {...shared}
+              initial={entry}
               verify={verify}
               ready={status === "Saved" && !error}
               toBrief={() => {

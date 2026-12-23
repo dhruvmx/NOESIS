@@ -33,6 +33,7 @@ import {
 } from "./blocks";
 export type View =
   | "Canvas"
+  | "Graph"
   | "List"
   | "Brief"
   | "Discover"

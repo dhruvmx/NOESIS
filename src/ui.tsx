@@ -39,6 +39,7 @@ export type ModalName =
   | "archive"
   | "edition"
   | "compare"
+  | "graphExample"
   | "example"
   | "edit"
   | "restore"

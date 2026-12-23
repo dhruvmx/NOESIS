@@ -1,3 +1,45 @@
+# Stage 5 · Answers grounded in evidence and graph review
+
+Build 0.5.0 · 23 December 2026 · [Ask sources](http://127.0.0.1:5185/?ask) · [Project graph](http://127.0.0.1:5185/?graph) · [Review guide](docs/STAGE-5-REVIEW.md) · [Example graph](http://127.0.0.1:5185/?example=graph)
+
+**F11–12 / AC10** · Completed for local passage retrieval, extractive answers, uncertainty and reviewable relationship suggestions. Live model evaluation remains unrun. The reader must choose what to accept. No new paid provider, private transfer, account, library credential or additional dependency was introduced.
+
+**Follow-up to the original references** · The separate graph work follows the source-question checkpoint `fa3622a`. The original ninth gallery image exposed a missing network view. This build adds a graph, incoming and outgoing links, a tag browser, last-edit calendar, inspector, graph-to-reader navigation and a source-specific path into Ask. The separate Shade atlas example contains 151 items and 270 explicit links. References were used for direction. The graph reflects only the active project. The scope review is in the [guide](docs/STAGE-5-REVIEW.md#reference-review-and-boundaries).
+
+## Changes and persistence
+
+- `src/evidence.ts`, `src/Ask.tsx` and `src/ask.css` separate search, passage selection, answer preview and acceptance. Quotes are checked against source ID, revision, page, offset and exact content. The existing reader previews a temporary passage without creating a record. Account actions check current role and workspace version through `src/remote.ts` and `src/storage.ts`.
+- The accepted brief uses the existing Markdown markers and exact highlights. A suggested relationship requires its own action. Declining the connection and declining the draft are independent. No project or database schema change is required. The current browser address remains port 5185.
+- `src/network.ts`, `src/layout.ts`, `src/layout.worker.ts`, `src/NetworkMap.tsx`, `src/Graph.tsx` and related styles index and render the records. Larger layouts use numeric indices in a dedicated worker. The calendar uses the item's last edit in local time. Dragging a dot changes only the transient graph layout. The existing project, canvas, reader, brief and exports use the same item IDs.
+- [Question view](docs/stage5-ask.png) · [Answer](docs/stage5-answer.png) · [Disagreement](docs/stage5-conflict.png) · [Phone answer](docs/stage5-phone.png) · [Project graph](docs/stage5-graph.png) · [Larger graph](docs/stage5-atlas.png) · [Phone graph](docs/stage5-graph-phone.png).
+
+## Verification
+
+Windows · Node 24.22.0 · npm 11.19.1 · Playwright Chromium · fresh reduced-motion contexts. Used `git checkout-index --all --prefix=../../work/clean-stage-5/` from the staged project, with the optional benchmark added separately to the same clean directory. Evidence was saved outside Git using `NOESIS_EVIDENCE`. The regression suite used a memory-only service on 5193 and temporary databases. Production client and service files were compared byte for byte against the clean build.
+
+| Command | Result |
+| --- | --- |
+| `npm ci --ignore-scripts --no-fund`, `npm run lint`, `npm run typecheck`, `npm run build` | 118 packages installed. Formatting, strict TypeScript and both builds passed. Main JS 131.33 kB gzip compared with 130.38 in Stage 4. Lazy Ask 4.25 kB, evidence 3.45 kB, Graph 9.65 kB, graph example 3.16 kB gzip. |
+| `npm test` | 26 passed. Includes source authorization, stale editions, invented locations, Unicode offsets, instruction-like content, unsafe Markdown, duplicate saves, mixed results, conflict review, a zero spending limit, cancellation, retry and graph layouts. The 10,000-record text scan took 19.5 ms compared with 23.6 in the last Stage 4 run. |
+| `npm run integration` | 8 passed including the parent. Permission matrix, cross-workspace denial, revocation, transactional rollback, snapshots, restore and purge. |
+| `npm run e2e -- --reporter=list` | 47 passed in 2.6 minutes. Includes six answer scenarios and six graph scenarios, access failure, targeted axe checks, restored citations, dark mode, keyboard and touch, and reflow down to 320 CSS pixels. The 500-placement canvas recorded 24 distinct updates, 30.0 samples/s and a 33.4 ms maximum gap. Ten list filters took 15–28 ms each. |
+| `node tests/rollback.mjs ../../work/standalone-stage4/dist` | Passed. The Stage 4 build from the preserved ZIP reopened a Stage 5 account export with an added answer and exact new PDF region, the prior three citation locations, both original files, CSL title and edited brief. |
+| `npm audit --audit-level=moderate` | No vulnerabilities reported for the lockfile. |
+| `npm start` and, from a second terminal, `node tests/graph-benchmark.mjs` | Fresh Chromium profile at 1440 × 900. For 10,000 items and 30,000 links, graph opened in 1,263 ms. Fifteen automated drag movements took 293 ms, 533 ms through the next paint checks. Search then isolated the expected item. These are single-device observations. |
+
+## Evidence evaluation and remaining risks
+
+The [offline evaluation](tests/evidence.test.mjs) includes synthetic records, a short published excerpt, a local summary and the PDF fixture. The expected text appeared in the top passage in 10 of 10 known-answer cases. All five deliberately unanswerable questions returned no passages. All ten accepted test quotations had matching source anchors. The suite rejects altered or off-list citations and treats hostile source text as data. The local model doubles exercised failures and refused a nonzero cost before the adapter ran.
+
+These results test a small English fixture set. They do not certify factual correctness, evaluate a live generative model or establish broad recall. Lexical overlap can miss paraphrases or find irrelevant passages. Direction changes are review cues that can reflect different locations or time periods. Verify source quality, measures, scope, conflicts and redistribution rights manually. No private model transfer or live provider credentials were used in Stage 5. Physical phones, screen readers and other browser engines remain untested.
+
+**Corrections** · Fixed the citation and date accessible names, graph heading order, a keyboard action that immediately closed the reader, small-screen panel behavior, label placement and a brittle test that assumed result position. The first large-graph drag took 2,469 ms. Drawing grouped edges and moving the rendered surface while dragging reduced that time in subsequent runs. Tests verify touch input, undo, brief export, and that graph exploration leaves canvas coordinates intact.
+
+**Rollback** · Retain the private export and [account snapshot](docs/04-local-accounts.md) before switching services. The [Stage 4 rollback procedure](docs/STAGE-5-REVIEW.md#rollback) needs a separate installation directory. The Stage 4 ZIP was left unchanged. Stage 6 awaits review.
+
+---
+
+
 # Stage 4 · Research library and discovery
 
 Build 0.4.0 · 23 December 2026 · [Open Discover](http://127.0.0.1:5185/?discover) · [Review guide and rollback](docs/STAGE-4-REVIEW.md) · [Desktop](docs/stage4-discover.png) · [Phone](docs/stage4-phone.png) · [Import](docs/stage4-import.png) · [Update comparison](docs/stage4-changes.png)

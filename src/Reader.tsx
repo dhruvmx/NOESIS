@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Network,
   Layers,
   ArrowUpRight,
   Quote,
@@ -34,6 +35,7 @@ import {
 
 import { PdfPage } from "./PdfPage";
 export function Reader({
+  graph,
   readOnly,
   p,
   update,
@@ -46,6 +48,7 @@ export function Reader({
   close,
 }: Shared & {
   i: Item;
+  graph?: () => void;
   b?: Box;
   close: () => void;
   put: (i: Item, again?: boolean) => void;
@@ -404,6 +407,12 @@ export function Reader({
             </button>
           )}
         </div>
+        {graph && (
+          <button className="bare" onClick={graph}>
+            <Network />
+            View in graph
+          </button>
+        )}
         <h4>Connections ({links.length})</h4>
         {links.map((l) => {
           const other = p.items.find(

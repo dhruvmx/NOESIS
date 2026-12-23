@@ -34,6 +34,7 @@ import {
 import "./ask.css";
 
 type Props = Shared & {
+  initial?: string;
   ready: boolean;
   verify: () => Promise<void>;
   toBrief: () => void;
@@ -43,6 +44,7 @@ function pageLabel(hit: Hit) {
   return locator({ anchor: hit } as Item);
 }
 export default function Ask({
+  initial,
   p,
   readOnly,
   privateMode,
@@ -63,7 +65,7 @@ export default function Ask({
     [sources],
   );
   const [picked, setPicked] = useState(() =>
-    available.slice(0, maxSources).map((s) => s.id),
+    initial ? [initial] : available.slice(0, maxSources).map((s) => s.id),
   );
   const [q, write] = useState(""),
     [filter, search] = useState(""),

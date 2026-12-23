@@ -1,22 +1,28 @@
 # NOESIS
 
-NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Stage 4 adds scholarly discovery, CSL-JSON import and read-only Zotero collection sync. You can use the browser workspace without signing in.
+NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Stage 5 adds local questions with precise citations and an interactive graph for exploring relationships. You can use the browser workspace without signing in.
 
-## Open Stage 4
+## Open Stage 5
 
 **Ready-to-run ZIP** · Extract into a private folder on a trusted machine with Node.js 24. On Windows, double-click **Start NOESIS.cmd**. On other systems run `node serve.mjs` from this folder. Leave the terminal open. Ctrl+C stops the service. The ZIP includes the client and service builds.
 
-**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [Discover](http://127.0.0.1:5185/?discover), [Accounts](http://127.0.0.1:5185/?account) or the [browser workspace](http://127.0.0.1:5185/).
+**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [Ask sources](http://127.0.0.1:5185/?ask), [Graph](http://127.0.0.1:5185/?graph), [Discover](http://127.0.0.1:5185/?discover) or [Accounts](http://127.0.0.1:5185/?account). Stage 4 and 5 share port 5185. Run just one service there at a time.
 
-![NOESIS Discover with an offline bibliography and the current project](docs/stage4-discover.png)
+![NOESIS graph of walking routes, with a calendar and tag browser](docs/stage5-atlas.png)
 
-## What to try
+## Review the new features
+
+1. In **Urban heat & walking**, open **Ask sources**. Choose **When was canopy cooling greatest?**, then **Find passages**. Open the source location before choosing **Draft answer**. **Add to brief** saves the quotations and links to the exact text. Search and drafting run in the browser with external models disabled.
+2. Open **Graph**. Select **Item index → Cooling and tree cover**. Inspect the backlinks and the reference it came from. **Focus on neighbors** isolates this part of the project. Moving a dot leaves the canvas layout in place.
+3. [Open the larger graph example](http://127.0.0.1:5185/?example=graph) to create a separate fictional field notebook. Filter by tag, last edit date or item type. See the [Stage 5 review guide](docs/STAGE-5-REVIEW.md) for keyboard controls, checks, limits and rollback.
+
+## Research library
 
 1. In **Discover**, open **Details** on a paper from the offline reading list. Choose **Save**, open **Saved**, then **Cite in brief**. Each view uses the same reference.
 2. Try **Import file** with the [Zotero example](tests/fixtures/zotero-canopy.json) in a new project. Inspect the contributors, apply the import and choose **Export → Source library** to compare the result. Repeat the import to see how NOESIS handles a match.
 3. Optional online checks include **Search Crossref** with publication filters and **Zotero** with a public collection. The [Stage 4 review guide](docs/STAGE-4-REVIEW.md) covers private access, field comparisons, provider limits, local edits and rollback.
 
-**Earlier work** · Your browser projects stay at their original address, [Stage 3](http://127.0.0.1:5184/) or [Stage 2](http://127.0.0.1:5183/). Using the same browser profile, choose **Export → Private project backup** there. Open Stage 4 and choose **Settings → Restore project** or use **Copy from browser** in an account. Account workspaces use the database in the current service folder. Back it up before changing builds. See [local storage and recovery](docs/04-local-accounts.md) and the [account walkthrough](docs/STAGE-3-REVIEW.md).
+**Earlier work** · Your browser projects stay at their original address, [Stage 3](http://127.0.0.1:5184/) or [Stage 2](http://127.0.0.1:5183/). Using the same browser profile, choose **Export → Private project backup** there. Open Stage 5 and choose **Settings → Restore project** or use **Copy from browser** in an account. Account workspaces use the database in the current service folder. Back it up before changing builds. See [local storage and recovery](docs/04-local-accounts.md) and the [account walkthrough](docs/STAGE-3-REVIEW.md).
 
 **Privacy** · The loopback service stores accounts in `.noesis/workspace.sqlite` by default. Keep unencrypted databases and exports private. People sharing the browser profile have access to its browser projects. All workspace members can read and export saved references and local comments. Opening an original, submitting a DOI or Crossref query, listing Zotero collections and checking selected collections contact external services. The offline list and file preview work locally. Zotero keys stay in memory in the connector view.
 
@@ -51,13 +57,13 @@ npx playwright install chromium
 npm run e2e
 ```
 
-For a cross-version rollback check, extract the previous release separately and run `node tests/rollback.mjs <stage-3-dist-directory>` with its actual dist path.
+For a cross-version rollback check, extract the previous release separately and run `node tests/rollback.mjs <stage-4-dist-directory>` with its actual dist path.
 
 To run the optional live metadata checks, review [the public queries](tests/public-providers.mjs), then run `node tests/public-providers.mjs --public`. This sends public test terms and requests to Crossref and Zotero. The regular suite uses fixtures.
 
 The browser suite starts an isolated in-memory instance on port 5193. The integration suite uses a temporary on-disk database. Keep port 5193 free while testing. The Vite dev and preview commands on port 5183 serve the client only. Use the built service on port 5185 to test accounts. Run `npm run format` after source edits and `node notices.mjs` after dependency changes.
 
-- [Stage prompts](STAGE_PROMPTS.md) contain the common instructions and twelve separate assignments. Pause after Stage 4.
+- [Stage prompts](STAGE_PROMPTS.md) contain the common instructions and twelve separate assignments. Pause after Stage 5.
 - [Progress](PROGRESS.md) records tests, limits and recovery steps.
 - [Design and architecture](docs/01-direction.md) describes the first decisions.
 - [Audience and search](docs/02-market-and-search.md) gives the NOESIS positioning hypothesis.
