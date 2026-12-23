@@ -35,6 +35,7 @@ export type View =
   | "Canvas"
   | "List"
   | "Brief"
+  | "Discover"
   | "Library"
   | "Starred"
   | "Archive"
@@ -48,11 +49,13 @@ export function Library({
   group,
   projects,
   visit,
+  discover,
   put,
 }: Shared & {
   view: View;
   group: string;
   projects: Project[];
+  discover: () => void;
   visit: (p: Project, i?: Item) => void;
   put: (i: Item) => void;
 }) {
@@ -93,6 +96,12 @@ export function Library({
         <div className="hrow">
           <h2>{title}</h2>
           <span className="count">{items.length}</span>
+          {!readOnly && view === "Library" && (
+            <button className="primary push" onClick={discover}>
+              <Plus />
+              Find sources
+            </button>
+          )}
           {!readOnly && view === "Collection" && (
             <button className="secondary push" onClick={() => show("groups")}>
               Edit collection
@@ -204,11 +213,12 @@ export function Library({
                 <strong>{i.title}</strong>
                 <small>
                   {[
-                    labels[i.kind],
+                    i.record?.provider || labels[i.kind],
                     global
                       ? x.title
                       : x.groups.find((g) => g.id === i.group)?.title,
                     i.edition && "Ed. " + i.edition,
+                    i.record?.notice,
                     i.author,
                     i.year,
                   ]

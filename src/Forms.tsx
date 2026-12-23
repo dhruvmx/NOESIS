@@ -16,6 +16,7 @@ import {
 import { duplicate, parseFile, reference, crossref, doiValue } from "./imports";
 import type { ModalName, Shared } from "./ui";
 
+import { fields as citationFields, type RecordInfo } from "./bibliography";
 import { pdfBytes, pdfLimit, readBackup } from "./backups";
 type NoteDraft = {
   title: string;
@@ -303,6 +304,8 @@ export function ItemForm({
   const [draft, restoreNote] = useState(() =>
     privateMode ? undefined : getDraft(draftKey),
   );
+  const [lookup, record] = useState<RecordInfo>();
+  const [comment, commentOn] = useState(i?.comment || "");
   const [rights, license] = useState(i?.rights || ""),
     [citationTitle, titleForCite] = useState(i?.citationTitle || "");
   const [title, name] = useState(i?.title || ""),
@@ -382,6 +385,7 @@ export function ItemForm({
         throw Error("Use an http or https source URL.");
       const next: Item = {
         ...source,
+        ...(isRef && lookup ? { record: lookup } : {}),
         title: title.trim() || source.title,
         body,
         group: collection || undefined,
@@ -391,6 +395,7 @@ export function ItemForm({
         ...(i?.kind === "reference"
           ? {
               rights,
+              comment: comment.trim() || undefined,
               url: url || undefined,
               citationTitle: citationTitle.trim() || undefined,
             }
@@ -441,9 +446,12 @@ export function ItemForm({
           />
         </label>
         <small>
-          Import files you have permission to use. Original PDFs stay in this
-          browser. Up to 25 MiB and 200 pages per PDF, 60 MiB per project. Other
-          files up to 5 MiB.
+          Import files you have permission to use.{" "}
+          {privateMode
+            ? "Workspace members can download the originals."
+            : "Original PDFs stay in this browser."}{" "}
+          Up to 25 MiB and 200 pages per PDF, 60 MiB per project. Other files up
+          to 5 MiB.
         </small>
         {file?.pages && (
           <small>
@@ -466,6 +474,7 @@ export function ItemForm({
             value={url}
             onChange={(e) => {
               setUrl(e.target.value);
+              record(undefined);
               warn("");
               fail("");
             }}
@@ -480,7 +489,10 @@ export function ItemForm({
               disabled={!!busy}
               onClick={() =>
                 run(async (s) => {
-                  const m = await crossref(doi, s);
+                  const entry = await crossref(doi, s);
+                  s.throwIfAborted();
+                  const m = citationFields(entry.entry);
+                  record(entry);
                   name(m.title);
                   by(m.author);
                   date(m.year);
@@ -492,8 +504,10 @@ export function ItemForm({
             </button>
             <small>
               Sends only the DOI to Crossref and fills in the title, author and
-              year.
+              year. Saving keeps the citation metadata and original contributor
+              list.
             </small>
+            {lookup?.notice && <p role="alert">{lookup.notice}</p>}
           </>
         )}
       </>
@@ -591,6 +605,19 @@ export function ItemForm({
                   maxLength={2048}
                   onChange={(e) => setUrl(e.target.value)}
                 />
+              </label>
+              <label>
+                Local comment
+                <textarea
+                  value={comment}
+                  maxLength={10000}
+                  rows={3}
+                  onChange={(e) => commentOn(e.target.value)}
+                />
+                <small>
+                  Saved in this project. Excluded from CSL-JSON and provider
+                  requests.
+                </small>
               </label>
               <label>
                 Usage rights

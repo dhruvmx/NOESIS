@@ -51,6 +51,19 @@ export async function api<T>(
     },
     body: data === undefined ? undefined : JSON.stringify(data),
   });
+  if (
+    path === "session" &&
+    response.ok &&
+    !response.headers.has("X-Noesis-Records")
+  ) {
+    // A previous service may still serve the current static files on this machine.
+    if (location.port === "5184")
+      location.replace("http://127.0.0.1:5185/?account");
+    throw new ServiceError(
+      409,
+      "Open the latest NOESIS service to preserve reference metadata.",
+    );
+  }
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     throw new ServiceError(

@@ -1,0 +1,613 @@
+.discover {
+  background: var(--white);
+  scroll-padding: 24px;
+}
+.discoverInner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(24px, 4.1vw, 60px) clamp(24px, 4.3vw, 64px) 65px;
+  overflow-wrap: anywhere;
+}
+.discoverTitle,
+.reviewTop,
+.queryInput,
+.requestStatus,
+.applyBar,
+.shelf h3,
+.shelf button,
+.discoverySearch,
+.modeButtons,
+.tick,
+.filterPanel,
+.libFields {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.discoverTitle,
+.reviewTop,
+.requestStatus,
+.applyBar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.discoverTitle {
+  margin-bottom: 29px;
+  gap: 18px;
+}
+.discoverTitle h2 {
+  font-size: clamp(31px, 3.3vw, 42px);
+  letter-spacing: -0.05em;
+  font-weight: 630;
+}
+.discoverTitle p {
+  color: var(--dim);
+  font-size: 15px;
+  margin: 6px 0 0;
+}
+.discover .scope {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.scope svg {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+  margin-right: 7px;
+}
+.modeButtons {
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--base);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+.modeButtons button {
+  padding: 8px 13px;
+  font-size: 13.5px;
+  color: var(--dim);
+  border: 1px solid transparent;
+}
+.modeButtons button[aria-pressed="true"] {
+  background: var(--white);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+  color: var(--purple);
+}
+.discover svg {
+  width: 17px;
+  height: 17px;
+}
+.discoverySearch {
+  background: var(--white);
+  padding: 7px;
+  border: 1px solid var(--dot);
+  border-radius: 13px;
+  box-shadow:
+    0 4px 18px #2723440b,
+    0 1px 2px #2723440b;
+}
+.discoverySearch:focus-within {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.discover .queryInput {
+  flex: 1;
+  min-width: 90px;
+  padding-left: 10px;
+}
+.discover .queryInput svg {
+  width: 22px;
+  height: 22px;
+  color: var(--purple);
+}
+.discover .queryInput input {
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  min-width: 0;
+  font-size: 16px;
+  border: 0;
+  padding: 12px 0;
+  outline: none;
+}
+.discover input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.searchFilters {
+  padding: 2px 14px;
+  color: var(--dim);
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+.searchFilters.set {
+  color: var(--purple);
+}
+.discoverySearch .primary {
+  min-height: 45px;
+  padding: 8px 19px;
+  border-radius: 8px;
+}
+.discoverySearch .primary[disabled] {
+  cursor: wait;
+}
+.filterPanel,
+.libFields {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.filterPanel label,
+.libFields label {
+  flex: 1;
+  min-width: 110px;
+}
+.filterPanel label:first-child {
+  flex: 2;
+  min-width: 154px;
+}
+.filterPanel .bare {
+  margin: 0 0 14px;
+}
+.discover .bare {
+  padding: 6px 9px;
+}
+.discover .queryForm {
+  margin-bottom: 36px;
+}
+.discoveryColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 27%);
+  gap: clamp(30px, 3.5vw, 64px);
+}
+.discover h3 {
+  font-size: 22px;
+  font-weight: 650;
+}
+.resultCaption {
+  color: var(--dim);
+  font-size: 13px;
+  margin: 6px 0 18px;
+}
+.resultReview {
+  padding: 0 0 12px;
+  border-top: 1px solid var(--line);
+}
+.resultReview h3 {
+  scroll-margin-top: 12px;
+}
+.citationResult {
+  display: flex;
+  align-items: flex-start;
+  gap: 19px;
+  border-top: 1px solid var(--line);
+  padding: 22px 0 17px;
+}
+.paperMain {
+  flex: 1;
+  min-width: 0;
+}
+.citationResult h4,
+.reviewRow h4,
+.noPapers h4 {
+  font-weight: 610;
+  font-size: 17px;
+  line-height: 1.38;
+  letter-spacing: -0.023em;
+  margin: 5px 0 7px;
+}
+.publication {
+  font-size: 12.5px;
+  color: var(--purple);
+  font-weight: 590;
+  line-height: 1.5;
+}
+.citationResult small,
+.reviewRow small {
+  font-size: 13px;
+}
+.citationResult > .secondary,
+.savedLink {
+  font-size: 13px;
+  align-self: start;
+  min-width: 78px;
+  min-height: 35px;
+  padding: 6px 11px;
+}
+.savedLink {
+  color: var(--green);
+}
+.referenceFields summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  color: var(--dim);
+  font-size: 12.5px;
+  gap: 4px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.referenceFields summary:hover {
+  color: var(--purple);
+}
+.referenceFields summary::-webkit-details-marker {
+  display: none;
+}
+.referenceFields svg {
+  width: 14px;
+  height: 14px;
+}
+.referenceFields[open] summary svg {
+  transform: rotate(180deg);
+}
+.referenceFields dl {
+  margin: 4px 0 12px;
+  background: var(--panel);
+  padding: 10px 13px;
+  border-radius: 8px;
+}
+.referenceFields dl > div {
+  display: grid;
+  grid-template-columns: minmax(70px, 25%) 1fr;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+.referenceFields dt {
+  color: var(--dim);
+  text-transform: capitalize;
+}
+.referenceFields dd {
+  margin: 0;
+}
+.referenceFields a {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.shelf {
+  align-self: start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 19px 19px 8px;
+}
+.shelf h3 {
+  font-size: 15px;
+  gap: 8px;
+  letter-spacing: -0.02em;
+  margin-bottom: 5px;
+}
+.shelf h3 span {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 480;
+}
+.shelf button {
+  padding: 14px 1px;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  justify-content: flex-start;
+}
+.shelf button + button {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.shelf button > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shelf small {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.shelf p {
+  color: var(--dim);
+  font-size: 13px;
+}
+.bookSpine {
+  width: 49px;
+  flex: none;
+  display: block;
+  position: relative;
+  aspect-ratio: 50/68;
+  background: var(--cover);
+  border-radius: 2px 5px 5px 2px;
+  color: var(--lineArt);
+  box-shadow:
+    inset 1px 0 1px #0706303b,
+    inset -1px 0 1px #07063018,
+    0 2px 3px #13102418;
+}
+.bookSpine:before {
+  content: "";
+  position: absolute;
+  left: 5%;
+  height: 100%;
+  border-right: 1px solid #fff4;
+  width: 3%;
+  background: #12102d25;
+  z-index: 1;
+}
+.bookSpine svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.75;
+  border-radius: inherit;
+}
+.palette0 {
+  --cover: #5438a4;
+  --lineArt: #dfd0ff;
+}
+.palette1 {
+  --cover: #bddec7;
+  --lineArt: #195f52;
+}
+.palette2 {
+  --cover: #f3c09f;
+  --lineArt: #9b4325;
+}
+.palette3 {
+  --cover: #274978;
+  --lineArt: #aacffa;
+}
+.shelf .bookSpine {
+  width: 31px;
+}
+.pager {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.mediumColumn {
+  max-width: 830px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.mediumColumn > p,
+.reviewBlock > p {
+  max-width: 660px;
+}
+.mediumColumn form {
+  max-width: 580px;
+}
+.mediumColumn .primary {
+  margin: 8px 0 12px;
+}
+.referenceDrop {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  border: 1px dashed var(--stroke);
+  background: var(--panel);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--purple);
+  font-size: 16px;
+}
+.referenceDrop svg {
+  width: 28px;
+  height: 28px;
+}
+.referenceDrop input {
+  max-width: 100%;
+  min-width: 0;
+  width: 300px;
+  overflow: hidden;
+  font-size: 13px;
+  background: var(--white);
+}
+.referenceDrop input::file-selector-button {
+  font: inherit;
+  border: none;
+  color: var(--purple);
+  background: var(--tint);
+  border-radius: 5px;
+  padding: 6px 10px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+.reviewBlock {
+  margin-top: 24px;
+  scroll-padding-block: 80px;
+}
+.reviewBlock label {
+  max-width: 100%;
+}
+.reviewTop > select,
+.reviewTop label select {
+  max-width: 100%;
+  width: auto;
+}
+.reviewTop label select {
+  display: block;
+}
+.reviewRow {
+  border-top: 1px solid var(--line);
+  padding: 12px 0 18px;
+}
+.reviewRow .reviewTop {
+  margin-bottom: 9px;
+}
+.changes {
+  margin: 6px 0 12px;
+  font-size: 13px;
+}
+.changes table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+.changes th,
+.changes td {
+  vertical-align: top;
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+.changes th {
+  background: var(--panel);
+  font-weight: 580;
+}
+.changes th:first-child {
+  width: 22%;
+}
+.attention {
+  font-size: 13px;
+  color: var(--yellow);
+}
+.collectionList {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-height: 265px;
+  overflow: auto;
+  padding: 9px 14px;
+  min-width: 0;
+}
+.collectionList legend {
+  color: var(--dim);
+  padding: 0 7px;
+}
+.collectionList .tick {
+  margin: 0;
+  padding: 8px 0;
+}
+.collectionList small {
+  margin-left: auto;
+}
+.tick input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--purple);
+}
+.applyBar {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+}
+.applyBar p {
+  width: 100%;
+}
+.applyBar .primary {
+  margin: 0;
+}
+.noPapers {
+  padding: 36px 0;
+  color: var(--dim);
+  text-align: center;
+}
+.requestStatus {
+  margin: 12px 0;
+}
+@media (max-width: 1190px) {
+  .discoveryColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shelf {
+    max-width: 640px;
+  }
+}
+@media (max-width: 730px) {
+  .discoverInner {
+    padding: 24px 18px 50px;
+  }
+  .discoverTitle {
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .modeButtons {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .modeButtons button {
+    padding: 7px 6px;
+    flex: 1;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .discoverySearch {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px;
+    padding: 7px;
+  }
+  .discover .queryInput {
+    grid-column: 1/-1;
+    gap: 8px;
+    padding: 0 6px;
+  }
+  .discover .queryInput input {
+    font-size: 15px;
+  }
+  .searchFilters {
+    border: 0;
+    font-size: 13px;
+  }
+  .discoverySearch .primary {
+    padding: 7px 9px;
+    min-height: 40px;
+  }
+  .discover .queryForm {
+    margin-bottom: 28px;
+  }
+  .citationResult {
+    gap: 14px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding: 19px 0 15px;
+    row-gap: 4px;
+  }
+  .citationResult .bookSpine {
+    width: 44px;
+  }
+  .citationResult h4 {
+    font-size: 16px;
+  }
+  .citationResult > .secondary,
+  .citationResult > .savedLink {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .reviewTop {
+    gap: 7px;
+  }
+  .shelf button > span:last-child {
+    -webkit-line-clamp: unset;
+  }
+}
+@media (max-width: 370px) {
+  .modeButtons button svg {
+    display: none;
+  }
+  .discoverInner {
+    padding-inline: 14px;
+  }
+  .citationResult {
+    grid-template-columns: 33px minmax(0, 1fr);
+    gap: 7px 11px;
+  }
+  .citationResult .bookSpine {
+    width: 33px;
+  }
+  .discoverySearch .primary {
+    font-size: 13px;
+  }
+  .collectionList small {
+    display: none;
+  }
+}

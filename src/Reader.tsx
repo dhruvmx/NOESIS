@@ -146,6 +146,45 @@ export function Reader({
             .join(" · ")}
         </small>
         {i.citationTitle && <p>{i.citationTitle}</p>}
+        {i.record && (
+          <section className="sourceRecord">
+            <strong>
+              {i.record.provider} · {i.record.entry.type.replaceAll("-", " ")}
+            </strong>
+            <small>
+              {[
+                i.record.entry["container-title"],
+                i.record.entry.volume,
+                i.record.entry.page,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+            <small>
+              Retrieved {new Date(i.record.fetched).toLocaleDateString()} ·{" "}
+              {i.doi || i.record.entry.id}
+            </small>
+            {i.record.zotero && (
+              <small>
+                {i.record.zotero.library} · {i.record.zotero.key} · Version{" "}
+                {i.record.zotero.version}
+                {!i.record.zotero.collections.length
+                  ? " · Removed from selection"
+                  : ""}
+              </small>
+            )}
+            {i.record.notice && <p role="alert">{i.record.notice}</p>}
+            {!i.pdf && !i.pages && !i.body && (
+              <p>Reference only. No full text was imported.</p>
+            )}
+          </section>
+        )}
+        {i.comment && (
+          <section>
+            <h4>Local comment</h4>
+            <p style={{ whiteSpace: "pre-wrap" }}>{i.comment}</p>
+          </section>
+        )}
         {(i.illustration || i.image) && (
           <>
             <Photo i={i} captioned />

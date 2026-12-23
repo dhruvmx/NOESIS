@@ -11,7 +11,7 @@ const mime = {
   ".woff2": "font/woff2",
 };
 const address = "127.0.0.1";
-const port = Number(process.env.NOESIS_PORT || 5184);
+const port = Number(process.env.NOESIS_PORT || 5185);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw Error("Choose a local port between 1024 and 65535.");
 const { createApi } = await import("./server-build/api.mjs");

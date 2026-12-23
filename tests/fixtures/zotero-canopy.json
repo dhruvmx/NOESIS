@@ -1,0 +1,33 @@
+[
+  {
+    "id": "VR9PVIL8",
+    "type": "article-journal",
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "DOI": "10.1073/pnas.1817561116",
+    "issue": "15",
+    "page": "7575-7580",
+    "title": "Scale-dependent interactions between tree canopy cover and impervious surfaces reduce daytime urban heat during summer",
+    "volume": "116",
+    "author": [
+      {
+        "family": "Ziter",
+        "given": "Carly D."
+      },
+      {
+        "family": "Pedersen",
+        "given": "Eric J."
+      },
+      {
+        "family": "Kucharik",
+        "given": "Christopher J."
+      },
+      {
+        "family": "Turner",
+        "given": "Monica G."
+      }
+    ],
+    "issued": {
+      "date-parts": [["2019", 3, 25]]
+    }
+  }
+]

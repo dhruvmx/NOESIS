@@ -7,7 +7,7 @@ import { readFile, access } from "node:fs/promises";
 import { createApi } from "../server-build/api.mjs";
 
 if (!process.argv[2])
-  throw Error("Provide the extracted Stage 2 dist directory.");
+  throw Error("Provide the extracted previous build’s dist directory.");
 const previous = resolve(process.argv[2]);
 await access(resolve(previous, "index.html"));
 
@@ -47,9 +47,16 @@ try {
     .setInputFiles("src/field-study.json");
   await click(current, "Copy to workspace");
   await click(current, "Shade along the west curb");
+  await click(current, "Discover");
+  await click(current, "Import file");
+  await current
+    .locator(".referenceDrop input")
+    .setInputFiles("tests/fixtures/zotero-canopy.json");
+  await click(current, "Apply changes");
+  await expect(current.locator(".save")).toHaveText("Saved");
   await click(current, "Brief");
   const edit = current.locator("article textarea");
-  await edit.fill((await edit.inputValue()) + "\n\nStage 3 field observation.");
+  await edit.fill((await edit.inputValue()) + "\n\nStage 4 field observation.");
   await expect(current.locator(".save")).toHaveText("Saved");
   await click(current, "Export");
   const wait = current.waitForEvent("download");
@@ -69,10 +76,16 @@ try {
   });
   await click(old, "Restore as new project");
   await expect(old.locator("button.project")).toContainText("(restored)");
+  await click(old, "List");
+  await expect(
+    old
+      .locator(".listitem")
+      .filter({ hasText: "Scale-dependent interactions" }),
+  ).toHaveCount(1);
   await click(old, "Brief");
   await click(old, "Preview");
   await expect(old.locator("article")).toContainText(
-    "Stage 3 field observation.",
+    "Stage 4 field observation.",
   );
   for (const n of [1, 2, 3]) {
     await click(old, "[" + n + "]");
@@ -83,7 +96,7 @@ try {
     await old.keyboard.press("Escape");
   }
   console.log(
-    "Stage 2 restored the account edit, both PDFs and all three citation locations.",
+    "Previous build restored the new reference title and account edit, both PDFs and all three citation locations.",
   );
 } finally {
   await browser.close();

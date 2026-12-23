@@ -1,3 +1,42 @@
+# Stage 4 · Research library and discovery
+
+Build 0.4.0 · 23 December 2026 · [Open Discover](http://127.0.0.1:5185/?discover) · [Review guide and rollback](docs/STAGE-4-REVIEW.md) · [Desktop](docs/stage4-discover.png) · [Phone](docs/stage4-phone.png) · [Import](docs/stage4-import.png) · [Update comparison](docs/stage4-changes.png)
+
+F09–10 and AC08–09 now have working review paths. **Discover** opens a local reading list with a project shelf. Search Crossref explicitly or bring in selected Zotero collections. A file preview needs no connection. The permission decision for live private Zotero testing is still open.
+
+## Implementation
+
+- `src/bibliography.ts`, `src/library.ts`, `src/domain.ts` and `src/imports.ts` extend the existing reference. Structured citation metadata, provenance, sync versions and local comments are optional. Prior backups and SQLite project rows require no rewrite. The same item ID remains in use through an accepted update, including when a membership disappears.
+- `src/providers.ts`, `src/Discovery.tsx`, `src/Review.tsx`, the reading list and styles add search, opt-in collection checks, metadata comparisons and a paged selection. Source details and edits live in the existing forms and reader. The client requires the new account service's records header to avoid sending structured edits through an older service. The launcher and service default to port 5185.
+- Corrections during review included keeping a changed Crossref result accessible for comparison, suppressing unchanged membership details, restoring focus after a cancelled comparison and fixing ambiguous browser-test controls. Formatting was checked again after the final test edit.
+
+## Verification
+
+Node 24.22.0, npm 11.19.1, Windows, Playwright Chromium with reduced motion and fresh browser contexts. The in-memory service used port 5193. Integration tests also used isolated temporary storage. The final checkout came from `git checkout-index --all --prefix=../../work/clean-final-4/` with the formatted test refreshed from the index. Browser evidence was written to a separate folder via `NOESIS_EVIDENCE`. No dependency additions.
+
+| Run | Result |
+| --- | --- |
+| `npm ci --ignore-scripts --no-fund`, `npm run lint`, `npm run typecheck`, `npm run build` | 118 packages installed. Formatting and TypeScript passed. The client and service build outputs matched the working tree byte for byte. Main JS 130.38 kB gzip versus 127.50 kB in Stage 3. Discover JS 9.71 kB gzip, provider module 3.86 kB gzip. |
+| `npm test` | 17 passed. Covered CSL fidelity, invalid data, protected notes, overrides, removals, grant checks, paging, partial responses, rate limits, search and existing citation invariants. The 10,000-item text scan took 23.6 ms in this checkout and 14.7 ms in the earlier clean run. Stage 3 recorded 16.5 ms. These individual timings vary with machine load. |
+| `npm run integration` | 8 passed including the parent test. Included disk restart and restore, roles, file authorization and transaction rollback. |
+| `npm run e2e -- --reporter=list` | 35 passed in 2.0 minutes, including 8 discovery scenarios. Covered guest and account saves, citations, restored files, interrupted requests, keyboard use, axe scans, dark theme and reflow from 1,440 through 320 CSS pixels. The 10,000-record list filter took 12–22 ms over ten trials. The 500-placement board produced 24 distinct updates, 58.9 inputs/s and 30.0 samples/s with a 33.4 ms maximum gap. |
+| `npm audit --audit-level=moderate` | No known vulnerabilities reported for the project lockfile. |
+| `node tests/rollback.mjs ../../work/stage3-compat/dist` | The previous ZIP opened the imported title and edited brief, both PDFs and three exact citation locations from a new backup. |
+| `node tests/public-providers.mjs --public` | Live Crossref returned six journal references. Public Zotero group 392292 listed 38 collections. Collection MX9FK9GQ returned three records at revision 4490. The next check fetched zero unchanged records. Public requests also succeeded in Chromium. |
+
+In the running build, a separate anonymous Chromium context at 640 CSS pixels and 2× scale selected 20 of 21 file records across two pages. Focus returned to the heading, and undo and redo restored the counts of 2 and 22. This walkthrough and the sign-in screen generated zero third-party requests or uncaught page errors. Automated checks are limited to the tested browser and states. No physical phone or screen-reader session was used.
+
+## Data, permissions and remaining risks
+
+[Zotero's translator](https://github.com/zotero/translation-server/tree/dc641b4e03bd0ac9060ece42e4b823301475afbd) ran on loopback in a separate test directory after an isolated Zotero Desktop launch was blocked. A local harness posted bibliographic CSL to `/import` and the resulting data to `/export?format=csljson`. The [fixture](tests/fixtures/zotero-canopy.json) matched NOESIS output exactly, including ID, contributors, date, publication type, DOI and pagination. Zotero regenerated only the internal ID on reimport. No translator code, local profile, key, private planning file or account database belongs in the release.
+
+Private Zotero access, revocation, rate limiting, multi-collection changes and errors were exercised with simulated responses. Only the public Zotero and Crossref reads were live. Before depending on the private connector, repeat the read-only test in an authorized sandbox. Linked comments are local to NOESIS, readable by fellow workspace members and omitted from CSL. Check the publisher's record for current status and rights. Metadata matching can be ambiguous. The preview requires an explicit choice for existing records.
+
+**Rollback** · Preserve the Stage 4 backup and take a service snapshot before switching. See [the recovery procedure](docs/STAGE-4-REVIEW.md#recovery-and-rollback). Use a separate Stage 3 directory and a copy of the backup. Older exports may lose the new metadata, comments and provider links. The original Stage 3 ZIP is unchanged. Stage 5 awaits owner review.
+
+---
+
+
 # Stage 3 · Private accounts and storage
 
 Build 0.3.0 · 23 December 2026 · [Review accounts](http://127.0.0.1:5184/?account) · [Walkthrough and rollback](docs/STAGE-3-REVIEW.md) · [Storage and deployment decision](docs/04-local-accounts.md)

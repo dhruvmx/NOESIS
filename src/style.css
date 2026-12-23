@@ -1562,3 +1562,18 @@ textarea {
     background: CanvasText;
   }
 }
+.sourceRecord {
+  margin: 16px 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.sourceRecord small {
+  margin-top: 5px;
+  display: block;
+}
+.sourceRecord p:last-child {
+  margin-bottom: 0;
+}

@@ -479,10 +479,21 @@ test("failed lookup and cancelled import can be retried without side effects", a
     calls++;
     return r.fulfill(
       calls === 1
-        ? { status: 429, body: "busy" }
+        ? {
+            status: 429,
+            headers: {
+              "Retry-After": "1",
+              "Access-Control-Expose-Headers": "Retry-After",
+            },
+            body: "busy",
+          }
         : {
             json: {
-              message: { DOI: "10.1000/testing", title: ["Example metadata"] },
+              message: {
+                DOI: "10.1000/testing",
+                type: "journal-article",
+                title: ["Example metadata"],
+              },
             },
           },
     );
@@ -494,6 +505,14 @@ test("failed lookup and cancelled import can be retried without side effects", a
   await click(p, "Look up in Crossref");
   await expect(p.getByRole("alert")).toContainText("busy");
   await click(p, "Look up in Crossref");
+  await expect(p.getByRole("alert")).toContainText("wait");
+  expect(calls).toBe(1);
+  await expect
+    .poll(async () => {
+      if (calls === 1) await click(p, "Look up in Crossref");
+      return calls;
+    })
+    .toBe(2);
   await expect(label(p, "Title")).toHaveValue("Example metadata");
   await click(p, "Cancel");
   await click(p, "Import image or document");

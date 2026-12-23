@@ -190,6 +190,7 @@ export function createApi({ directory, origin, now = Date.now }) {
   }
   async function handle(req, res) {
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Noesis-Records", "1");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
       "Content-Security-Policy",

@@ -6,34 +6,8 @@ export function doiValue(value: string) {
   return /^10\.\d{4,9}\/\S+$/i.test(doi) && doi.length <= 300 ? doi : "";
 }
 export async function crossref(doi: string, signal: AbortSignal) {
-  const result = await fetch(
-    "https://api.crossref.org/works/" + encodeURIComponent(doi),
-    {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
-      credentials: "omit",
-      redirect: "error",
-    },
-  );
-  if (!result.ok)
-    throw new Error(
-      result.status === 429
-        ? "Crossref is busy. Try again later or enter the title."
-        : "No match at Crossref. Check the DOI or enter the title.",
-    );
-  const m = (await result.json()).message;
-  if (!m?.title?.[0] || m.DOI.toLowerCase() !== doi.toLowerCase())
-    throw Error("Check the DOI and enter the title manually.");
-  return {
-    title: String(m.title[0]).slice(0, 400),
-    author: (m.author || [])
-      .map(
-        (a: { family: string; given: string; name: string }) =>
-          a.name || [a.given, a.family].filter(Boolean).join(" "),
-      )
-      .join(", ")
-      .slice(0, 800),
-    year: String(m.published?.["date-parts"]?.[0]?.[0] || "").slice(0, 30),
-  };
+  const { lookup } = await import("./providers.ts");
+  return lookup(doi, signal);
 }
 export function reference(
   input: string,

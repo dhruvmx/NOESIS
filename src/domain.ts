@@ -1,3 +1,4 @@
+import { sourceRecord, exported } from "./bibliography.ts";
 import { z } from "zod";
 export const brand = "NOESIS";
 export const uid = () => crypto.randomUUID();
@@ -62,6 +63,8 @@ const itemSchema = z
         }),
       )
       .optional(),
+    record: sourceRecord.optional(),
+    comment: z.string().max(10000).optional(),
     digest: z.string().max(64).optional(),
     pages: z.array(text).max(200).optional(),
     rights: z.string().max(500).optional(),
@@ -88,6 +91,7 @@ const itemSchema = z
       })
       .optional(),
   })
+  .refine((v) => v.kind === "reference" || (!v.record && !v.comment))
   .refine((v) => v.kind !== "passage" || !!v.anchor)
   .refine(
     (v) =>
@@ -190,6 +194,11 @@ export function matches(i: Item, q: string) {
       i.doi,
       i.url,
       i.citationTitle,
+      i.comment,
+      i.record && String(i.record.entry["container-title"] || ""),
+      i.record && String(i.record.entry.id),
+      i.record?.zotero?.key,
+      i.record?.entry.type,
       ...(i.pages || []),
     ].some((t) => t?.toLowerCase().includes(term))
   );
@@ -296,19 +305,23 @@ export function evidenceManifest(p: Project) {
 export function csl(p: Project) {
   return p.items
     .filter((i) => i.kind === "reference")
-    .map((s) => ({
-      id: s.id,
-      type: s.doi ? "article-journal" : s.url ? "webpage" : "document",
-      title: s.citationTitle || s.title,
-      edition: s.edition?.toString(),
-      URL: s.url || undefined,
-      DOI: s.doi || undefined,
-      author: s.author ? [{ literal: s.author }] : undefined,
-      issued:
-        s.year && /^\d{4}$/.test(s.year)
-          ? { "date-parts": [[Number(s.year)]] }
-          : undefined,
-    }));
+    .map((s) =>
+      s.record
+        ? exported(s)
+        : {
+            id: s.id,
+            type: s.doi ? "article-journal" : s.url ? "webpage" : "document",
+            title: s.citationTitle || s.title,
+            edition: s.edition?.toString(),
+            URL: s.url || undefined,
+            DOI: s.doi || undefined,
+            author: s.author ? [{ literal: s.author }] : undefined,
+            issued:
+              s.year && /^\d{4}$/.test(s.year)
+                ? { "date-parts": [[Number(s.year)]] }
+                : undefined,
+          },
+    );
 }
 export function auditEdit(previous: Item, next: Item) {
   if (previous.kind !== "reference") return next;

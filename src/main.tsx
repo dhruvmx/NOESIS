@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Compass,
   Layers,
   PanelLeft,
   Search,
@@ -80,6 +81,7 @@ import { useWorkspace } from "./storage";
 import "./style.css";
 import "./reader.css";
 
+const Discovery = lazy(() => import("./Discovery"));
 type Dialog = { name: ModalName; id?: string; box?: Box; link?: Link };
 const headings: Record<ModalName, string> = {
   example: "Check a citation across editions",
@@ -156,8 +158,8 @@ function App({ remote }: { remote?: Remote }) {
       remote.leave();
     } else
       location.assign(
-        location.port === "5183"
-          ? "http://127.0.0.1:5184/?account"
+        ["5183", "5184"].includes(location.port)
+          ? "http://127.0.0.1:5185/?account"
           : "/?account",
       );
   }
@@ -176,7 +178,11 @@ function App({ remote }: { remote?: Remote }) {
     canUndo,
     canRedo,
   } = useWorkspace(remote);
-  const [view, go] = useState<View>(startView),
+  const [view, go] = useState<View>(() =>
+      !remote && new URLSearchParams(location.search).has("discover")
+        ? "Discover"
+        : startView(),
+    ),
     [group, choose] = useState(""),
     [nav, sidebar] = useState(window.innerWidth >= 1050),
     [modal, setModal] = useState<Dialog | undefined>(() =>
@@ -723,6 +729,16 @@ function App({ remote }: { remote?: Remote }) {
               />
             </div>
             {choices.length > 0 && <h4>Commands</h4>}
+            {global &&
+              !readOnly &&
+              "discover find sources zotero import csl-json crossref".includes(
+                query.trim().toLowerCase(),
+              ) && (
+                <button className="row" onClick={() => viewPage("Discover")}>
+                  <Compass />
+                  Discover sources
+                </button>
+              )}
             {choices.map(([k, I, label]) => (
               <button className="row" key={k} onClick={() => show(k)}>
                 <I />
@@ -784,6 +800,15 @@ function App({ remote }: { remote?: Remote }) {
                 <Books />
                 Library
               </button>
+              {!readOnly && (
+                <button
+                  className={view === "Discover" ? "on" : ""}
+                  onClick={() => viewPage("Discover")}
+                >
+                  <Compass />
+                  Discover
+                </button>
+              )}
               <button
                 className={view === "Starred" ? "on" : ""}
                 onClick={() => viewPage("Starred")}
@@ -966,6 +991,15 @@ function App({ remote }: { remote?: Remote }) {
                     {label}
                   </button>
                 ))}
+                <button
+                  onClick={() => {
+                    drop(false);
+                    viewPage("Discover");
+                  }}
+                >
+                  <Compass />
+                  Find sources
+                </button>
                 <button onClick={() => show("add")}>
                   <SquareDashedMousePointer />
                   From project library
@@ -1005,7 +1039,22 @@ function App({ remote }: { remote?: Remote }) {
             </button>
           </div>
         )}
-        {currentView === "Canvas" ? (
+        {currentView === "Discover" && !readOnly ? (
+          <Suspense
+            fallback={
+              <div className="loading" role="status">
+                Opening discovery…
+              </div>
+            }
+          >
+            <Discovery
+              key={p.id}
+              {...shared}
+              space={remote?.space.name}
+              saved={status === "Saved" && !error}
+            />
+          </Suspense>
+        ) : currentView === "Canvas" ? (
           <Board
             key={p.id}
             {...shared}
@@ -1054,6 +1103,7 @@ function App({ remote }: { remote?: Remote }) {
             {...shared}
             {...{ group, visit, put }}
             view={currentView}
+            discover={() => viewPage("Discover")}
             projects={data.projects}
           />
         )}

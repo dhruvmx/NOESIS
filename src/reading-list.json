@@ -1,0 +1,148 @@
+[
+  {
+    "entry": {
+      "id": "https://doi.org/10.1016/j.uclim.2024.102147",
+      "type": "article-journal",
+      "title": "Street trees: The contribution of latent heat flux to cooling dense urban areas",
+      "author": [
+        {
+          "family": "Zhu",
+          "given": "Lili"
+        },
+        {
+          "family": "Yang",
+          "given": "Jinxin"
+        },
+        {
+          "family": "Ouyang",
+          "given": "Xiaoying"
+        },
+        {
+          "family": "Xu",
+          "given": "Yong"
+        },
+        {
+          "family": "Wong",
+          "given": "Man Sing"
+        },
+        {
+          "family": "Menenti",
+          "given": "Massimo"
+        }
+      ],
+      "issued": {
+        "date-parts": [[2024, 11]]
+      },
+      "DOI": "10.1016/j.uclim.2024.102147",
+      "container-title": "Urban Climate",
+      "volume": "58",
+      "page": "102147"
+    },
+    "provider": "Crossref",
+    "fetched": "2026-12-23T17:25:00.000Z"
+  },
+  {
+    "entry": {
+      "id": "https://doi.org/10.1016/j.ufug.2023.128041",
+      "type": "article-journal",
+      "title": "Street trees and Urban Heat Island in Glasgow: Mitigation through the ‘Avenues Programme’",
+      "author": [
+        {
+          "family": "Ananyeva",
+          "given": "O."
+        },
+        {
+          "family": "Emmanuel",
+          "given": "R."
+        }
+      ],
+      "issued": {
+        "date-parts": [[2023, 8]]
+      },
+      "DOI": "10.1016/j.ufug.2023.128041",
+      "container-title": "Urban Forestry & Urban Greening",
+      "volume": "86",
+      "page": "128041"
+    },
+    "provider": "Crossref",
+    "fetched": "2026-12-23T17:25:00.000Z"
+  },
+  {
+    "entry": {
+      "id": "https://doi.org/10.1016/j.tfp.2022.100252",
+      "type": "article-journal",
+      "title": "Effects of heat and drought stress on the health status of six urban street tree species in Leipzig, Germany",
+      "author": [
+        {
+          "family": "Haase",
+          "given": "Dagmar",
+          "ORCID": "https://orcid.org/0000-0003-4065-5194"
+        },
+        {
+          "family": "Hellwig",
+          "given": "Rebecca"
+        }
+      ],
+      "issued": {
+        "date-parts": [[2022, 6]]
+      },
+      "DOI": "10.1016/j.tfp.2022.100252",
+      "container-title": "Trees, Forests and People",
+      "volume": "8",
+      "page": "100252"
+    },
+    "provider": "Crossref",
+    "fetched": "2026-12-23T17:25:00.000Z"
+  },
+  {
+    "entry": {
+      "id": "https://doi.org/10.3390/atmos14050857",
+      "type": "article-journal",
+      "title": "Cooling Effect of Trees with Different Attributes and Layouts on the Surface Heat Island of Urban Street Canyons in Summer",
+      "author": [
+        {
+          "family": "Yan",
+          "given": "Shaojun"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tailong"
+        },
+        {
+          "family": "Wu",
+          "given": "Yu"
+        },
+        {
+          "family": "Lv",
+          "given": "Chu"
+        },
+        {
+          "family": "Qi",
+          "given": "Feng"
+        },
+        {
+          "family": "Chen",
+          "given": "Yangen"
+        },
+        {
+          "family": "Wu",
+          "given": "Xiaohua"
+        },
+        {
+          "family": "Shen",
+          "given": "Yamei"
+        }
+      ],
+      "issued": {
+        "date-parts": [[2023, 5, 11]]
+      },
+      "DOI": "10.3390/atmos14050857",
+      "container-title": "Atmosphere",
+      "volume": "14",
+      "issue": "5",
+      "page": "857"
+    },
+    "provider": "Crossref",
+    "fetched": "2026-12-23T17:25:00.000Z"
+  }
+]
