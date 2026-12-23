@@ -51,6 +51,7 @@ export type Show = (
   item?: Item,
   box?: Box,
   link?: Link,
+  position?: number,
 ) => void;
 export type Shared = {
   readOnly?: boolean;

@@ -1,3 +1,37 @@
+# Stage 6 · Data and reproducible charts
+
+Build 0.6.0 · 24 December 2026 · [Data lab](http://127.0.0.1:5185/?data) · [Review guide](docs/STAGE-6-REVIEW.md)
+
+**F13–14 / AC11** · Import a typed CSV, check units and missing values, calculate a column, chart a bounded grouped query, place that chart on the project canvas and cite a specific result. The practice question compares shade on equal-duration walks. [The original CC0 example](src/shade.csv) contains 18 fictional records and one deliberately missing value.
+
+## Design and data decisions
+
+- The preview shows raw rows, field mappings and source details before import. Data lab uses the existing DM Sans type, neutral canvas, white paper and violet controls. A single horizontal chart and equivalent table share the same result. Signed bars meet at zero. On narrow screens the settings follow the preview, and horizontal scrolling stays within the table.
+- `src/csv.ts`, `src/formulas.ts`, `src/analysis.ts` and the calculation worker handle bounded input. Imported CSV text cannot invoke formulas. Numeric edits use a small expression grammar. The query builder supports one predicate, grouping, aggregation, ordering and a limit. `src/chartQuery.ts` provides a parameterized SQLite equivalent using positional columns. There is no arbitrary query or script execution.
+- `src/tableModel.ts`, `src/domain.ts`, the reader, canvas, graph and brief use project item IDs. Each revision retains the original file, mapping, credit and rights alongside its own edit map. Charts retain their query and group totals. A row locator distinguishes citations to different groups from the same chart. Source text, cell changes and the cited results remain inspectable. The project and account data stores did not require new database tables.
+- `src/backups.ts` validates the project and recomputes charts on import. `server/validation.mjs` repeats the calculation on account writes and locks existing dataset and chart payloads. The account client checks for the new service version. Original datasets stay in this browser or the chosen local account. No new dependency, external request or paid provider is needed.
+- [Preview](docs/stage6-import.png) · [Chart](docs/stage6-chart.png) · [Cell edits](docs/stage6-grid.png) · [Canvas](docs/stage6-canvas.png) · [Reader](docs/stage6-reader.png) · [Phone preview](docs/stage6-phone-import.png) · [Phone chart](docs/stage6-phone-chart.png) · [Phone grid](docs/stage6-phone-grid.png)
+
+## Verification
+
+Windows · Node 24.22.0 · npm 11.19.1 · Playwright Chromium. Clean source extracted with `git checkout-index --all --prefix=../../work/clean-stage-6/`. Browser tests used a memory-only service on port 5193 and fresh profiles. The integration suite used a temporary database. Screenshots used `NOESIS_EVIDENCE` outside the project.
+
+| Check | Observations |
+| --- | --- |
+| `npm ci --ignore-scripts --no-fund`, `npm run lint`, `npm run typecheck`, `npm run build` | 118 packages installed. Formatting, strict TypeScript and both builds passed. Main client JS 134.55 kB gzip compared with 131.33 in Stage 5. Data lab loaded separately at 10.25 kB gzip. Calculation worker 103.37 kB uncompressed. |
+| `npm test` | 35 passed. Nine data tests cover arithmetic, blank and zero values, negatives, non-ASCII text, units, cycles, CSV escaping, spreadsheet injection, forged rows and original revision integrity. All 60 SQLite comparisons matched. The 10,000-item search took 23.5 ms compared with 19.5 ms in the previous run. |
+| `npm run integration` | 8 passed including the parent. Tenant boundaries, roles, revocation, transactions, assets, rollback, persistence and recovery. |
+| `npm run e2e -- --reporter=list` | 54 passed in 3.1 minutes. Seven new scenarios cover the chart/table agreement, filtered results, independent restore and rejected tampering, a precise row citation, formula dependencies, editing, stale warnings and undo, safe and raw exports, denied access, cancellation, a separate viewer, dark mode, touch, keyboard input, targeted axe checks and reflow to 320 CSS pixels. The 500-placement canvas had 24 distinct updates, 29.4 samples/s and a maximum gap of 49.9 ms. Stage 5 recorded 24, 30.0 and 33.4 ms respectively. |
+| `node tests/data-benchmark.mjs` with `npm start` | Synthetic CSV with 2,000 rows, 20 columns and 217,630 bytes. Import, chart, grid and navigation to T2000 took 449 ms. Chromium reported no main-thread long tasks of 50 ms or more. Page JS heap snapshots were 5.03 MiB before and 13.72 MiB after. Cancel to next animation frame took 10.9 ms, then retry succeeded. An earlier run took 633 ms and 6.5 ms respectively. The heap values are page snapshots on one machine. Peak process and worker memory were not measured. |
+| `node tests/rollback.mjs ../../work/standalone-stage5/dist` | Stage 5 restored a compatible schema 2 export with two PDFs, four verified source locations and edited brief text. A separate forward test imported a Stage 5 answer into Stage 6, then checked two distinct row citations from a single chart at 720 × 450 CSS pixels and 2× device scale. |
+| `npm audit --audit-level=moderate` | No vulnerabilities reported for the pinned lockfile. |
+
+**Corrections during review** · Fixed keyboard focus after adding a column, citation selection after navigating back from the brief, an inaccurate comparison that depended on property order, and table drafts disappearing on tab changes. Corrected a hand-written arithmetic expectation and targeted dropdowns by their rendered accessible names. The previous release ZIP retains its original SHA-256 digest.
+
+**Boundaries** · The CSV scope uses Text and Number fields with explicit decimal marks. Parquet, arbitrary SQL, automatic unit conversion, general spreadsheet compatibility and notebook execution are outside this build. Floating-point results and label-based units require judgment. The sample is synthetic. Physical phones, other browser engines, live assistive technology, and spreadsheet behavior across third-party applications remain untested. Unsaved table drafts last only in memory.
+
+**Rollback** · Preserve schema 3 backups for Stage 6. Follow the [recovery steps](docs/STAGE-6-REVIEW.md#rollback) before returning to Stage 5 with the prior profile and service snapshot. Stage 7 is awaiting owner review.
+
 # Stage 5 · Answers grounded in evidence and graph review
 
 Build 0.5.0 · 23 December 2026 · [Ask sources](http://127.0.0.1:5185/?ask) · [Project graph](http://127.0.0.1:5185/?graph) · [Review guide](docs/STAGE-5-REVIEW.md) · [Example graph](http://127.0.0.1:5185/?example=graph)

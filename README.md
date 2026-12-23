@@ -1,16 +1,24 @@
 # NOESIS
 
-NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Stage 5 adds local questions with precise citations and an interactive graph for exploring relationships. You can use the browser workspace without signing in.
+NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Stage 6 adds a Data lab for importing CSV files, calculating columns and citing reproducible charts. You can use the browser workspace without signing in.
 
-## Open Stage 5
+## Open Stage 6
 
 **Ready-to-run ZIP** · Extract into a private folder on a trusted machine with Node.js 24. On Windows, double-click **Start NOESIS.cmd**. On other systems run `node serve.mjs` from this folder. Leave the terminal open. Ctrl+C stops the service. The ZIP includes the client and service builds.
 
-**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [Ask sources](http://127.0.0.1:5185/?ask), [Graph](http://127.0.0.1:5185/?graph), [Discover](http://127.0.0.1:5185/?discover) or [Accounts](http://127.0.0.1:5185/?account). Stage 4 and 5 share port 5185. Run just one service there at a time.
+**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [Data lab](http://127.0.0.1:5185/?data), [Ask sources](http://127.0.0.1:5185/?ask), [Graph](http://127.0.0.1:5185/?graph), [Discover](http://127.0.0.1:5185/?discover) or [Accounts](http://127.0.0.1:5185/?account). Stages 4–6 share port 5185. Run just one service there at a time.
 
-![NOESIS graph of walking routes, with a calendar and tag browser](docs/stage5-atlas.png)
+![The shade survey with a chart, query settings and supporting table](docs/stage6-chart.png)
 
-## Review the new features
+## Review Data lab
+
+1. In **Data lab**, check the preview for the fictional shade survey or choose your own file. **Import dataset** keeps the original CSV and its mapping in the open project. Use **Import CSV → Try example** if this project already has a dataset.
+2. Compare the mean shade for Canal path with its three observations. **Save to canvas**, open the chart, choose Canal path and select **Cite result in brief**. Follow the new citation to inspect its 14-minute mean and source revision.
+3. Return to **Data lab → Table**, edit a value and save a new revision. The old chart and brief flag the earlier result. The [Stage 6 review guide](docs/STAGE-6-REVIEW.md) covers formulas, query limits, the CC0 practice CSV, backup and rollback.
+
+A private project backup includes all raw dataset revisions. Keep it private. Projects with datasets require Stage 6 for restore. **Safe CSV** exports computed values. **Download raw CSV** can contain spreadsheet formulas.
+
+## Ask sources and Graph
 
 1. In **Urban heat & walking**, open **Ask sources**. Choose **When was canopy cooling greatest?**, then **Find passages**. Open the source location before choosing **Draft answer**. **Add to brief** saves the quotations and links to the exact text. Search and drafting run in the browser with external models disabled.
 2. Open **Graph**. Select **Item index → Cooling and tree cover**. Inspect the backlinks and the reference it came from. **Focus on neighbors** isolates this part of the project. Moving a dot leaves the canvas layout in place.
@@ -22,7 +30,7 @@ NOESIS is a visual research workspace for turning papers, notes and a question i
 2. Try **Import file** with the [Zotero example](tests/fixtures/zotero-canopy.json) in a new project. Inspect the contributors, apply the import and choose **Export → Source library** to compare the result. Repeat the import to see how NOESIS handles a match.
 3. Optional online checks include **Search Crossref** with publication filters and **Zotero** with a public collection. The [Stage 4 review guide](docs/STAGE-4-REVIEW.md) covers private access, field comparisons, provider limits, local edits and rollback.
 
-**Earlier work** · Your browser projects stay at their original address, [Stage 3](http://127.0.0.1:5184/) or [Stage 2](http://127.0.0.1:5183/). Using the same browser profile, choose **Export → Private project backup** there. Open Stage 5 and choose **Settings → Restore project** or use **Copy from browser** in an account. Account workspaces use the database in the current service folder. Back it up before changing builds. See [local storage and recovery](docs/04-local-accounts.md) and the [account walkthrough](docs/STAGE-3-REVIEW.md).
+**Earlier work** · Your browser projects stay at their original address, [Stage 3](http://127.0.0.1:5184/) or [Stage 2](http://127.0.0.1:5183/). Using the same browser profile, choose **Export → Private project backup** there. Open Stage 6 and choose **Settings → Restore project** or use **Copy from browser** in an account. Account workspaces use the database in the current service folder. Back it up before changing builds. See [local storage and recovery](docs/04-local-accounts.md) and the [account walkthrough](docs/STAGE-3-REVIEW.md).
 
 **Privacy** · The loopback service stores accounts in `.noesis/workspace.sqlite` by default. Keep unencrypted databases and exports private. People sharing the browser profile have access to its browser projects. All workspace members can read and export saved references and local comments. Opening an original, submitting a DOI or Crossref query, listing Zotero collections and checking selected collections contact external services. The offline list and file preview work locally. Zotero keys stay in memory in the connector view.
 
@@ -57,13 +65,13 @@ npx playwright install chromium
 npm run e2e
 ```
 
-For a cross-version rollback check, extract the previous release separately and run `node tests/rollback.mjs <stage-4-dist-directory>` with its actual dist path.
+For a cross-version rollback check, extract the previous release separately and run `node tests/rollback.mjs <stage-5-dist-directory>` with its actual dist path.
 
 To run the optional live metadata checks, review [the public queries](tests/public-providers.mjs), then run `node tests/public-providers.mjs --public`. This sends public test terms and requests to Crossref and Zotero. The regular suite uses fixtures.
 
-The browser suite starts an isolated in-memory instance on port 5193. The integration suite uses a temporary on-disk database. Keep port 5193 free while testing. The Vite dev and preview commands on port 5183 serve the client only. Use the built service on port 5185 to test accounts. Run `npm run format` after source edits and `node notices.mjs` after dependency changes.
+The browser suite starts an isolated in-memory instance on port 5193. The integration suite uses a temporary on-disk database. Keep port 5193 free while testing. The Vite dev and preview commands on port 5183 serve the client only. Use the built service on port 5185 to test accounts. With a running review service, `node tests/data-benchmark.mjs` measures an import, grid navigation, heap usage and cancellation in a temporary browser. Run `npm run format` after source edits and `node notices.mjs` after dependency changes.
 
-- [Stage prompts](STAGE_PROMPTS.md) contain the common instructions and twelve separate assignments. Pause after Stage 5.
+- [Stage prompts](STAGE_PROMPTS.md) contain the common instructions and twelve separate assignments. Pause after Stage 6.
 - [Progress](PROGRESS.md) records tests, limits and recovery steps.
 - [Design and architecture](docs/01-direction.md) describes the first decisions.
 - [Audience and search](docs/02-market-and-search.md) gives the NOESIS positioning hypothesis.

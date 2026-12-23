@@ -1,0 +1,19 @@
+Route,Shade [min],Walk [min],Period
+Market Street,9,20,Morning
+Library Square,12,20,Morning
+Hill Road,7,20,Morning
+Canal path,17,20,Morning
+Orchard Park,16,20,Morning
+Station Lane,6,20,Morning
+Market Street,6,20,Noon
+Library Square,10,20,Noon
+Hill Road,4,20,Noon
+Canal path,12,20,Noon
+Orchard Park,17,20,Noon
+Station Lane,3,20,Noon
+Market Street,9,20,Evening
+Library Square,14,20,Evening
+Hill Road,7,20,Evening
+Canal path,13,20,Evening
+Orchard Park,18,20,Evening
+Station Lane,,20,Evening

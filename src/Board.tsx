@@ -1,3 +1,6 @@
+import { Bars } from "./ChartView";
+import { stale, origin } from "./domain";
+import { measureUnit } from "./tableModel";
 import {
   useState,
   useLayoutEffect,
@@ -202,7 +205,44 @@ function TileBody({ i, p }: { i: Item; p: Project }) {
           </small>
         </>
       );
-    case "data":
+    case "data": {
+      const d = i.sheet ?? (i.figure && origin(i, p)?.sheet);
+      if (d) {
+        const old = stale(i, p);
+        return (
+          <>
+            <div className="kind">
+              <ChartColumn />
+              <span className={old ? "staleFlag" : ""}>
+                {old || (i.figure ? "Chart" : "Dataset") + " · r" + d.rev}
+              </span>
+              {more}
+            </div>
+            <strong>{i.title}</strong>
+            {i.figure ? (
+              <>
+                <Bars
+                  figure={i.figure}
+                  unit={measureUnit(d, i.figure.query)}
+                  mini
+                />
+                <span className="dataLine">
+                  {i.figure.rows.length > 4
+                    ? "First 4 of " + i.figure.rows.length + " · "
+                    : ""}
+                  {measureUnit(d, i.figure.query)} · {d.file}
+                </span>
+              </>
+            ) : (
+              <span className="dataLine">
+                {d.fields.map((f) => f.name).join(" · ")}
+                <br />
+                {d.credit}
+              </span>
+            )}
+          </>
+        );
+      }
       return (
         <>
           <div className="kind">
@@ -213,6 +253,7 @@ function TileBody({ i, p }: { i: Item; p: Project }) {
           <Chart i={i} />
         </>
       );
+    }
     default:
       return (
         <>

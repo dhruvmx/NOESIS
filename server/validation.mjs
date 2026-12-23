@@ -1,3 +1,4 @@
+import { verifyTables } from "../src/analysis.ts";
 import { createHash } from "node:crypto";
 import { bundle, origin } from "../src/domain.ts";
 import { z } from "zod";
@@ -62,7 +63,19 @@ export function validate({ projects, assets }) {
     "Workspace text and images exceed 24 MiB.",
   );
   const required = new Set();
+  const budget = { left: 4000000 };
   for (const p of projects) {
+    try {
+      const projectBudget = { left: Math.min(1000000, budget.left) };
+      const start = projectBudget.left;
+      verifyTables(p.items, projectBudget);
+      budget.left -= start - projectBudget.left;
+    } catch {
+      throw new Problem(
+        422,
+        "Check dataset revisions, calculation limits and chart values.",
+      );
+    }
     const ids = new Map(p.items.map((i) => [i.id, i]));
     const editions = new Set();
     for (const i of p.items) {
@@ -119,6 +132,8 @@ export function validate({ projects, assets }) {
 }
 
 export function locked(i) {
+  if (i.sheet || i.figure)
+    return JSON.stringify([i.kind, i.sheet, i.figure, i.title]);
   if (i.kind === "reference")
     return JSON.stringify([
       i.kind,

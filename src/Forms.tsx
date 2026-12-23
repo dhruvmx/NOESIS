@@ -286,6 +286,7 @@ export function LinkForm({
   );
 }
 export function ItemForm({
+  csv,
   privateMode,
   p,
   i,
@@ -297,6 +298,7 @@ export function ItemForm({
   i?: Item;
   add: (i: Item) => void;
   close: End;
+  csv: () => void;
   type: ModalName;
   group: string;
 }) {
@@ -453,6 +455,9 @@ export function ItemForm({
           Up to 25 MiB and 200 pages per PDF, 60 MiB per project. Other files up
           to 5 MiB.
         </small>
+        <button className="row" type="button" onClick={csv}>
+          Import CSV in Data lab
+        </button>
         {file?.pages && (
           <small>
             {file.pages.length} pages read ·{" "}
@@ -750,7 +755,7 @@ export function RestoreForm({
             } catch {
               if (!request.signal.aborted)
                 fail(
-                  "Cannot verify this backup. Check the JSON file, PDF contents and 128 MiB limit.",
+                  "Cannot verify this backup. Check the JSON file, dataset revisions, PDF contents and 128 MiB limit.",
                 );
             } finally {
               if (!request.signal.aborted) progress("");
@@ -772,7 +777,8 @@ export function RestoreForm({
             All members of <strong>{destination.name}</strong> (owned by{" "}
             {destination.owner}) can read and export this copy. It includes the
             brief, notes, metadata history,{" "}
-            {p.items.filter((i) => i.pdf).length} PDFs and{" "}
+            {p.items.filter((i) => i.sheet).length} dataset revisions with raw
+            files, {p.items.filter((i) => i.pdf).length} PDFs and{" "}
             {p.items.filter((i) => i.image).length} images.
           </p>
           <details>

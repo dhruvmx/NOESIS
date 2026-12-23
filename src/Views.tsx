@@ -19,6 +19,7 @@ import {
   compile,
   matches,
   citation,
+  stale,
   origin,
 } from "./domain";
 import { Prose, Row, labels, Glyph, IconButton, type Shared } from "./ui";
@@ -38,6 +39,7 @@ export type View =
   | "Brief"
   | "Discover"
   | "Ask"
+  | "Data"
   | "Library"
   | "Starred"
   | "Archive"
@@ -215,7 +217,12 @@ export function Library({
                 <strong>{i.title}</strong>
                 <small>
                   {[
-                    i.record?.provider || labels[i.kind],
+                    i.sheet
+                      ? "Dataset · revision " + i.sheet.rev
+                      : i.figure
+                        ? "Chart · revision " + i.figure.rev
+                        : i.record?.provider || labels[i.kind],
+                    stale(i, x) ? "Stale" : undefined,
                     global
                       ? x.title
                       : x.groups.find((g) => g.id === i.group)?.title,
@@ -270,10 +277,10 @@ export function Brief({
     [choosing, choose] = useState(false);
   const [q, search] = useState("");
   const editor = useRef<HTMLTextAreaElement>(null);
-  const { refs, body, warnings } = compile(p, true);
+  const { refs, positions, keys, body, warnings } = compile(p, true);
   const numbers = useRef<string[]>([]);
-  for (const ref of refs)
-    if (!numbers.current.includes(ref.id)) numbers.current.push(ref.id);
+  for (const key of keys)
+    if (!numbers.current.includes(key)) numbers.current.push(key);
   const plain = toDisplay(p.brief, numbers.current);
   const storeText = (s: string) => fromDisplay(s, numbers.current);
   const [structured, switchMode] = useState(false);
@@ -315,7 +322,9 @@ export function Brief({
   const candidates = choosing
     ? p.items.filter(
         (i) =>
-          (i.kind === "reference" || i.anchor) && origin(i, p) && matches(i, q),
+          (i.kind === "reference" || i.anchor || i.figure) &&
+          origin(i, p) &&
+          matches(i, q),
       )
     : [];
   function insert(i: Item) {
@@ -388,7 +397,7 @@ export function Brief({
               <Search />
               <input
                 autoFocus
-                placeholder="Search sources and highlights"
+                placeholder="Search sources, charts and highlights"
                 aria-label="Search citations"
                 value={q}
                 onChange={(e) => search(e.target.value)}
@@ -401,7 +410,7 @@ export function Brief({
               <Row
                 key={i.id}
                 i={i}
-                meta={i.anchor?.quote || i.author}
+                meta={i.figure ? citation(i, p) : i.anchor?.quote || i.author}
                 onClick={() => insert(i)}
               />
             ))}
@@ -415,7 +424,8 @@ export function Brief({
             <Prose
               text={body || "Your brief is empty."}
               onRef={(n) => {
-                if (refs[n]) show("details", refs[n]);
+                if (refs[n])
+                  show("details", refs[n], undefined, undefined, positions[n]);
               }}
             />
           ) : structured ? (
@@ -513,17 +523,19 @@ export function Brief({
               {refs.map((i, j) => (
                 <button
                   className="cite"
-                  key={i.id}
-                  onClick={() => show("details", i)}
+                  key={keys[j]}
+                  onClick={() =>
+                    show("details", i, undefined, undefined, positions[j])
+                  }
                 >
                   <b>
                     [
                     {preview
                       ? j + 1
-                      : "^" + (numbers.current.indexOf(i.id) + 1)}
+                      : "^" + (numbers.current.indexOf(keys[j]) + 1)}
                     ]
                   </b>
-                  {citation(i, p)}
+                  {citation(i, p, positions[j])}
                   <ArrowUpRight />
                 </button>
               ))}

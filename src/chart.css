@@ -1,0 +1,173 @@
+.researchBars {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 13px 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+.resultBar {
+  display: grid;
+  grid-template-columns: minmax(65px, 24%) 1fr minmax(40px, auto);
+  gap: 14px;
+  align-items: center;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.resultBar > span {
+  overflow-wrap: anywhere;
+  text-align: right;
+  white-space: pre-wrap;
+}
+.resultBar > span:last-child {
+  font-weight: 690;
+  max-width: 115px;
+}
+.measureTrack {
+  position: relative;
+  height: 22px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 25%),
+    var(--base);
+}
+.measureTrack i,
+.measureTrack b {
+  position: absolute;
+  inset-block: 0;
+}
+.measureTrack i {
+  width: 1px;
+  background: var(--dim);
+}
+.measureTrack b {
+  border-radius: 0 4px 4px 0;
+  background: var(--action);
+}
+:root[data-theme="Dark"] .measureTrack b {
+  background: #a88afe;
+}
+.measureTrack b.minus,
+:root[data-theme="Dark"] .measureTrack b.minus {
+  border-radius: 4px 0 0 4px;
+  background: var(--pink);
+}
+.resultTable table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.resultTable td,
+.resultTable th {
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.resultTable th {
+  font-weight: 530;
+}
+.resultTable th:first-child {
+  text-align: left;
+  width: 48%;
+  white-space: pre-wrap;
+}
+.resultTable th:last-child {
+  width: 21%;
+}
+.resultTable thead th {
+  background: var(--base);
+  color: var(--dim);
+  font-size: 13px;
+}
+.figureDetails {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.figureDetails p {
+  font-size: 13.5px;
+}
+.figureDetails .bare {
+  color: var(--purple);
+}
+.figureDetails .resultBar {
+  font-size: 13px;
+  gap: 9px;
+  grid-template-columns: minmax(65px, 32%) 1fr minmax(32px, auto);
+}
+.figureDetails .measureTrack {
+  height: 17px;
+}
+.oldData {
+  padding: 10px 12px;
+  color: var(--yellow);
+  background: var(--note);
+  border-radius: 8px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.oldData button {
+  display: flex;
+  text-decoration: underline;
+}
+.compactBars {
+  margin: 0 19px;
+  gap: 6px;
+  padding: 1px 0 9px;
+}
+.compactBars .resultBar {
+  font-size: 12px;
+  grid-template-columns: 35% 1fr 18%;
+  gap: 8px;
+}
+.compactBars .resultBar > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compactBars .resultBar > span:first-child {
+  text-align: left;
+}
+.compactBars .measureTrack {
+  height: 11px;
+}
+.tile .dataLine {
+  margin: 0 20px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.tile .staleFlag {
+  color: var(--pink);
+  font-weight: 650;
+}
+@media (max-width: 560px) {
+  .resultBar {
+    gap: 8px;
+    font-size: 13px;
+    grid-template-columns: 31% 1fr minmax(26px, auto);
+  }
+  .resultBar > span:last-child {
+    max-width: 72px;
+  }
+  .measureTrack {
+    height: 17px;
+  }
+  .resultTable td,
+  .resultTable th {
+    font-size: 13px;
+    padding: 7px 5px;
+  }
+}
+.pinnedValue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  justify-content: space-between;
+  background: var(--tint);
+  color: var(--purple);
+  font-size: 14px;
+  padding: 10px;
+  border-radius: 7px;
+  margin-bottom: 5px;
+}

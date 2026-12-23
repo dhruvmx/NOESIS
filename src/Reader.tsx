@@ -1,3 +1,4 @@
+import { FigureDetails } from "./ChartView";
 import { useState } from "react";
 import {
   Network,
@@ -35,6 +36,8 @@ import {
 
 import { PdfPage } from "./PdfPage";
 export function Reader({
+  position,
+  data,
   graph,
   readOnly,
   p,
@@ -48,13 +51,16 @@ export function Reader({
   close,
 }: Shared & {
   i: Item;
+  position?: number;
   graph?: () => void;
   b?: Box;
   close: () => void;
   put: (i: Item, again?: boolean) => void;
   add: (i: Item, p: Project) => void;
-  cite: (i: Item) => void;
+  data: (id: string) => void;
+  cite: (i: Item, n?: number) => void;
 }) {
+  const [choice, pick] = useState(position ?? 0);
   const [page, setPage] = useState(i.anchor?.page || 1);
   const [quote, setQuote] = useState<{ start: number; quote: string }>();
   const [comment, note] = useState("");
@@ -135,11 +141,13 @@ export function Reader({
                   })
                 }
               />
-              <IconButton
-                I={PenLine}
-                name="Edit item"
-                action={() => show("edit", i)}
-              />
+              {!i.figure && !i.sheet && (
+                <IconButton
+                  I={PenLine}
+                  name="Edit item"
+                  action={() => show("edit", i)}
+                />
+              )}
             </>
           )}
         </div>
@@ -200,8 +208,19 @@ export function Reader({
             <ArrowUpRight />
           </a>
         )}
+        {(i.sheet || i.figure) && (
+          <FigureDetails
+            i={i}
+            p={p}
+            open={data}
+            choice={choice}
+            pick={readOnly ? undefined : pick}
+          />
+        )}
         {i.chart && <Chart i={i} />}
-        {i.body && (!isSource || i.pages) && <Prose text={i.body} />}
+        {!i.figure && !i.sheet && i.body && (!isSource || i.pages) && (
+          <Prose text={i.body} />
+        )}
         {isSource && original !== undefined && (
           <section>
             {(i.pdf || i.file?.toLowerCase().endsWith(".pdf")) && (
@@ -389,9 +408,9 @@ export function Reader({
         {i.rights && <small>{i.rights}</small>}
         <div className="actions">
           {!readOnly && source && (
-            <button className="primary" onClick={() => cite(i)}>
+            <button className="primary" onClick={() => cite(i, choice)}>
               <BookOpen />
-              Cite in brief
+              {i.figure ? "Cite result in brief" : "Cite in brief"}
             </button>
           )}
           {(!readOnly || isPlaced) && (

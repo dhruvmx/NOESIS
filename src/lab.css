@@ -1,0 +1,663 @@
+.dataLab {
+  flex: 1;
+  overflow: auto;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.labWidth {
+  max-width: 1230px;
+  margin: auto;
+  padding: 30px clamp(20px, 3.2cqw, 48px) 80px;
+}
+.labHead,
+.labActions,
+.fileHeading,
+.labPanel h3,
+.chartTitle,
+.chartSummary,
+.labTitle,
+.labStatus,
+.formulaLine,
+.appendField {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.labHead,
+.chartTitle,
+.chartSummary,
+.labStatus {
+  justify-content: space-between;
+}
+.labHead {
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.labHead p,
+.labPanel p,
+.chartTitle small {
+  margin: 5px 0 0;
+  color: var(--dim);
+  font-size: 13.5px;
+}
+.dataLab h2,
+.dataLab h3 {
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: -0.032em;
+}
+.dataLab h2 {
+  font-size: 26px;
+  font-weight: 670;
+}
+.dataLab h3 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.dataLab h4 {
+  font-size: 15px;
+  margin: 25px 0 12px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+.dataLab h4 small {
+  margin-left: 7px;
+  font-weight: 430;
+}
+.labActions {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.labTitle {
+  min-width: 0;
+  max-width: 100%;
+}
+.labTitle h2 {
+  margin-right: 10px;
+  white-space: nowrap;
+}
+.labTitle svg,
+.labPanel h3 svg {
+  color: var(--purple);
+}
+.labTitle select {
+  border: 0;
+  margin: 0;
+  background-color: transparent;
+  max-width: min(45cqw, 400px);
+  padding-left: 0;
+  font-weight: 570;
+  text-overflow: ellipsis;
+}
+.labTitle option {
+  background: var(--white);
+}
+.labTools {
+  margin-bottom: 16px;
+  justify-content: start;
+}
+.labTools .bare {
+  margin-left: auto;
+  color: var(--purple);
+  padding-inline: 6px;
+}
+.labPanel,
+.labEmpty {
+  padding: 24px;
+  background: var(--white);
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  min-width: 0;
+  box-shadow: 0 2px 4px #22203f04;
+}
+.labSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(274px, 27%, 328px);
+  gap: 20px;
+  align-items: start;
+}
+.sourceSetup h3,
+.chartSetup h3 {
+  margin-bottom: 20px;
+}
+.sourceSetup,
+.chartSetup {
+  padding: 21px;
+}
+.sourceSetup .primary {
+  width: 100%;
+  margin-top: 12px;
+}
+.sourceSetup > small {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+}
+.sourceNote {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  margin-top: 21px;
+}
+.sourceNote p {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.sourceNote p:first-child {
+  color: var(--ink);
+  font-weight: 530;
+}
+.labEmpty {
+  text-align: center;
+  padding: 55px 10%;
+}
+.labEmpty > svg {
+  width: 40px;
+  height: 40px;
+  color: var(--purple);
+  margin-bottom: 10px;
+}
+.labEmpty p {
+  max-width: 440px;
+  margin: 12px auto 20px;
+  color: var(--dim);
+}
+.labFailure,
+.labStatus {
+  border-radius: 9px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  background: var(--tint);
+  color: var(--purple);
+}
+.labFailure,
+.labPanel [role="alert"] {
+  color: var(--pink);
+}
+.labFailure {
+  background: color-mix(in srgb, var(--pink) 9%, var(--white));
+}
+.fileHeading > svg {
+  height: 37px;
+  width: 37px;
+  background: color-mix(in srgb, var(--green) 10%, var(--white));
+  color: var(--green);
+  padding: 8px;
+  border-radius: 8px;
+}
+.dataLab input,
+.dataLab select {
+  min-width: 0;
+  font-weight: 440;
+}
+.parseOptions,
+.fieldMapping,
+.fieldHeader,
+.orderOptions,
+.filterValue {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+}
+.parseOptions {
+  grid-template-columns: 1fr 1.42fr 1fr;
+  margin-top: 12px;
+}
+.labPanel label {
+  min-width: 0;
+}
+.fieldMapping,
+.fieldHeader {
+  grid-template-columns:
+    minmax(0, 1.65fr) minmax(105px, 1fr) minmax(70px, 0.75fr)
+    74px;
+  font-size: 13.5px;
+}
+.fieldHeader {
+  font-size: 12.5px;
+  color: var(--dim);
+  background: var(--base);
+  padding-block: 7px;
+  font-weight: 520;
+}
+.fieldMapping input,
+.fieldMapping select,
+.filterValue select,
+.filterValue input {
+  margin: 0;
+}
+.fieldMapping input,
+.fieldMapping select {
+  padding: 7px 9px;
+}
+.fieldMapping,
+.fieldHeader {
+  padding-inline: 8px;
+}
+.fieldMapping span,
+.fieldHeader span:last-child {
+  text-align: center;
+}
+.fieldGroup {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fieldMapping input:disabled {
+  background: var(--base);
+  border-color: var(--line);
+}
+.dataScroll {
+  overflow: auto;
+  max-width: 100%;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.dataScroll table {
+  font-size: 13.5px;
+  min-width: 100%;
+  text-align: left;
+  border-spacing: 0;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.dataScroll td,
+.dataScroll th {
+  padding: 7px 11px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  max-width: 330px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.dataScroll th {
+  background: var(--base);
+  font-weight: 550;
+}
+.dataScroll tr > *:last-child {
+  border-right: 0;
+}
+.dataScroll tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.dataScroll em {
+  color: var(--dim);
+  font-size: 12px;
+}
+.labPanel .chartTitle h3 {
+  font-size: 23px;
+}
+.chartTitle {
+  margin-bottom: 23px;
+  align-items: flex-start;
+}
+.chartTitle .primary {
+  flex: none;
+}
+.chartSummary {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--dim);
+  font-size: 12.5px;
+}
+.chartPreview .researchBars {
+  padding-inline: 0 9px;
+  gap: 18px;
+}
+.chartPreview .measureTrack {
+  height: 25px;
+}
+.chartPreview .resultBar {
+  grid-template-columns: 24% 1fr 12%;
+}
+.chartPreview .resultBar > span:last-child {
+  text-align: left;
+}
+.methodInfo {
+  margin-top: 20px;
+}
+.methodInfo strong {
+  font-size: 13px;
+}
+.methodInfo p {
+  font-size: 12.5px;
+}
+.filterValue {
+  grid-template-columns: 68px 1fr;
+}
+.orderOptions {
+  grid-template-columns: minmax(0, 1fr) 70px;
+}
+.orderOptions select,
+.parseOptions select {
+  padding-inline: 8px;
+}
+.chartSetup .rebuild {
+  color: var(--green);
+  margin-top: 16px;
+}
+.chartPlaceholder {
+  padding-block: 80px;
+  text-align: center;
+}
+.savedCharts {
+  margin-top: 25px;
+}
+.savedCharts h3 {
+  margin-bottom: 10px;
+}
+.savedCharts small {
+  display: block;
+  font-weight: 420;
+}
+.gridPanel .labHead {
+  margin-bottom: 16px;
+}
+.formulaLine {
+  gap: 9px;
+  margin-bottom: 5px;
+}
+.formulaLine strong {
+  min-width: 42px;
+  color: var(--purple);
+  text-align: center;
+  background: var(--tint);
+  padding: 8px;
+  border-radius: 6px;
+}
+.formulaLine input {
+  flex: 1;
+  margin: 0;
+  font-family: Consolas, monospace;
+}
+.formulaLine > span {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--dim);
+}
+.dataLab details {
+  font-size: 13.5px;
+}
+.dataLab summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--purple);
+  cursor: pointer;
+  min-height: 35px;
+  font-weight: 530;
+}
+.dataLab summary:after {
+  content: "＋";
+  font-size: 12px;
+}
+.dataLab details[open] summary:after {
+  content: "−";
+}
+.dataLab summary svg {
+  width: 15px;
+}
+.dataLab pre {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 250px;
+}
+.hints {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sheetGrid {
+  max-height: 48dvh;
+  scroll-padding: 39px 0 0 58px;
+}
+.sheetGrid thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  border-bottom: 1px solid var(--stroke);
+}
+.sheetGrid th span {
+  color: var(--dim);
+  margin-right: 10px;
+  font-weight: 430;
+}
+.sheetGrid tr th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: center;
+  color: var(--dim);
+  font-size: 12px;
+}
+.sheetGrid td {
+  cursor: cell;
+  min-width: 105px;
+  user-select: none;
+}
+.sheetGrid td.numberCell {
+  text-align: right;
+}
+.sheetGrid td.editedCell {
+  color: var(--green);
+  font-weight: 630;
+}
+.sheetGrid td[aria-selected="true"] {
+  background: var(--tint);
+}
+.sheetGrid td[tabindex="0"] {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
+}
+.gridFoot {
+  margin: 15px 0;
+}
+.appendField {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.appendField label {
+  flex: 1;
+  min-width: 90px;
+  margin: 0;
+}
+@container (max-width:960px) {
+  .labWidth {
+    padding: 21px 18px 65px;
+  }
+  .labSplit {
+    gap: 14px;
+  }
+  .labPanel {
+    padding: 17px;
+  }
+  .parseOptions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .parseOptions label:last-child {
+    margin-top: 0;
+  }
+  .chartTitle {
+    flex-wrap: wrap;
+  }
+  .fieldMapping,
+  .fieldHeader {
+    gap: 6px;
+    padding-inline: 2px;
+    grid-template-columns: 1.5fr 100px 0.85fr 58px;
+  }
+}
+@container (max-width:785px) {
+  .labSplit {
+    grid-template-columns: 1fr;
+  }
+  .parseOptions {
+    grid-template-columns: 1fr 1.35fr 1fr;
+  }
+  .parseOptions label:last-child {
+    margin-top: 12px;
+  }
+  .labHead {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .labTools .bare {
+    margin-left: 0;
+  }
+  .formulaLine {
+    flex-wrap: wrap;
+  }
+  .labTitle {
+    gap: 8px;
+  }
+  .labTitle h2 {
+    margin: 0;
+  }
+  .labTitle select {
+    max-width: 57cqw;
+  }
+  .chartSetup {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .chartSetup label,
+  .chartSetup h3 {
+    margin: 0;
+  }
+  .chartSetup .rule {
+    display: none;
+  }
+  .chartSetup .orderOptions,
+  .chartSetup small,
+  .chartSetup p {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:555px) {
+  .labWidth {
+    padding: 17px 12px 56px;
+  }
+  .dataLab h2 {
+    font-size: 22px;
+  }
+  .labPanel {
+    padding: 15px 13px;
+  }
+  .labPanel .chartTitle h3 {
+    font-size: 20px;
+  }
+  .fieldMapping,
+  .fieldHeader {
+    grid-template-columns: 1fr 86px 0.72fr 40px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .fieldMapping input,
+  .fieldMapping select {
+    padding: 8px 3px;
+    font-size: 14px;
+  }
+  .fieldHeader span:last-child {
+    font-size: 11px;
+  }
+  .parseOptions {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+  }
+  .parseOptions label:last-child {
+    margin-top: 0;
+  }
+  .labTools .switch {
+    order: 0;
+  }
+  .labTitle svg {
+    display: none;
+  }
+  .labTitle {
+    gap: 14px;
+  }
+  .labTitle select {
+    max-width: 58cqw;
+  }
+  .labHead .bare,
+  .labHead .secondary,
+  .formulaLine .secondary {
+    padding: 7px 9px;
+  }
+  .labTools .bare {
+    margin-left: auto;
+  }
+  .chartPreview .researchBars {
+    padding: 4px 0;
+    gap: 15px;
+  }
+  .chartPreview .resultBar {
+    grid-template-columns: 31% 1fr 16%;
+  }
+  .chartPreview .measureTrack {
+    height: 18px;
+  }
+  .formulaLine input {
+    flex-basis: 68%;
+  }
+  .labPanel .gridFoot button {
+    padding: 7px;
+  }
+  .chartSetup {
+    display: block;
+  }
+  .chartSetup label {
+    margin: 12px 0;
+  }
+  .hints {
+    gap: 0;
+  }
+}
+@container (max-width:380px) {
+  .fieldMapping,
+  .fieldHeader {
+    grid-template-columns: 1fr 76px 0.7fr 34px;
+  }
+  .fieldHeader span:last-child {
+    font-size: 10px;
+  }
+  .parseOptions {
+    display: block;
+  }
+  .labPanel .fieldMapping select {
+    font-size: 13px;
+  }
+  .labHead .labActions {
+    gap: 6px;
+  }
+  .labHead .labActions button {
+    font-size: 13px;
+  }
+}
+.chartQuery {
+  margin-top: 6px;
+}
+.chartQuery pre {
+  padding: 12px;
+  background: var(--base);
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+.dataLab .labHead h2 + p {
+  max-width: 65ch;
+}
+.dataLab .fieldMapping input:disabled {
+  opacity: 1;
+}
+@container (max-width:380px) {
+  .fieldMapping,
+  .fieldHeader {
+    grid-template-columns: minmax(68px, 1fr) 80px minmax(48px, 0.6fr) 38px;
+    gap: 3px;
+  }
+  .fieldHeader span:last-child {
+    font-size: 10px;
+  }
+  .labWidth {
+    padding-inline: 8px;
+  }
+}

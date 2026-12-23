@@ -1,3 +1,4 @@
+import { execute } from "./tableJobs";
 import { z } from "zod";
 import { restore, download, type Project } from "./domain";
 import { parseFile } from "./imports";
@@ -30,11 +31,15 @@ export async function exportBackup(p: Project, suffix = "") {
   const items = p.items.map(({ pdf, ...item }) => item);
   download(
     p.title + suffix + ".noesis.json",
-    JSON.stringify({ schema: 2, project: { ...p, items }, assets }),
+    JSON.stringify({
+      schema: p.items.some((i) => i.sheet) ? 3 : 2,
+      project: { ...p, items },
+      assets,
+    }),
   );
 }
 const manifest = z.object({
-  schema: z.literal(2),
+  schema: z.union([z.literal(2), z.literal(3)]),
   project: z.unknown(),
   assets: z
     .array(
@@ -56,12 +61,20 @@ export async function readBackup(
   signal.throwIfAborted();
   if ((data as { schema?: number })?.schema === 1) {
     const p = restore(data);
-    if (p.items.some((i) => i.edition || i.family))
+    if (p.items.some((i) => i.edition || i.family || i.sheet || i.figure))
       throw Error("Missing PDF manifest.");
     return p;
   }
-  const { project, assets } = manifest.parse(data);
+  const { schema, project, assets } = manifest.parse(data);
   const p = restore({ project, schema: 1 });
+  const tables = p.items
+    .filter((i) => i.sheet || i.figure)
+    .map(({ id, sheet, figure }) => ({ id, sheet, figure }));
+  if (tables.length) {
+    if (schema !== 3) throw Error("Check the dataset format.");
+    progress("Recalculating tables and checking charts…");
+    await execute({ kind: "check", items: tables }, signal);
+  }
   const pending = new Map(
     p.items.filter((i) => i.edition).map((i) => [i.id, i]),
   );

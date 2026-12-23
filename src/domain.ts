@@ -1,3 +1,12 @@
+import {
+  tableSchema,
+  resultSchema,
+  latest,
+  method,
+  markdownText,
+  display,
+  measureUnit,
+} from "./tableModel.ts";
 import { sourceRecord, exported } from "./bibliography.ts";
 import { z } from "zod";
 export const brand = "NOESIS";
@@ -83,6 +92,8 @@ const itemSchema = z
         quote: text.min(1),
       })
       .optional(),
+    sheet: tableSchema.optional(),
+    figure: resultSchema.optional(),
     chart: z
       .object({
         labels: z.array(z.string().max(20)).min(1).max(10),
@@ -93,10 +104,17 @@ const itemSchema = z
   })
   .refine((v) => v.kind === "reference" || (!v.record && !v.comment))
   .refine((v) => v.kind !== "passage" || !!v.anchor)
-  .refine(
-    (v) =>
-      v.kind !== "data" ||
-      (v.chart && v.chart.values.length === v.chart.labels.length),
+  .refine((v) =>
+    v.kind !== "data"
+      ? !v.figure && !v.sheet
+      : [v.figure, v.sheet, v.chart].filter(Boolean).length === 1 &&
+        (!v.chart || v.chart.values.length === v.chart.labels.length) &&
+        !v.anchor &&
+        !v.pages &&
+        !v.pdf &&
+        !v.image &&
+        !v.edition &&
+        !v.family,
   );
 const boxSchema = z.object({
   id,
@@ -127,7 +145,13 @@ const projectSchema = z
   })
   .refine((p) => {
     const ids = new Set(p.items.map((i) => i.id));
+    const sheets = new Map(
+      p.items.filter((i) => i.sheet).map((i) => [i.id, i.sheet!]),
+    );
     return (
+      p.items.every(
+        (i) => !i.figure || sheets.get(i.figure.source)?.rev === i.figure.rev,
+      ) &&
       [p.items, p.boxes, p.groups, p.links].every(
         (a) => new Set(a.map((i) => i.id)).size === a.length,
       ) &&
@@ -195,6 +219,9 @@ export function matches(i: Item, q: string) {
       i.url,
       i.citationTitle,
       i.comment,
+      i.sheet?.credit,
+      i.sheet?.file,
+      i.sheet?.fields.map((f) => f.name).join(" "),
       i.record && String(i.record.entry["container-title"] || ""),
       i.record && String(i.record.entry.id),
       i.record?.zotero?.key,
@@ -207,6 +234,10 @@ export function pageText(i: Item, page: number) {
   return i.pages?.[page - 1] ?? (page === 1 && !i.pages ? i.body : "");
 }
 export function origin(i: Item, p: Project) {
+  if (i.figure)
+    return p.items.find(
+      (x) => x.id === i.figure!.source && x.sheet?.rev === i.figure!.rev,
+    );
   const a = i.anchor;
   if (!a) return i.kind === "reference" ? i : undefined;
   const source = p.items.find(
@@ -219,7 +250,14 @@ export function origin(i: Item, p: Project) {
     ? source
     : undefined;
 }
+export function stale(i: Item, p: Project) {
+  const sheet = i.sheet ?? (i.figure ? origin(i, p)?.sheet : undefined);
+  return sheet && latest(p.items, sheet) > sheet.rev
+    ? "Stale · revision " + sheet.rev
+    : "";
+}
 export function locator(i: Item) {
+  if (i.figure) return "Dataset revision " + i.figure.rev;
   const a = i.anchor;
   return a
     ? "p. " +
@@ -230,9 +268,23 @@ export function locator(i: Item) {
         (a.start + a.quote.length)
     : "";
 }
-export function citation(i: Item, p: Project) {
+export function citation(i: Item, p: Project, position?: number) {
   const s = origin(i, p);
   if (!s) return "Unresolved source";
+  if (s.sheet && i.figure)
+    return [
+      s.sheet.credit,
+      s.sheet.file,
+      locator(i),
+      position === undefined
+        ? ""
+        : "Chart row " + (position + 1) + " · " + i.figure.rows[position].label,
+      s.sheet.license,
+      method(s.sheet, i.figure.query),
+      stale(i, p),
+    ]
+      .filter(Boolean)
+      .join(" · ");
   return [
     s.author,
     s.year,
@@ -244,24 +296,65 @@ export function citation(i: Item, p: Project) {
     .filter(Boolean)
     .join(" · ");
 }
-export const citePattern = /\[\[cite:([\w-]+)\]\]/g;
+export function claim(i: Item, p: Project, n = 0) {
+  const d = origin(i, p)?.sheet,
+    f = i.figure;
+  if (!d || !f) return "";
+  const row = f.rows[n];
+  return markdownText(
+    row.label +
+      " — " +
+      f.query.metric.toLowerCase() +
+      " " +
+      d.fields[f.query.measure].name +
+      " = " +
+      display(row.value) +
+      (measureUnit(d, f.query) ? " " + measureUnit(d, f.query) : "") +
+      " (n = " +
+      row.count +
+      ", revision " +
+      f.rev +
+      ").",
+  );
+}
+export const citePattern = /\[\[cite:([\w-]+)(?::([1-9]\d?))?\]\]/g;
 export function compile(p: Project, interactive = false) {
   const refs: Item[] = [],
+    keys: string[] = [],
+    positions: (number | undefined)[] = [],
     warnings: string[] = [];
-  const body = p.brief.replace(citePattern, (_, id) => {
+  const body = p.brief.replace(citePattern, (_, id, row) => {
+    const key = row ? id + ":" + row : id;
+    const pos = row ? +row - 1 : undefined;
     const i = p.items.find((x) => x.id === id);
-    if (!i || !origin(i, p)) {
+    if (!i || !origin(i, p) || (pos !== undefined && !i.figure?.rows[pos])) {
       warnings.push("A citation has lost its source or exact passage.");
       return "[Unresolved citation]";
     }
-    if (!refs.includes(i)) refs.push(i);
-    const n = refs.indexOf(i) + 1;
+    if (!keys.includes(key)) {
+      refs.push(i);
+      keys.push(key);
+      positions.push(pos);
+      if (stale(i, p))
+        warnings.push(
+          "A chart uses an older dataset revision. Check the result before sharing.",
+        );
+    }
+    const n = keys.indexOf(key) + 1;
     return interactive
       ? "[\\[" + n + "\\]](#citation-" + n + ")"
       : "[" + n + "]";
   });
   const bibliography = refs
-    .map((r, i) => i + 1 + ". " + citation(r, p))
+    .map(
+      (r, i) =>
+        i +
+        1 +
+        ". " +
+        (r.figure
+          ? markdownText(citation(r, p, positions[i]))
+          : citation(r, p)),
+    )
     .join("\n");
   const markdown =
     "# " +
@@ -270,10 +363,10 @@ export function compile(p: Project, interactive = false) {
     body +
     (refs.length ? "\n\n## References\n\n" + bibliography : "") +
     "\n";
-  return { markdown, body, refs, warnings };
+  return { markdown, body, refs, keys, positions, warnings };
 }
 export function evidenceManifest(p: Project) {
-  const { refs, warnings } = compile(p);
+  const { refs, positions, warnings } = compile(p);
   const citations = refs.map((i, n) => {
     const s = origin(i, p)!;
     return {
@@ -282,10 +375,22 @@ export function evidenceManifest(p: Project) {
       title: s.citationTitle || s.title,
       author: s.author,
       year: s.year,
+      ...(i.figure && s.sheet
+        ? {
+            chart: i.id,
+            row: positions[n] === undefined ? undefined : positions[n] + 1,
+            revision: i.figure.rev,
+            method: method(s.sheet, i.figure.query),
+            unit: measureUnit(s.sheet, i.figure.query),
+            stale: !!stale(i, p),
+            credit: s.sheet.credit,
+            filename: s.sheet.file,
+          }
+        : {}),
       edition: s.edition,
       sha256: s.digest,
       locator: locator(i),
-      rights: s.rights || "No rights recorded",
+      rights: s.sheet?.license || s.rights || "No rights recorded",
     };
   });
   return {

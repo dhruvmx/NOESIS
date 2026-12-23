@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Table2,
   Network,
   Compass,
   MessageSquareQuote,
@@ -71,6 +72,7 @@ import {
   download,
   origin,
   compile,
+  claim,
   csl,
   evidenceManifest,
   matches,
@@ -83,12 +85,14 @@ import { useWorkspace } from "./storage";
 import "./style.css";
 import "./reader.css";
 
+const DataLab = lazy(() => import("./DataLab"));
 const Graph = lazy(() => import("./Graph"));
 const GraphExample = lazy(() => import("./GraphExample"));
 const Ask = lazy(() => import("./Ask"));
 const Discovery = lazy(() => import("./Discovery"));
 type Dialog = {
   temporary?: Item;
+  position?: number;
   name: ModalName;
   id?: string;
   box?: Box;
@@ -194,13 +198,15 @@ function App({ remote }: { remote?: Remote }) {
   } = useWorkspace(remote);
   const [entry, focusEntry] = useState("");
   const [view, go] = useState<View>(() =>
-      !remote && new URLSearchParams(location.search).has("graph")
-        ? "Graph"
-        : !remote && new URLSearchParams(location.search).has("ask")
-          ? "Ask"
-          : !remote && new URLSearchParams(location.search).has("discover")
-            ? "Discover"
-            : startView(),
+      !remote && new URLSearchParams(location.search).has("data")
+        ? "Data"
+        : !remote && new URLSearchParams(location.search).has("graph")
+          ? "Graph"
+          : !remote && new URLSearchParams(location.search).has("ask")
+            ? "Ask"
+            : !remote && new URLSearchParams(location.search).has("discover")
+              ? "Discover"
+              : startView(),
     ),
     [group, choose] = useState(""),
     [nav, sidebar] = useState(window.innerWidth >= 1050),
@@ -236,7 +242,7 @@ function App({ remote }: { remote?: Remote }) {
     setModal(undefined);
     drop(false);
   };
-  const show: Show = (name, i, b, link) => {
+  const show: Show = (name, i, b, link, position) => {
     drop(false);
     search("");
     if (
@@ -251,6 +257,7 @@ function App({ remote }: { remote?: Remote }) {
     setModal({
       name,
       id: i?.id,
+      position,
       box: b,
       link,
       temporary:
@@ -406,8 +413,21 @@ function App({ remote }: { remote?: Remote }) {
     }
     toast("Added to project and canvas");
   }
-  function cite(i: Item) {
-    update({ ...project, brief: project.brief + " [[cite:" + i.id + "]]" });
+  function cite(i: Item, n = 0) {
+    const text = i.figure ? "\n\n" + claim(i, project, n) : "";
+    const brief =
+      project.brief +
+      text +
+      " [[cite:" +
+      i.id +
+      (i.figure ? ":" + (n + 1) : "") +
+      "]]";
+    if (brief.length > 2500000) {
+      toast("Shorten the brief before adding another citation.");
+      return;
+    }
+    update({ ...project, brief });
+    if (i.figure) preview(project.id);
     viewPage("Brief");
     toast("Citation added at the end of your brief.");
   }
@@ -542,6 +562,7 @@ function App({ remote }: { remote?: Remote }) {
         return (
           <ItemForm
             {...shared}
+            csv={() => viewPage("Data", "", "import")}
             type={name}
             group={selectedGroup}
             i={current}
@@ -570,6 +591,8 @@ function App({ remote }: { remote?: Remote }) {
               i={current}
               add={add}
               put={put}
+              position={modal?.position}
+              data={(id) => viewPage("Data", "", id)}
               cite={cite}
               close={close}
             />
@@ -585,12 +608,21 @@ function App({ remote }: { remote?: Remote }) {
         if (!current) return;
         const linked =
           project.items.some(
-            (i) => i.anchor?.source === current.id || i.family === current.id,
-          ) || project.brief.includes("[[cite:" + current.id + "]]");
+            (i) =>
+              i.anchor?.source === current.id ||
+              i.family === current.id ||
+              i.figure?.source === current.id ||
+              (current.sheet &&
+                i.sheet?.root === current.sheet.root &&
+                i.sheet.rev > current.sheet.rev),
+          ) ||
+          project.brief.includes("[[cite:" + current.id + "]]") ||
+          project.brief.includes("[[cite:" + current.id + ":");
         return linked ? (
           <p>
-            “{current.title}” is used in another edition, highlight or brief.
-            Remove those references first to keep your evidence intact.
+            “{current.title}” is used in another edition, chart, dataset
+            revision, highlight or brief. Remove those references first to keep
+            your evidence intact.
           </p>
         ) : (
           <>
@@ -741,7 +773,9 @@ function App({ remote }: { remote?: Remote }) {
               <FileJson />
               <span>
                 Private project backup
-                <small>JSON · text, notes, images and original PDFs</small>
+                <small>
+                  JSON · text, notes, images, datasets and original PDFs
+                </small>
               </span>
               <Download className="push" />
             </button>
@@ -787,6 +821,15 @@ function App({ remote }: { remote?: Remote }) {
                 <button className="row" onClick={() => viewPage("Graph")}>
                   <Network />
                   Graph view
+                </button>
+              )}
+            {global &&
+              "data lab csv chart spreadsheet tables formulas".includes(
+                query.trim().toLowerCase(),
+              ) && (
+                <button className="row" onClick={() => viewPage("Data")}>
+                  <Table2 />
+                  Data lab
                 </button>
               )}
             {global &&
@@ -884,6 +927,13 @@ function App({ remote }: { remote?: Remote }) {
               >
                 <MessageSquareQuote />
                 Ask sources
+              </button>
+              <button
+                className={view === "Data" ? "on" : ""}
+                onClick={() => viewPage("Data")}
+              >
+                <Table2 />
+                Data lab
               </button>
               <button
                 className={view === "Starred" ? "on" : ""}
@@ -1076,6 +1126,10 @@ function App({ remote }: { remote?: Remote }) {
                   <Compass />
                   Find sources
                 </button>
+                <button onClick={() => viewPage("Data", "", "import")}>
+                  <Table2 />
+                  Import CSV
+                </button>
                 <button onClick={() => show("add")}>
                   <SquareDashedMousePointer />
                   From project library
@@ -1115,7 +1169,27 @@ function App({ remote }: { remote?: Remote }) {
             </button>
           </div>
         )}
-        {currentView === "Graph" ? (
+        {currentView === "Data" ? (
+          <Suspense
+            fallback={
+              <div role="status" className="loading">
+                Opening Data lab…
+              </div>
+            }
+          >
+            <DataLab
+              {...shared}
+              key={p.id + ":" + entry}
+              initial={entry}
+              verify={verify}
+              ready={status === "Saved" && !error}
+              reveal={(b) => {
+                focus(b.id);
+                viewPage("Canvas");
+              }}
+            />
+          </Suspense>
+        ) : currentView === "Graph" ? (
           <Suspense
             fallback={
               <div className="loading" role="status">

@@ -44,7 +44,7 @@ export function joinBlocks(items: Block[]) {
     .join("");
 }
 export function toDisplay(s: string, ids: string[]) {
-  return s.replace(/\[\[cite:([\w-]+)\]\]/g, (token, id) =>
+  return s.replace(/\[\[cite:([\w-]+(?::[1-9]\d?)?)\]\]/g, (token, id) =>
     ids.includes(id) ? "[^" + (ids.indexOf(id) + 1) + "]" : token,
   );
 }
