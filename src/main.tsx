@@ -1,0 +1,993 @@
+import { createRoot } from "react-dom/client";
+import { useState, useEffect, useRef, type ReactNode } from "react";
+import {
+  PanelLeft,
+  Search,
+  Library as Books,
+  Star,
+  Archive,
+  Folder,
+  FolderOpen,
+  Plus,
+  Settings2,
+  Keyboard,
+  ChevronDown,
+  LayoutDashboard,
+  List,
+  FileText,
+  Download,
+  CheckCheck,
+  Menu,
+  StickyNote,
+  Paperclip,
+  Link2,
+  HardDrive,
+  FolderPlus,
+  RotateCcw,
+  Share,
+  ChevronRight,
+  FileJson,
+  BookOpen,
+  SquareDashedMousePointer,
+  CloudOff,
+} from "lucide-react";
+import { Board } from "./Board";
+import { Library, Brief, type View } from "./Views";
+import { Reader } from "./Reader";
+import {
+  IconButton as Tool,
+  Row,
+  Sheet,
+  type ModalName,
+  type Show,
+  labels,
+} from "./ui";
+import {
+  GroupForm,
+  ItemForm,
+  LinkForm,
+  EditionForm,
+  ProjectForm,
+  RestoreForm,
+} from "./Forms";
+import {
+  type Project,
+  type Item,
+  type Link,
+  type Box,
+  download,
+  origin,
+  compile,
+  csl,
+  evidenceManifest,
+  matches,
+  newBox,
+  brand,
+} from "./domain";
+import { Example } from "./Example";
+import { Compare } from "./Compare";
+import { useWorkspace } from "./storage";
+import "./style.css";
+import "./reader.css";
+
+type Dialog = { name: ModalName; id?: string; box?: Box; link?: Link };
+const headings: Record<ModalName, string> = {
+  example: "Check a citation across editions",
+  note: "New note",
+  file: "Import a file",
+  reference: "Add a source",
+  add: "Add to canvas",
+  edition: "Add revised PDF",
+  compare: "Compare changes",
+  edit: "Edit item",
+  project: "New project",
+  editProject: "Project settings",
+  archive: "Archive project",
+  collection: "New collection",
+  groups: "Edit collection",
+  search: "Search workspace",
+  settings: "Workspace settings",
+  remove: "Delete item",
+  export: "Export project",
+  connect: "Connection",
+  restore: "Restore project",
+  details: "Item",
+  shortcuts: "Keyboard shortcuts",
+};
+const hints = [
+  ["Search & commands", "Ctrl / ⌘ K"],
+  ["Create a note", "N"],
+  ["Select or pan", "V / H"],
+  ["Fit canvas", "0"],
+  ["Zoom", "Scroll"],
+  ["Move focused item", "Arrow keys"],
+  ["Resize focused item", "Alt + arrows"],
+  ["Undo / redo", "Ctrl / ⌘ Z / Shift Z"],
+  ["Close or exit", "Escape"],
+];
+const startView = (): View => (window.innerWidth < 768 ? "List" : "Canvas");
+const choices = [
+  ["Canvas", LayoutDashboard],
+  ["List", List],
+  ["Brief", FileText],
+] as const;
+const commands = [
+  ["note", StickyNote, "New note"],
+  ["reference", Link2, "Add link or DOI"],
+  ["file", Paperclip, "Import a file"],
+  ["project", FolderPlus, "New project"],
+  ["restore", RotateCcw, "Restore project"],
+  ["export", Download, "Export project"],
+  ["shortcuts", Keyboard, "Keyboard shortcuts"],
+] as const;
+import {
+  estimatedBytes,
+  exportBackup,
+  portableLimit,
+  pdfBytes,
+} from "./backups";
+
+function App() {
+  const {
+    data,
+    error,
+    compare,
+    comparison,
+    retry,
+    resolve,
+    change,
+    update,
+    save,
+    status,
+    history,
+    canUndo,
+    canRedo,
+  } = useWorkspace();
+  const [view, go] = useState<View>(startView),
+    [group, choose] = useState(""),
+    [nav, sidebar] = useState(window.innerWidth >= 1050),
+    [modal, setModal] = useState<Dialog | undefined>(() =>
+      new URLSearchParams(location.search).get("example") === "pdf"
+        ? { name: "example" }
+        : undefined,
+    );
+  const [previewId, preview] = useState("");
+  useEffect(() => {
+    if (location.search === "?example=pdf")
+      window.history.replaceState(null, "", location.pathname);
+  }, []);
+  const [query, search] = useState(""),
+    [message, tell] = useState(""),
+    [focusId, focus] = useState(""),
+    [menu, drop] = useState(false);
+  const [theme, paint] = useState(() => {
+    try {
+      return localStorage.getItem("theme") || "Light";
+    } catch {
+      return "Light";
+    }
+  });
+  const timer = useRef<number>(0),
+    navRef = useRef<HTMLElement>(null);
+  const p = data?.projects.find((v) => v.id === data.current);
+  const current = p?.items.find((i) => i.id === modal?.id);
+  const close = () => {
+    setModal(undefined);
+    drop(false);
+  };
+  const show: Show = (name, i, b, link) => {
+    drop(false);
+    search("");
+    setModal({ name, id: i?.id, box: b, link });
+    if (window.innerWidth < 1050) sidebar(false);
+  };
+  function toast(s: string) {
+    tell(s);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => tell(""), 3300);
+  }
+  function viewPage(v: View, g = "") {
+    choose(g);
+    go(v);
+    close();
+    if (window.innerWidth < 1050) sidebar(false);
+  }
+  const selectedGroup = p?.groups.some((g) => g.id === group) ? group : "";
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      /* Storage status is reported by the workspace. */
+    }
+  }, [theme]);
+  useEffect(() => {
+    const resize = () => sidebar(window.innerWidth >= 1050);
+    const mq = window.matchMedia("(min-width:1050px)");
+    mq.addEventListener("change", resize);
+    return () => mq.removeEventListener("change", resize);
+  }, []);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (modal || !p) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        show("search");
+        return;
+      }
+      if (e.key === "Escape") {
+        drop(false);
+        if (window.innerWidth < 1050) sidebar(false);
+      }
+      if (
+        (e.target as Element)?.closest(
+          "textarea,input,select,[contenteditable]",
+        )
+      )
+        return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        history(e.shiftKey);
+        focus("fit");
+      }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "n") {
+        e.preventDefault();
+        show("note");
+      }
+      if (
+        e.key === "Tab" &&
+        nav &&
+        window.innerWidth < 1050 &&
+        navRef.current
+      ) {
+        const buttons = Array.from(navRef.current.querySelectorAll("button"));
+        const idx = buttons.indexOf(
+          document.activeElement as HTMLButtonElement,
+        );
+        if (
+          idx < 0 ||
+          (!e.shiftKey && idx === buttons.length - 1) ||
+          (e.shiftKey && idx === 0)
+        ) {
+          e.preventDefault();
+          buttons[e.shiftKey ? buttons.length - 1 : 0]?.focus();
+        }
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+  if (!data || !p)
+    return <main className="loading">{error || "Opening workspace…"}</main>;
+  const store = data,
+    project = p;
+  const pdfView =
+    modal?.name === "details" && !!current && !!origin(current, p)?.pdf;
+  async function backup(suffix = "") {
+    try {
+      await exportBackup(project, suffix);
+      close();
+    } catch {
+      toast("Backup failed. Check storage and try again.");
+    }
+  }
+  const shared = { p, show, update, toast };
+  function visit(x: Project, i?: Item) {
+    if (x.id !== project.id) {
+      save({ ...store, current: x.id });
+      viewPage(startView());
+    }
+    if (i)
+      show(
+        "details",
+        i,
+        x.boxes.find((b) => b.item === i.id),
+      );
+    else viewPage(startView());
+  }
+  function create(x: Project) {
+    change({ current: x.id, projects: [...store.projects, x] });
+    viewPage(startView());
+  }
+  function put(i: Item, again = false) {
+    const b = !again && project.boxes.find((b) => b.item === i.id);
+    if (!b && project.boxes.length >= 10000) {
+      toast("Remove an unused placement before adding another.");
+      return;
+    }
+    const target = b || newBox(i, project.boxes);
+    if (!b) update({ ...project, boxes: [...project.boxes, target] });
+    focus(target.id);
+    viewPage("Canvas");
+  }
+  function add(i: Item, base = project) {
+    if (
+      base.items.length >= 10000 ||
+      base.boxes.length >= 10000 ||
+      base.links.length > 30000
+    ) {
+      toast(
+        "Project limit reached. Remove an unused placement or start another project.",
+      );
+      return;
+    }
+    const box = newBox(i, base.boxes);
+    update({ ...base, items: [...base.items, i], boxes: [...base.boxes, box] });
+    if (view === "Canvas") {
+      focus(base.boxes.length < 4 ? "fit" : box.id);
+      close();
+    } else {
+      viewPage("List");
+      show("details", i, box);
+    }
+    toast("Added to project and canvas");
+  }
+  function cite(i: Item) {
+    update({ ...project, brief: project.brief + " [[cite:" + i.id + "]]" });
+    viewPage("Brief");
+    toast("Citation added at the end of your brief.");
+  }
+  function commit(i: Item) {
+    if (!current) add(i);
+    else {
+      update({
+        ...project,
+        items: project.items.map((x) => (x.id === i.id ? i : x)),
+      });
+      close();
+      toast("Changes applied to every view.");
+    }
+  }
+  const active = store.projects.filter((x) => !x.archived);
+  function archive() {
+    const other = active.find((x) => x.id !== project.id);
+    if (other) {
+      change({
+        current: other.id,
+        projects: store.projects.map((x) =>
+          x === project ? { ...project, archived: true } : x,
+        ),
+      });
+      viewPage(startView());
+      toast("Project moved to archive");
+    }
+  }
+  function groupPage(id: string) {
+    viewPage(id ? "Collection" : "List", id);
+  }
+  const name = modal?.name;
+  function content(): ReactNode {
+    if (!name) return;
+    switch (name) {
+      case "example":
+        return (
+          <Example
+            open={(x) => {
+              create(x);
+              preview(x.id);
+              viewPage("Brief");
+            }}
+          />
+        );
+      case "compare":
+        return (
+          comparison && (
+            <Compare
+              saved={comparison.data}
+              local={store}
+              choose={async (keep) => {
+                await resolve(keep);
+                close();
+                viewPage("List");
+              }}
+            />
+          )
+        );
+      case "project":
+      case "editProject":
+        return (
+          <ProjectForm
+            p={project}
+            isNew={name === "project"}
+            commit={(x) => {
+              if (name === "project") create(x);
+              else {
+                update(x);
+                close();
+              }
+            }}
+            close={close}
+            archive={() => show("archive")}
+          />
+        );
+      case "archive":
+        return active.length > 1 ? (
+          <>
+            <p>
+              Move “{project.title}” and its contents to the archive? You can
+              restore it later.
+            </p>
+            <button className="primary" onClick={archive}>
+              Archive project
+            </button>
+          </>
+        ) : (
+          <>
+            <p>
+              This is your only active project. Create a project first to keep a
+              workspace open.
+            </p>
+            <button className="primary" onClick={() => show("project")}>
+              New project
+            </button>
+          </>
+        );
+      case "restore":
+        return <RestoreForm close={close} commit={create} />;
+      case "collection":
+      case "groups":
+        return (
+          <GroupForm
+            {...shared}
+            group={name === "groups" ? selectedGroup : ""}
+            go={groupPage}
+            close={close}
+          />
+        );
+      case "note":
+      case "reference":
+      case "file":
+      case "edit":
+        return (
+          <ItemForm
+            {...shared}
+            type={name}
+            group={selectedGroup}
+            i={current}
+            add={commit}
+            close={close}
+          />
+        );
+      case "edition":
+        return (
+          current && (
+            <EditionForm p={project} i={current} add={add} close={close} />
+          )
+        );
+      case "details":
+        return (
+          current && (
+            <Reader
+              {...shared}
+              b={modal?.box}
+              i={current}
+              add={add}
+              put={put}
+              cite={cite}
+              close={close}
+            />
+          )
+        );
+      case "connect":
+        return (
+          current && (
+            <LinkForm {...shared} i={current} l={modal?.link} close={close} />
+          )
+        );
+      case "remove": {
+        if (!current) return;
+        const linked =
+          project.items.some(
+            (i) => i.anchor?.source === current.id || i.family === current.id,
+          ) || project.brief.includes("[[cite:" + current.id + "]]");
+        return linked ? (
+          <p>
+            “{current.title}” is used in another edition, highlight or brief.
+            Remove those references first to keep your evidence intact.
+          </p>
+        ) : (
+          <>
+            <p>
+              Delete “{current.title}”, its placements and its connections? You
+              can undo this during this session.
+            </p>
+            <button
+              className="primary destructive"
+              onClick={() => {
+                update({
+                  ...project,
+                  items: project.items.filter((x) => x !== current),
+                  links: project.links.filter(
+                    (l) => l.to !== current.id && l.from !== current.id,
+                  ),
+                  boxes: project.boxes.filter((b) => b.item !== current.id),
+                });
+                close();
+                toast("Item deleted. Ctrl+Z to undo.");
+              }}
+            >
+              Delete item
+            </button>
+          </>
+        );
+      }
+      case "settings":
+        return (
+          <>
+            <label>
+              Appearance
+              <select value={theme} onChange={(e) => paint(e.target.value)}>
+                <option>Light</option>
+                <option>Dark</option>
+              </select>
+            </label>
+            <h3>Local workspace</h3>
+            <small>
+              PDF storage · {(pdfBytes(project) / 1048576).toFixed(2)} of 60 MiB
+              used in this project
+            </small>
+            <p>
+              Projects stay in this browser profile on this address. Clearing
+              site data removes them. Keep a backup before changing devices or
+              browsers.
+            </p>
+            <button className="row" onClick={() => show("export")}>
+              <Download />
+              Export current project
+            </button>
+            <button className="row" onClick={() => show("restore")}>
+              <RotateCcw />
+              Restore project
+            </button>
+            <button className="row" onClick={() => show("example")}>
+              <BookOpen />
+              Try the PDF example
+            </button>
+            {project.example && (
+              <p>
+                “{project.title}” started as an editable example. Check the
+                evidence notes before using sample material.
+              </p>
+            )}
+          </>
+        );
+      case "shortcuts":
+        return (
+          <>
+            {hints.map(([a, b]) => (
+              <div key={a} className="hrow shortcut">
+                {a}
+                <kbd className="push">{b}</kbd>
+              </div>
+            ))}
+            <p>
+              Drag empty space to pan. Open any item for its source and
+              connections. On a phone, use List to read and edit.
+            </p>
+          </>
+        );
+      case "export": {
+        const result = compile(project);
+        const tooLarge = estimatedBytes(project) > portableLimit;
+        function out(ext: string, data: unknown) {
+          download(
+            project.title + ext,
+            data,
+            ext === ".md" ? "text/markdown" : "application/json",
+          );
+          close();
+        }
+        return (
+          <>
+            <p>
+              {project.title}
+              {project.example ? " · Example project" : ""}
+            </p>
+            {tooLarge && (
+              <p role="alert">
+                This backup exceeds the 128 MiB restore limit. Save a copy, then
+                reduce the size of this project before restoring.
+              </p>
+            )}
+            {result.warnings.length > 0 && (
+              <p role="alert">{result.warnings[0]}</p>
+            )}
+            <button className="row" onClick={() => out(".md", result.markdown)}>
+              <FileText />
+              <span>
+                Brief with references
+                <small>Markdown · {result.refs.length} citations</small>
+              </span>
+              <Download className="push" />
+            </button>
+            <button
+              className="row"
+              onClick={() => out(".csl.json", csl(project))}
+            >
+              <BookOpen />
+              <span>
+                Source library<small>CSL-JSON · all project references</small>
+              </span>
+              <Download className="push" />
+            </button>
+            <button
+              className="row"
+              onClick={() => out(".evidence.json", evidenceManifest(project))}
+            >
+              <FileJson />
+              <span>
+                Evidence manifest
+                <small>JSON · cited sources, editions and locations only</small>
+              </span>
+              <Download className="push" />
+            </button>
+            <button className="row" onClick={() => backup()}>
+              <FileJson />
+              <span>
+                Private project backup
+                <small>JSON · text, notes, images and original PDFs</small>
+              </span>
+              <Download className="push" />
+            </button>
+            <p>
+              Backups include private working material. Keep this file private.
+              Share the brief separately after reviewing usage rights.
+            </p>
+          </>
+        );
+      }
+      case "add":
+      case "search": {
+        const global = name === "search";
+        const choices = global
+          ? commands.filter((c) =>
+              c[2].toLowerCase().includes(query.toLowerCase()),
+            )
+          : [];
+        const pool = (global ? active : [project]).flatMap((x) =>
+          x.items.filter((i) => matches(i, query)).map((i) => ({ x, i })),
+        );
+        return (
+          <>
+            <div className="find">
+              <Search />
+              <input
+                aria-label="Search"
+                data-first
+                placeholder={
+                  global ? "Find items or commands…" : "Find a project item…"
+                }
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+            </div>
+            {choices.length > 0 && <h4>Commands</h4>}
+            {choices.map(([k, I, label]) => (
+              <button className="row" key={k} onClick={() => show(k)}>
+                <I />
+                {label}
+                <ChevronRight className="push" />
+              </button>
+            ))}
+            <h4>{global ? "Items" : "Place an item from this project"}</h4>
+            {!pool.length && <p>No items match this search.</p>}
+            {pool.slice(0, 50).map(({ i, x }) => (
+              <Row
+                key={x.id + i.id}
+                i={i}
+                meta={
+                  global
+                    ? x.title
+                    : project.boxes.some((b) => b.item === i.id)
+                      ? "Already on canvas · place again"
+                      : labels[i.kind]
+                }
+                onClick={() => (global ? visit(x, i) : put(i, true))}
+              />
+            ))}
+            {pool.length > 50 && <p>Refine your search to see more matches.</p>}
+          </>
+        );
+      }
+    }
+  }
+  const currentView = view === "Collection" && !selectedGroup ? "List" : view;
+  return (
+    <div className="app">
+      {nav && (
+        <>
+          <button
+            aria-label="Dismiss navigation"
+            className="scrim"
+            onClick={() => sidebar(false)}
+          />
+          <aside ref={navRef}>
+            <div className="brand">
+              <img src="/mark.svg" alt="" />
+              {brand}
+              <Tool
+                I={PanelLeft}
+                name="Collapse sidebar"
+                action={() => sidebar(false)}
+              />
+            </div>
+            <div className="navscroll">
+              <button className="search" onClick={() => show("search")}>
+                <Search />
+                Search<kbd className="push">Ctrl K</kbd>
+              </button>
+              <button
+                className={view === "Library" ? "on" : ""}
+                onClick={() => viewPage("Library")}
+              >
+                <Books />
+                Library
+              </button>
+              <button
+                className={view === "Starred" ? "on" : ""}
+                onClick={() => viewPage("Starred")}
+              >
+                <Star />
+                Starred
+              </button>
+              <div className="navlabel">
+                Projects
+                <Tool
+                  I={Plus}
+                  name="New project"
+                  action={() => show("project")}
+                />
+              </div>
+              {active.map((x) => {
+                const selected =
+                  p.id === x.id && choices.some(([k]) => k === currentView);
+                return (
+                  <button
+                    key={x.id}
+                    className={selected ? "on" : ""}
+                    onClick={() => visit(x)}
+                  >
+                    {selected ? <FolderOpen /> : <Folder />}
+                    <span>{x.title}</span>
+                  </button>
+                );
+              })}
+              <div className="navlabel">
+                Collections
+                <Tool
+                  I={Plus}
+                  name="New collection"
+                  action={() => show("collection")}
+                />
+              </div>
+              {p.groups.map((g, j) => (
+                <button
+                  key={g.id}
+                  onClick={() => groupPage(g.id)}
+                  className={g.id === selectedGroup ? "on" : ""}
+                >
+                  <i
+                    style={{
+                      background: [
+                        "#8d72df",
+                        "#4ca990",
+                        "#ea9959",
+                        "#578cd6",
+                        "#d47890",
+                      ][j % 5],
+                    }}
+                  />
+                  <span>{g.title}</span>
+                  <em className="push">
+                    {p.items.filter((i) => i.group === g.id).length}
+                  </em>
+                </button>
+              ))}
+              {!p.groups.length && (
+                <small style={{ paddingLeft: 11 }}>No collections yet</small>
+              )}
+            </div>
+            <div className="navfoot">
+              <button
+                className={view === "Archive" ? "on" : ""}
+                onClick={() => viewPage("Archive")}
+              >
+                <Archive />
+                Archive
+              </button>
+              <button onClick={() => show("shortcuts")}>
+                <Keyboard />
+                Shortcuts
+              </button>
+              <button onClick={() => show("settings")}>
+                <Settings2 />
+                Settings
+              </button>
+            </div>
+            <button className="profile" onClick={() => show("settings")}>
+              <span>
+                <HardDrive />
+              </span>
+              <div>
+                Local workspace<small>This browser</small>
+              </div>
+              <ChevronRight className="push" />
+            </button>
+          </aside>
+        </>
+      )}
+      <main>
+        {currentView !== "Brief" && (
+          <h1 className="sr">
+            {p.title} · {currentView}
+          </h1>
+        )}
+        <header>
+          <div className="headerleft">
+            {!nav && (
+              <Tool I={Menu} name="Open sidebar" action={() => sidebar(true)} />
+            )}
+            <button className="project" onClick={() => show("editProject")}>
+              <span>{p.title}</span>
+              <ChevronDown />
+            </button>
+            <span className="save" title={status + " in this browser"}>
+              {error ? <CloudOff /> : <CheckCheck />}
+              <span>{status}</span>
+            </span>
+          </div>
+          <div className="switch">
+            {choices.map(([k, I]) => (
+              <button
+                key={k}
+                aria-pressed={currentView === k}
+                className={currentView === k ? "chosen" : ""}
+                onClick={() => viewPage(k)}
+              >
+                <I />
+                {k}
+              </button>
+            ))}
+          </div>
+          <div className="right">
+            <button
+              className="secondary"
+              aria-label="Export"
+              onClick={() => show("export")}
+            >
+              <Share />
+              <span>Export</span>
+            </button>
+            <button
+              className="primary"
+              aria-label="Add"
+              aria-expanded={menu}
+              onClick={() => drop(!menu)}
+            >
+              <Plus />
+              Add
+              <ChevronDown size={14} />
+            </button>
+          </div>
+          {menu && (
+            <>
+              <div className="outside" onClick={() => drop(false)} />
+              <div className="menu">
+                {commands.slice(0, 3).map(([key, I, label]) => (
+                  <button key={key} onClick={() => show(key)}>
+                    <I />
+                    {label}
+                  </button>
+                ))}
+                <button onClick={() => show("add")}>
+                  <SquareDashedMousePointer />
+                  From project library
+                </button>
+                <div className="rule" />
+                <button onClick={() => show("project")}>
+                  <FolderPlus />
+                  New project
+                </button>
+              </div>
+            </>
+          )}
+        </header>
+        {error && (
+          <div className="error" role="alert">
+            {error}
+            <button
+              className="secondary"
+              onClick={() =>
+                compare()
+                  .then(() => show("compare"))
+                  .catch(() =>
+                    toast("Unable to read storage. Export your draft."),
+                  )
+              }
+            >
+              Compare changes
+            </button>
+            {error.includes("Storage failed") && (
+              <button className="primary" onClick={retry}>
+                Retry save
+              </button>
+            )}
+            <button onClick={() => backup(" (unsaved)")}>
+              Export current draft
+            </button>
+          </div>
+        )}
+        {currentView === "Canvas" ? (
+          <Board
+            key={p.id}
+            {...shared}
+            {...{ canRedo, canUndo, history, focusId }}
+            resetFocus={() => focus("")}
+          />
+        ) : currentView === "Brief" ? (
+          <Brief key={p.id} initialPreview={p.id === previewId} {...shared} />
+        ) : currentView === "Archive" ? (
+          <div className="scroll">
+            <div className="library">
+              <h2>Archive</h2>
+              {!data.projects.some((x) => x.archived) && (
+                <p>
+                  Archived projects will appear here. Use the project name in
+                  the header to archive a project.
+                </p>
+              )}
+              {data.projects
+                .filter((x) => x.archived)
+                .map((x) => (
+                  <button
+                    key={x.id}
+                    className="row"
+                    onClick={() => {
+                      update({ ...x, archived: false });
+                      toast("Restored to projects");
+                    }}
+                  >
+                    <Folder />
+                    {x.title}
+                    <RotateCcw className="push" />
+                    Restore
+                  </button>
+                ))}
+            </div>
+          </div>
+        ) : (
+          <Library
+            key={currentView + group + p.id}
+            {...shared}
+            {...{ group, visit, put }}
+            view={currentView}
+            projects={data.projects}
+          />
+        )}
+      </main>
+      {name && (
+        <Sheet
+          key={name + (modal?.id || "")}
+          title={
+            name === "details" && current
+              ? pdfView
+                ? current.anchor
+                  ? "Cited passage"
+                  : "PDF reader"
+                : labels[current.kind]
+              : headings[name]
+          }
+          close={close}
+          side={name === "details" && !pdfView}
+          wide={pdfView || name === "compare"}
+        >
+          {content()}
+        </Sheet>
+      )}
+      <div role="status" className={"toast " + (message ? "visible" : "")}>
+        {message}
+      </div>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "project": {
+    "id": "c14e7628-69ba-4039-8734-36a60ba49853",
+    "title": "Urban heat & walking",
+    "archived": false,
+    "brief": "## Where should we look for shade?\n\nA walking route can cross several different heat environments. [[cite:c1d7dba3-c9f8-4232-a479-ae61202109c8]] Start by mapping long stretches of exposed pavement.\n\nIn Madison, daytime cooling was strongest above 40% canopy cover. [[cite:121ce6b1-d334-4d70-903b-a78a9561ef9a]] The study measured air temperature. To understand how shade affects route choices, we still need observations from pedestrians.",
+    "groups": [
+      {
+        "id": "91538bb6-9b4b-4cf1-af2a-e277d1478835",
+        "title": "Urban climate"
+      },
+      {
+        "id": "a313ab7e-a8d7-4337-b03d-52110423e087",
+        "title": "Street design"
+      },
+      {
+        "id": "d828fd59-f77d-4aeb-93f7-480b89b8e0a1",
+        "title": "Fieldwork"
+      }
+    ],
+    "items": [
+      {
+        "id": "81eadf48-7147-4f9e-9777-ea810f77a3d6",
+        "kind": "question",
+        "title": "How does urban heat affect walkability?",
+        "body": "",
+        "updated": "2026-12-23T07:42:42.690Z"
+      },
+      {
+        "id": "c1d7dba3-c9f8-4232-a479-ae61202109c8",
+        "kind": "reference",
+        "title": "What are heat islands?",
+        "body": "The US Environmental Protection Agency describes why cities can be warmer than surrounding land. Street geometry, vegetation and the materials we walk on all affect the local environment.",
+        "updated": "2026-12-23T07:42:42.690Z",
+        "author": "US EPA",
+        "url": "https://www.epa.gov/heatislands/what-are-heat-islands",
+        "illustration": "blocks",
+        "group": "91538bb6-9b4b-4cf1-af2a-e277d1478835",
+        "rights": "Original summary of EPA guidance. The generated cover illustrates city blocks.",
+        "tags": "urban climate, land use"
+      },
+      {
+        "id": "f5342bd6-6385-4c12-a598-2b7617aa3a72",
+        "kind": "image",
+        "title": "Tree-lined pedestrian street",
+        "body": "Concept image for a shaded walking route. Compare the continuity of shade on each side of the path.",
+        "updated": "2026-12-23T07:42:42.690Z",
+        "illustration": "promenade",
+        "rights": "AI-generated illustration. No verified location.",
+        "group": "a313ab7e-a8d7-4337-b03d-52110423e087"
+      },
+      {
+        "id": "f1d1afee-377e-4063-93af-3981e0aa6d4a",
+        "kind": "reference",
+        "title": "Tree canopy and daytime urban heat",
+        "body": "This study examines summer air temperatures in Madison, Wisconsin. The authors used mobile measurements and examined land cover at several distances.",
+        "updated": "2026-12-23T07:42:42.690Z",
+        "citationTitle": "Scale-dependent interactions between tree canopy cover and impervious surfaces reduce daytime urban heat during summer",
+        "author": "Ziter et al.",
+        "year": "2019",
+        "url": "https://doi.org/10.1073/pnas.1817561116",
+        "doi": "10.1073/pnas.1817561116",
+        "pages": [
+          "Temperature decreased nonlinearly with increasing canopy cover, with the greatest cooling when canopy cover exceeded 40%."
+        ],
+        "rights": "Short abstract excerpt only. PNAS, 116(15), 7575–7580. Follow the DOI for the full article.",
+        "group": "91538bb6-9b4b-4cf1-af2a-e277d1478835"
+      },
+      {
+        "id": "121ce6b1-d334-4d70-903b-a78a9561ef9a",
+        "kind": "passage",
+        "title": "Cooling and tree cover",
+        "body": "The threshold is specific to this study. Test the role of shade along individual routes.",
+        "updated": "2026-12-23T07:42:42.690Z",
+        "anchor": {
+          "source": "f1d1afee-377e-4063-93af-3981e0aa6d4a",
+          "page": 1,
+          "start": 0,
+          "revision": 1,
+          "quote": "Temperature decreased nonlinearly with increasing canopy cover, with the greatest cooling when canopy cover exceeded 40%."
+        },
+        "group": "91538bb6-9b4b-4cf1-af2a-e277d1478835",
+        "starred": true
+      },
+      {
+        "id": "709163b9-df59-49b2-b09e-2fc3ae2e444a",
+        "kind": "note",
+        "title": "Fieldwork plan",
+        "body": "Compare two midday routes.\n\n- Mark gaps in tree cover\n- Record pavement type\n- Time each walk",
+        "updated": "2026-12-23T07:42:42.690Z",
+        "group": "d828fd59-f77d-4aeb-93f7-480b89b8e0a1",
+        "tags": "walk audit"
+      },
+      {
+        "id": "e0d2b897-6fb5-45bd-835c-f66d458b522f",
+        "kind": "data",
+        "title": "Warming by study radius",
+        "body": "Modeled change in daytime air temperature as impervious cover rises from 0% to 100% at each radius. Estimates from Madison, Wisconsin. Ziter et al. (2019), PDF page 3, results for Fig. 2 E–H.",
+        "updated": "2026-12-23T07:42:42.690Z",
+        "chart": {
+          "labels": ["10 m", "30 m", "60 m", "90 m"],
+          "values": [0.5, 0.7, 1, 1.3],
+          "unit": "°C"
+        },
+        "group": "91538bb6-9b4b-4cf1-af2a-e277d1478835"
+      }
+    ],
+    "links": [
+      {
+        "id": "ca4e2a58-eb1f-463b-9e71-3f19872b0bbf",
+        "from": "c1d7dba3-c9f8-4232-a479-ae61202109c8",
+        "to": "81eadf48-7147-4f9e-9777-ea810f77a3d6",
+        "kind": "Informs",
+        "why": ""
+      },
+      {
+        "id": "0290ddd7-8e18-422b-adb7-d1191fdb2391",
+        "from": "f5342bd6-6385-4c12-a598-2b7617aa3a72",
+        "to": "81eadf48-7147-4f9e-9777-ea810f77a3d6",
+        "kind": "Illustrates",
+        "why": ""
+      },
+      {
+        "id": "44c65d61-1245-4342-94c1-80d348559b7b",
+        "from": "c1d7dba3-c9f8-4232-a479-ae61202109c8",
+        "to": "709163b9-df59-49b2-b09e-2fc3ae2e444a",
+        "kind": "Informs",
+        "why": ""
+      },
+      {
+        "id": "a8393e74-dd3f-40d2-bba2-525d7cc39635",
+        "from": "121ce6b1-d334-4d70-903b-a78a9561ef9a",
+        "to": "81eadf48-7147-4f9e-9777-ea810f77a3d6",
+        "kind": "Informs",
+        "why": ""
+      },
+      {
+        "id": "04d0d17a-5bc4-4b1b-b8f4-cdf8f7d450d1",
+        "from": "709163b9-df59-49b2-b09e-2fc3ae2e444a",
+        "to": "121ce6b1-d334-4d70-903b-a78a9561ef9a",
+        "kind": "Related to",
+        "why": ""
+      },
+      {
+        "id": "7007f1c0-153a-4e04-a710-80f3996ca400",
+        "from": "121ce6b1-d334-4d70-903b-a78a9561ef9a",
+        "to": "e0d2b897-6fb5-45bd-835c-f66d458b522f",
+        "kind": "Related to",
+        "why": ""
+      },
+      {
+        "id": "f1a87de2-a2e7-4869-9f17-0c91f81738ec",
+        "from": "e0d2b897-6fb5-45bd-835c-f66d458b522f",
+        "to": "f1d1afee-377e-4063-93af-3981e0aa6d4a",
+        "kind": "Derived from",
+        "why": ""
+      },
+      {
+        "id": "73afd29b-9257-46e6-9896-b9bdc1701438",
+        "from": "121ce6b1-d334-4d70-903b-a78a9561ef9a",
+        "to": "f1d1afee-377e-4063-93af-3981e0aa6d4a",
+        "kind": "Derived from",
+        "why": ""
+      }
+    ],
+    "boxes": [
+      {
+        "id": "2e8ad701-8a14-49ea-9482-e67261728f02",
+        "item": "81eadf48-7147-4f9e-9777-ea810f77a3d6",
+        "x": 363,
+        "y": 94,
+        "w": 330,
+        "h": 194
+      },
+      {
+        "id": "d4763d2e-eeca-4ccc-9cd1-1f93a9a35a17",
+        "item": "c1d7dba3-c9f8-4232-a479-ae61202109c8",
+        "x": 0,
+        "y": 6,
+        "w": 276,
+        "h": 244
+      },
+      {
+        "id": "eee087e1-a89a-4b0b-a0de-e23ed5c46ced",
+        "item": "f5342bd6-6385-4c12-a598-2b7617aa3a72",
+        "x": 786,
+        "y": 0,
+        "w": 269,
+        "h": 218
+      },
+      {
+        "id": "ec57c55d-2633-4ab7-af5a-ef4112f85700",
+        "item": "709163b9-df59-49b2-b09e-2fc3ae2e444a",
+        "x": 32,
+        "y": 338,
+        "w": 276,
+        "h": 217
+      },
+      {
+        "id": "fe6ee760-9103-4bb7-b8fa-7229fdcf2389",
+        "item": "121ce6b1-d334-4d70-903b-a78a9561ef9a",
+        "x": 372,
+        "y": 350,
+        "w": 320,
+        "h": 234
+      },
+      {
+        "id": "e0904b37-10fb-4aba-8ce4-0f28c0ad89ce",
+        "item": "e0d2b897-6fb5-45bd-835c-f66d458b522f",
+        "x": 769,
+        "y": 314,
+        "w": 290,
+        "h": 225
+      }
+    ],
+    "example": true
+  }
+}

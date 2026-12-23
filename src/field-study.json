@@ -1,0 +1,208 @@
+{
+  "schema": 2,
+  "project": {
+    "id": "4ccee154-13c9-441a-a8b3-ba919eab84b4",
+    "title": "Shade along the west curb",
+    "archived": false,
+    "brief": "## What changed between editions?\n\nThe west side observation originally placed the shade at the curb. [[cite:05a7bafc-edf4-4d7b-bb4f-ac9c8122a4a5]] An awning also sheltered the café. [[cite:97101760-f842-4c24-b7ad-bf81b123730d]]\n\nThe revised field notes describe shade reaching into the street. [[cite:4967b909-5cd1-443a-a83d-508c2682d881]] Before moving the bench, check the footprint of that shade at midday.\n\n*This example uses fictional field notes. Select a citation to inspect the original page.*",
+    "groups": [],
+    "items": [
+      {
+        "id": "ad9e5474-4601-4bbf-a8e1-bc6fc1c1bf5e",
+        "kind": "question",
+        "title": "Where should we check for shade?",
+        "body": "",
+        "updated": "2026-12-23T08:00:59.621Z"
+      },
+      {
+        "id": "97345b12-3647-41a6-8512-7398cdd63644",
+        "kind": "reference",
+        "title": "Street observations · Ed. 1",
+        "body": "",
+        "updated": "2026-12-23T08:01:01.765Z",
+        "digest": "39f7574aec1da12d2cecb028c948b12d313b9640fb4838db973ce993e9fbe93e",
+        "file": "walk-1.pdf",
+        "rights": "Original synthetic example for NOESIS. All observations are fictional.",
+        "pages": [
+          "C I T Y   F I E L D   N O T E S   S T U D Y   0 4 \nWalking in shade \nMethods and observations   /   Edition 1 \n01   EAST SIDE \nShade follows the curb. \nA narrow row of trees runs along\nthe pavement. On this side of the\ncrossing, the queue forms near\nthe first bench. \n02   WEST SIDE \nShade follows the curb. \nAn awning shelters the café.\nA second bench faces the road.\nIn the afternoon the pavement\nis quiet near the junction. \nSAMPLE TRANSECT   /   1 \nFigure 1   Illustrative measurements at each observation point. \nSynthetic reader test   /   NOESIS   01",
+          "C I T Y   F I E L D   N O T E S   S T U D Y   0 4 \nStreet observations \nMethods and observations   /   Edition 1 \n01   EAST SIDE \nShade follows the curb. \nA narrow row of trees runs along\nthe pavement. On this side of the\ncrossing, the queue forms near\nthe first bench. \n02   WEST SIDE \nShade follows the curb. \nAn awning shelters the café.\nA second bench faces the road.\nIn the afternoon the pavement\nis quiet near the junction. \nSAMPLE TRANSECT   /   2 \nFigure 1   Illustrative measurements at each observation point. \nSynthetic reader test   /   NOESIS   02",
+          "C I T Y   F I E L D   N O T E S   S T U D Y   0 4 \nCafé frontage \nMethods and observations   /   Edition 1 \n01   EAST SIDE \nShade follows the curb. \nA narrow row of trees runs along\nthe pavement. On this side of the\ncrossing, the queue forms near\nthe first bench. \n02   WEST SIDE \nShade follows the curb. \nAn awning shelters the café.\nA second bench faces the road.\nIn the afternoon the pavement\nis quiet near the junction. \nSAMPLE TRANSECT   /   3 \nFigure 1   Illustrative measurements at each observation point. \nSynthetic reader test   /   NOESIS   03"
+        ],
+        "edition": 1,
+        "tags": "",
+        "author": "Field team",
+        "year": "2026",
+        "citationTitle": "Street observations"
+      },
+      {
+        "id": "05a7bafc-edf4-4d7b-bb4f-ac9c8122a4a5",
+        "kind": "passage",
+        "title": "Shade follows the curb.",
+        "body": "The second observation describes the west side.",
+        "updated": "2026-12-23T08:01:01.583Z",
+        "anchor": {
+          "start": 284,
+          "quote": "Shade follows the curb.",
+          "source": "97345b12-3647-41a6-8512-7398cdd63644",
+          "page": 1,
+          "revision": 1
+        }
+      },
+      {
+        "id": "c80d4eaf-f2e6-4d13-88ec-4863245728b1",
+        "kind": "reference",
+        "title": "Street observations · Ed. 2",
+        "body": "",
+        "updated": "2026-12-23T08:01:02.147Z",
+        "digest": "8088ec91b271b92ec8b294b5671113e0b9ef5ddf52804bb70d1751bc6e05f300",
+        "file": "walk-2.pdf",
+        "rights": "Original synthetic example for NOESIS. All observations are fictional.",
+        "pages": [
+          "C I T Y   F I E L D   N O T E S   S T U D Y   0 4 \nWalking in shade \nMethods and observations   /   Edition 2 \n01   EAST SIDE \nShade reaches the street. \nA narrow row of trees runs along\nthe pavement. On this side of the\ncrossing, the queue forms near\nthe first bench. \n02   WEST SIDE \nShade reaches the street. \nAn awning shelters the café.\nA second bench faces the road.\nIn the afternoon the pavement\nis quiet near the junction. \nSAMPLE TRANSECT   /   1 \nFigure 1   Illustrative measurements at each observation point. \nSynthetic reader test   /   NOESIS   01",
+          "C I T Y   F I E L D   N O T E S   S T U D Y   0 4 \nStreet observations \nMethods and observations   /   Edition 2 \n01   EAST SIDE \nShade reaches the street. \nA narrow row of trees runs along\nthe pavement. On this side of the\ncrossing, the queue forms near\nthe first bench. \n02   WEST SIDE \nShade reaches the street. \nAn awning shelters the café.\nA second bench faces the road.\nIn the afternoon the pavement\nis quiet near the junction. \nSAMPLE TRANSECT   /   2 \nFigure 1   Illustrative measurements at each observation point. \nSynthetic reader test   /   NOESIS   02",
+          "C I T Y   F I E L D   N O T E S   S T U D Y   0 4 \nCafé frontage \nMethods and observations   /   Edition 2 \n01   EAST SIDE \nShade reaches the street. \nA narrow row of trees runs along\nthe pavement. On this side of the\ncrossing, the queue forms near\nthe first bench. \n02   WEST SIDE \nShade reaches the street. \nAn awning shelters the café.\nA second bench faces the road.\nIn the afternoon the pavement\nis quiet near the junction. \nSAMPLE TRANSECT   /   3 \nFigure 1   Illustrative measurements at each observation point. \nSynthetic reader test   /   NOESIS   03"
+        ],
+        "edition": 2,
+        "family": "97345b12-3647-41a6-8512-7398cdd63644",
+        "author": "Field team",
+        "citationTitle": "Street observations",
+        "year": "2026"
+      },
+      {
+        "id": "97101760-f842-4c24-b7ad-bf81b123730d",
+        "kind": "passage",
+        "title": "An awning shelters the café.",
+        "body": "Page two was deliberately rotated to test the reader.",
+        "updated": "2026-12-23T08:01:01.583Z",
+        "anchor": {
+          "source": "97345b12-3647-41a6-8512-7398cdd63644",
+          "page": 2,
+          "start": 312,
+          "quote": "An awning shelters the café.",
+          "revision": 1
+        }
+      },
+      {
+        "id": "4967b909-5cd1-443a-a83d-508c2682d881",
+        "kind": "passage",
+        "title": "Shade reaches the street.",
+        "body": "The new edition extends the observation beyond the curb.",
+        "updated": "2026-12-23T08:01:01.583Z",
+        "anchor": {
+          "source": "c80d4eaf-f2e6-4d13-88ec-4863245728b1",
+          "page": 1,
+          "start": 127,
+          "quote": "Shade reaches the street.",
+          "revision": 2
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "799da527-fe31-478c-bd51-3cc3a6e658eb",
+        "from": "05a7bafc-edf4-4d7b-bb4f-ac9c8122a4a5",
+        "to": "97345b12-3647-41a6-8512-7398cdd63644",
+        "kind": "Derived from",
+        "why": ""
+      },
+      {
+        "id": "2918da8b-27cf-426d-ab55-b4ce65c014b5",
+        "from": "97101760-f842-4c24-b7ad-bf81b123730d",
+        "to": "97345b12-3647-41a6-8512-7398cdd63644",
+        "kind": "Derived from",
+        "why": ""
+      },
+      {
+        "id": "716472ed-3c82-4e6e-9ff2-aa55d9c5552a",
+        "from": "4967b909-5cd1-443a-a83d-508c2682d881",
+        "to": "c80d4eaf-f2e6-4d13-88ec-4863245728b1",
+        "kind": "Derived from",
+        "why": ""
+      },
+      {
+        "id": "c42d0e2f-d7ca-412c-baa9-0a817fc68409",
+        "from": "c80d4eaf-f2e6-4d13-88ec-4863245728b1",
+        "to": "97345b12-3647-41a6-8512-7398cdd63644",
+        "kind": "Derived from",
+        "why": ""
+      },
+      {
+        "id": "99d1fc3c-829d-4294-8602-d779186ee30f",
+        "from": "05a7bafc-edf4-4d7b-bb4f-ac9c8122a4a5",
+        "to": "ad9e5474-4601-4bbf-a8e1-bc6fc1c1bf5e",
+        "kind": "Informs",
+        "why": ""
+      },
+      {
+        "id": "6a781106-2c3d-4830-86c5-aac92ae0a518",
+        "from": "4967b909-5cd1-443a-a83d-508c2682d881",
+        "to": "ad9e5474-4601-4bbf-a8e1-bc6fc1c1bf5e",
+        "kind": "Informs",
+        "why": ""
+      }
+    ],
+    "boxes": [
+      {
+        "id": "a42ac780-b133-492c-a7bb-b3ecba465aad",
+        "item": "ad9e5474-4601-4bbf-a8e1-bc6fc1c1bf5e",
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 208
+      },
+      {
+        "id": "2a92ed03-ed47-47f4-a5d8-0f4ce1d16a10",
+        "item": "97345b12-3647-41a6-8512-7398cdd63644",
+        "x": -365,
+        "y": 0,
+        "w": 300,
+        "h": 208
+      },
+      {
+        "id": "2ebbafbe-0541-4699-84a3-50263e3a8c66",
+        "item": "05a7bafc-edf4-4d7b-bb4f-ac9c8122a4a5",
+        "x": 0,
+        "y": 270,
+        "w": 300,
+        "h": 208
+      },
+      {
+        "id": "4bbc6dad-5400-4137-9621-0ae4a61a3d16",
+        "item": "c80d4eaf-f2e6-4d13-88ec-4863245728b1",
+        "x": 365,
+        "y": 0,
+        "w": 300,
+        "h": 208
+      },
+      {
+        "id": "72d7b339-c2a3-45d6-b2ff-d267b3df53d2",
+        "item": "97101760-f842-4c24-b7ad-bf81b123730d",
+        "x": -365,
+        "y": 270,
+        "w": 300,
+        "h": 208
+      },
+      {
+        "id": "ad7a0392-a504-4f9b-8bd9-000ad481a79a",
+        "item": "4967b909-5cd1-443a-a83d-508c2682d881",
+        "x": 365,
+        "y": 270,
+        "w": 300,
+        "h": 208
+      }
+    ],
+    "example": true
+  },
+  "assets": [
+    {
+      "id": "97345b12-3647-41a6-8512-7398cdd63644",
+      "digest": "39f7574aec1da12d2cecb028c948b12d313b9640fb4838db973ce993e9fbe93e",
+      "data": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKHB5cGRmKQo+PgplbmRvYmoKMiAwIG9iago8PAovVHlwZSAvUGFnZXMKL0NvdW50IDMKL0tpZHMgWyA0IDAgUiAxMSAwIFIgMTMgMCBSIF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9Db250ZW50cyA1IDAgUgovTWVkaWFCb3ggWyAwIDAgNTQwIDY4MCBdCi9SZXNvdXJjZXMgPDwKL0ZvbnQgNiAwIFIKL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4KL1JvdGF0ZSAwCi9UcmFucyA8PAo+PgovVHlwZSAvUGFnZQovUGFyZW50IDIgMCBSCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXQovTGVuZ3RoIDEwNTEKPj4Kc3RyZWFtCkdhdUk1aC84XUkmO0JUTydeKWQoLmElYUBpUjJSNkFMVT9SNVNbO2ElQytNPldQJ1ItJ0Q6YFNdM211TjJxYi4uW1lRWnNuRWxWYWNPPkclRGVCIyVbX1RvbCsmM1tqOCUmSl9TalthVixiJyVxQjV1I044TTEmY19cOktxOilVKCRNM1cldTxvSkMmVmtENTdIYXJcWyRBISNPMmtNY29MQDUrO2txJ1hnOj9fVHEoTl9OI3FBLmE5Wj9RPUQnXlU/RGwtXEFvQSJaJEgmMkIxLjdMQXBNI1FjW01iblhLNFNuUGBMKDFOMztEcEw9NC1RX20+YTxxLSk7XV8kUGRpLzJLWVVCTXFjKVRqXmlYZ2Q6Py47bGdxLHVvIydINlgqP2BIPkxnRDpfU15PQV1TJjRAMDpgZl0pJl9QImUjXjhQWEwvbzBOb009UzVZZU8vMS1WNjI2Vys2WjddTCV1JzY+MG5fMDsuUyc8Sy1BSWUlLWRbOCklcDg3K0gkWVsxRzprTiNbMkdPI29jcSxBbENuRUJcIU5LPyQ1UEohXyVaTmVyQjFvRT43Uk8yMXMyVFdkS0lbYXFeQDtXPmE8STZDRGFhSTU8QSUla1EwSF0jdTJGPHBAV0FLZE1SRE5PZzdZQWQpcy0tPCwqQVtdJT9bVlIxX2hqKkFDPDN0cFJmPj01SSgpTzNpYltDPFtyV2stJFNkWWtMbDxcRXJWT0dxcz9qJklqWDEwVlxJYiFzUy5Wa1pgXFcobHJgZjRyZDVXV1ZDYSshUCk7MVY3YiFUaVIpNyRBbVJjWFJfJ1tXRSM/PmEkb0VbRU5VbDk/XWRdXVFMMjBbOkxbUjxRXTFQPV1BRkAnWi5YIzdbbF84VzdJZ3RFWW0ldCU0J3AtNiZCOUg7XSo9YG9PPEskTTgjW21haEckK01nNUBwaW5sS0JYNGMpWzctXyNQW0hCb1xjUz1RUyJWW1FpU0lvPStwbU5GcV1RKmBVKnAsJ0JCby4yQjllRkgjNz9lXVlyN3UuISdlRSkvQSpzQDc7JmIoNjxEP1A0cm5BJVdCSFkwT0hUSnQsZEsjRSNiT3VpdHJkZkZNJm9WVE1uUFFGSHRhdSIlajxRVkhbW1h1PWJhJWg2Q0Y8RmlsVSxPKjMtVURbPiRSXktmT3JEWFJISUZXZyZlJUdxJmBnNGhJVEEtVm03JXFbRzRIYzptSVViaTs4MVBNKTxIQ0oybEZYPk5aTW5JXGJUakRYLit0bmE5UkYkYiVwajcuRSIlRTIsSD0rS1lgSiRdPFwqN2pZYGdBZk1DNTxDIV5IRiUmMEtgK21DWFNBXDlILSdIMWA1PDdEWUIpSyIuaV5JWmR1cVBtJFUqJkViKVcnQEIoUi9AL0kmLTtifj4KZW5kc3RyZWFtCmVuZG9iago2IDAgb2JqCjw8Ci9GMSA3IDAgUgovRjIgOCAwIFIKL0YzIDkgMCBSCi9GNCAxMCAwIFIKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EKL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcKL05hbWUgL0YxCi9TdWJ0eXBlIC9UeXBlMQovVHlwZSAvRm9udAo+PgplbmRvYmoKOCAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCi9OYW1lIC9GMgovU3VidHlwZSAvVHlwZTEKL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0Jhc2VGb250IC9UaW1lcy1Sb21hbgovRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZwovTmFtZSAvRjMKL1N1YnR5cGUgL1R5cGUxCi9UeXBlIC9Gb250Cj4+CmVuZG9iagoxMCAwIG9iago8PAovQmFzZUZvbnQgL1RpbWVzLUl0YWxpYwovRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZwovTmFtZSAvRjQKL1N1YnR5cGUgL1R5cGUxCi9UeXBlIC9Gb250Cj4+CmVuZG9iagoxMSAwIG9iago8PAovQ29udGVudHMgMTIgMCBSCi9NZWRpYUJveCBbIDAgMCA1NDAgNjgwIF0KL1Jlc291cmNlcyA8PAovRm9udCA2IDAgUgovUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PgovUm90YXRlIDkwCi9UcmFucyA8PAo+PgovVHlwZSAvUGFnZQovUGFyZW50IDIgMCBSCj4+CmVuZG9iagoxMiAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0KL0xlbmd0aCAxMDQyCj4+CnN0cmVhbQpHYXVJNT5Bb3VyJjtCJD8vJ19XRDxKOCY5aVIoQGpBTFdycTpmV2VXNkw4aGdBNCREWDs/KSZXKE1sWShnMXFHUigsNy1VXi0vZ19SOjEoIWMtNSh1KVlmaVxyLy0mRixSWjxqODBsZkNQKiR0byhBXEgiak1LcSMqJjcwS1IlXG1JKSRyZkgnV3IrViRHK0k4TEomR3QmNGtDSUUuS0dOcXVDXClCK186ZDhhIVJtVVQ1IWRPJT5rKFNHYk5IWVQ1S3I3dDJiQkw6V0lwYCZPRC8tMFItLSNiOF1cPSllMU5QYWIpdCspPys9RjErQ3RFZ1JkTS9oKi8pRixxJCpmJyE9TTcwczchPSFka14jTEUuNjdGZTU0MjJbL11RKjRubSdtXUp0XTZUTk9aTCVFJSIkbzJXX3NIJ0w1OzcxbWJgL1doYE9uTytjZWt1VSdeJ1IrbzFYVzspX0NDa2kjal5lUVUpOTNFSXJGXSk+KzsrSz8rK1JpNjpgYyxKOyQlXU0uSnFNZGooRGhDQCNKTCJXPk5FKSZZcStJUjNvKjUzTjZcTnJyT1ZlJyNENXArJklITV0xVilbXi9mLmU6VkdSQkMxaWc8YXA7V24mWicqU2ZjOzBXUyNdakI4Wm9XSjYoYEcyJFY/OyxwY3VwclVKR0FZVi5FX1dBP3FZMHE+ZStza2RqanJ1PVYpQG48aS9ZL1NVT1UmUjFqPm4wbjdtZVohQEptJD4xb3RPVGsiK0JNZypUY2xbQW02WyFuNSthaU5bcyVEKXRFZ1dFRE5AYCwkKSZrdEV0YVo6Ty9yLC5HWlJibWJlJE9NZV5aUlckclFgM0AwPCk8aEQiWkg5JSNsWUpNaVZiS0EoN0ltImVkIigmLS9NSDIvbzBeYllOSiEybTg9cilGV0tgVlxCLVcydCVPNi5ecjFtI2AtaDNqSEFzOF5mZitGMkNhX2AjJyxcUlFHcHFILz5JNk50KDNuXmt0WlRBJTkuYT9LOTcnS3RPVSYwSnVyR2xecTVCRCNNNkoyV2hbaiFuY2deMUsnLTBSSXRjcTtaUWsjT2UtU1M/M0oiSic3Zj1VQC48cltwZWEscm9QKjFOJzdoaFp0L2VEa2ZaTTYiZW84Mj9NOW9wOi1CXDFYMVc9NWpoNCdLN19DVW9XLzBZZG9IVV4wPi5sJ0hEXic4NGshRlFqTSUwSztAcXJwazAsNFlGTTU2LSpdTl5eMVdyS29YJWNUXDFkU2kqWEFySE9JcmxqMiZaQ0ZWV0AuPS05S1grL05AaCYlZ0w8NlwkYGRGIio+cTc2ZG1OLCUzTDArcVJvKmp0NXVVV14xaG5qWW9DYWVvVnQhPzxqOkYsLz5IJDtbYHUrYVpsTEcmJX4+CmVuZHN0cmVhbQplbmRvYmoKMTMgMCBvYmoKPDwKL0NvbnRlbnRzIDE0IDAgUgovTWVkaWFCb3ggWyAwIDAgNTQwIDY4MCBdCi9SZXNvdXJjZXMgPDwKL0ZvbnQgNiAwIFIKL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4KL1JvdGF0ZSAwCi9UcmFucyA8PAo+PgovVHlwZSAvUGFnZQovUGFyZW50IDIgMCBSCj4+CmVuZG9iagoxNCAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0KL0xlbmd0aCAxMDQ3Cj4+CnN0cmVhbQpHYXVJNT5Bb3VyJjtCJD8vJ19YLzxKOCY5aVIoQGpBTFdycTpmV2VXNkw7KlNBTTRNTjcvY2tOPypMI2ZScXUmJz5KdW5KcSJEcGxCODQ3IzJtW3VNNDVgSlxaVihNQk9mY0VwLV1xW1hhWDNWSz1XQjJBUClGazJuQUkvSjtoZiRNWW5FKUwuWFdvNydRZmFjJiFvSUgrY3UqXGpyQUdRcF41ckJjNFhDQEskSjpSOTMyZSZEaW9IPHA/cGdwSmZUdCY0by1zQyUrTCVQLCxQdC4tcGFJOzYvWTJHXFVxR1MnNVxRMTZMNTlZbUZgOT5gKys2OXE0cUQtYW9iT1w+LCovWyhGOjMiPWRBbmgqLmZrXGosZ0lZTTFCIzdRK0cpaGw4UmJzNz5BcGYrJlcoQWREVi9lQFglZlpjc1tkQ1duRVdbKVMnMUtdV1k/LlFvQEk1Q1BwIkkqUWJUQD9ibzI+M15rdWIvRD1faktOWGBlU1IzWDBfTV0iOk9bM3NLS3I1TUtsUnEjUzk4LUJWaDNMaG9SWjUwbj9lcCg0NVomWWxGWCcidClUQjZVYyhPWy4uXEMrL0VlVUFnV15hQ287IS1NMVk9RTEjSlJvYGU1T3E9UDtuREw8WDMiZElVRnNXbz1pIVJlI28yOikvWlErWiRiXyItajgjb1xIUD5AUT0kcyUkKU8zaWJGZy9EK1drLSRbZFlqKUQ8XEVyVk9HcXM/ai1PPENBQC48cVBgOnVPODRTWzs4XmZTa2hQYjpkV1hkW0lQYF9BPjNtTFImNzdpM09EQS0oSDZGRz1DYmE3PzYmJzZmXyg2R2BAVGU9T15nWWpNNzAhUyY9cUxMZnIkZTxtR1wlKG1SXWVEbkcyaSJYQV8yQ0JdYlpQTHNMMWUrJlJtckpfSThXUzctbiFrRzREcmwyMyosVE9BTVFFKjdwUkwzPyU5RlhPUFMwIWRjPE1YPTMpT1tGVW9BXFdNSihkW1xxZy9SOmZCMlZOclUoX3FMXW81PEBYU1ZfN14icyFUIlNNaChPUEVbL1ojSi1TaSRoRDooXCJNSk87J0k7UClRSj4nWVMjLU0tN0Y3TTZPJjY2NGFYUF1PQmljVXU8bklgYCldXyFISElJRmUmVyM6Y15tdFZBQmVHblluakk0VC8qS15OXmUkNDZtNm0mNmRlZDFgXnBHJWhAK3JfVDRMTldrJ0xfYXBGKFVYPVZWWVBubFRJRFpjPnJPREckZDBDOW90REM0LWVGaSsmZHUwIkRYVE1sM1coVCcwaldrYGc1NThnPlhmIyRgPzpbXWVHOCJbWUxZQzIzbV4vPUFXXDA1dVVXXjFoc0Mvb0IlciZrTlQjY2FgR1pzKmhgTToqYjRhSzBRJG9Pfj4KZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTUKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAwNTQgMDAwMDAgbiAKMDAwMDAwMDEyNyAwMDAwMCBuIAowMDAwMDAwMTc2IDAwMDAwIG4gCjAwMDAwMDAzNjUgMDAwMDAgbiAKMDAwMDAwMTUwOCAwMDAwMCBuIAowMDAwMDAxNTcwIDAwMDAwIG4gCjAwMDAwMDE2NzcgMDAwMDAgbiAKMDAwMDAwMTc4OSAwMDAwMCBuIAowMDAwMDAxODk4IDAwMDAwIG4gCjAwMDAwMDIwMDkgMDAwMDAgbiAKMDAwMDAwMjIwMSAwMDAwMCBuIAowMDAwMDAzMzM2IDAwMDAwIG4gCjAwMDAwMDM1MjcgMDAwMDAgbiAKdHJhaWxlcgo8PAovU2l6ZSAxNQovUm9vdCAzIDAgUgovSW5mbyAxIDAgUgo+PgpzdGFydHhyZWYKNDY2NwolJUVPRgo="
+    },
+    {
+      "id": "c80d4eaf-f2e6-4d13-88ec-4863245728b1",
+      "digest": "8088ec91b271b92ec8b294b5671113e0b9ef5ddf52804bb70d1751bc6e05f300",
+      "data": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKHB5cGRmKQo+PgplbmRvYmoKMiAwIG9iago8PAovVHlwZSAvUGFnZXMKL0NvdW50IDMKL0tpZHMgWyA0IDAgUiAxMSAwIFIgMTMgMCBSIF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9Db250ZW50cyA1IDAgUgovTWVkaWFCb3ggWyAwIDAgNTQwIDY4MCBdCi9SZXNvdXJjZXMgPDwKL0ZvbnQgNiAwIFIKL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4KL1JvdGF0ZSAwCi9UcmFucyA8PAo+PgovVHlwZSAvUGFnZQovUGFyZW50IDIgMCBSCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXQovTGVuZ3RoIDEwNDcKPj4Kc3RyZWFtCkdhdUk1P11VQzknWkp1LC5GK10rJG8zPSpuNXJjQzFnLCReQCNUcHE4PmZcISo+SV1VXlYrZ3E+JCtfNFpdV21wL1Mtcz9tXltDY21rRlAvQihnL0oiKCNQYEgsW1FZWjhKJEEsZE0yMmZ1dCpuTWFJXEVFWTdkWFNzWTpSYzs8RUNYRnFoLCRLJGJmIl5QYT1fa2lEaiNcNiJaXT5QPSI0b3IwZlpOU20pOiQ0SUZWNWpwTmtLKEBdXUQtVEU/cTRhIk84X0JdIjgqaFhMajtCSTkkaDM9JjlzPVVZMks4SlJDNURmJjNDI0RHSUJxJG85XlVpNHQya2RvNy5PRkBlP0YqOl1gdFBXOHVrLCY7Nl9kbD03Uiw8cERjMilVMFU5VzxeSDFNW1llVjVHU0RmVTU6LFRgOVI5OlRZaUo/V2NoPUMpV1ozdWw6W287cW4rTDJoLCMvIWRaTFYnbytjWVlVZjJIM2FKKyhlNldnLSVkY0tlKjlLOE0tKClbNmY/P2RBI0ZSRSVqMlVqMzAyUUInVDsvIlplV1JjQ3ROKUlkISs1dWI9MFs7N2QhTS5oYm9iNkpkZWhFbShvcSU+N0RfJDVwLkZTZVlkb2NJPGhsRTxyWGJVK1QqbTRhXjhaa2JqKWA4cEBvRiJhTTxSWGNRXjlBTFJZdWM6K0ZdSWxLQlUuMjUmdWhyQjJWMk5yWy5wQTtaMTRdazdOUlEzT2RnQ2hRcVVlR1FMV2t0ZEYmTC5XS0k1MVZMcF1FWztBcSIrY0NhSD1UaVBNQW1eVy0xb2RMUVJGbTUxM1xQZlNGZDkvLTczOVRrV0BdNiJQPSZWVWg3KDpfQFRtNUpOcT0iXllxSyptbGVVUjdtV0RxVmpUQzpDImk2K0Q/SGNPYGBlSitSI0ZlNUYrYXFkPFdOIVRiQWZgbFU3TkImOVBBNk1XYDFxZE0vYCs0Ujo2PC5yZ25gJidMOycoLlNYTFpWakUhbz9hX245N2tmZ0IzNGsmJHNkMzVzPW1aM0QmYklQZ3BiV2NGP2pXYFZNNnVFLVEnXyZuMDBSLjM3UEAtKWhTV15ucmR1bGQhIzFFVG8mZShZVEEhUjBHRWlMczdoWTUtcic2XHVUNkg7aVFfL3BmKiJDYSYqRSRySjBSTDpLbzRBZCNYJDNuczdFIlwrJzN0XlBRbnBYT2wxQDdPSlI8Si1EOlRhOFdMKyhCLUIxPWFkcVRXI2NcIzJhTXJTMkcqaDojMnE/MCZdOTo/O3JgYSMlOFoiTFRxOURuTz81cFN1XlJWciwmUFtRKldeTCFzWSdTXzhzWkRNRnQlMXB1a14vQmknPi47Si4qMkIsclZdWF5iYkFicjJnbmVhMEcjSDBsVGEtY2YwNUYpRCR+PgplbmRzdHJlYW0KZW5kb2JqCjYgMCBvYmoKPDwKL0YxIDcgMCBSCi9GMiA4IDAgUgovRjMgOSAwIFIKL0Y0IDEwIDAgUgo+PgplbmRvYmoKNyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYQovRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZwovTmFtZSAvRjEKL1N1YnR5cGUgL1R5cGUxCi9UeXBlIC9Gb250Cj4+CmVuZG9iago4IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQKL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcKL05hbWUgL0YyCi9TdWJ0eXBlIC9UeXBlMQovVHlwZSAvRm9udAo+PgplbmRvYmoKOSAwIG9iago8PAovQmFzZUZvbnQgL1RpbWVzLVJvbWFuCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCi9OYW1lIC9GMwovU3VidHlwZSAvVHlwZTEKL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9CYXNlRm9udCAvVGltZXMtSXRhbGljCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCi9OYW1lIC9GNAovU3VidHlwZSAvVHlwZTEKL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjExIDAgb2JqCjw8Ci9Db250ZW50cyAxMiAwIFIKL01lZGlhQm94IFsgMCAwIDU0MCA2ODAgXQovUmVzb3VyY2VzIDw8Ci9Gb250IDYgMCBSCi9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+Ci9Sb3RhdGUgOTAKL1RyYW5zIDw8Cj4+Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMiAwIFIKPj4KZW5kb2JqCjEyIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXQovTGVuZ3RoIDEwNDIKPj4Kc3RyZWFtCkdhdUk1aC84XUkmO0JUTydeKWNdLmElYUBpUjJSN0FMVT9SNVpMaEwlRGhAdGIkSjhlV1ZaPVo/KkdLOylmSlxUPkp1bkpwdV1lXEI5cEIzMm1cIWwqVWtEbmxVcUglT2ZjSHEtXXFbWGFfJS42PVdCMkFQKUZrMm5BSUdSRiwnTz9BZ0pHJTxWVG5NLypKYlMrImh0cDY2UCVBYEVPbVVpPHQwLzNfT0ZHR0JBOm4pbk1JXEk+UjswWkFYMlskP2VoN29dVCkoMGkvczROMG0rV1VCSCE3IkclQmJqcEgiYGNhNC5NTCJJUjxdPGEqO1JFLDRibmskWzlTLVBrSidWY2BqSytcYUQ2bV9sIUxFSSM7VFw8U0soPWNdY2xBKiMoLyk8PllESTtJbS9HZ1VQNVMtYTMwZGRiIyVoJ0hfbzBLZFJDPU9IWVglK141YEc3TXQ8R0IxITpSNjJzRSJsSF5jWDckOjFkZWolUV0pNWBQSzRyI2k2MlIpLEQrM0hdI2UiXFtFPURlQz0kaTQpT2pkcikpK1ovWltSU0o6VyMwJFlRXSxUZkA8WmFVS1lRcylVcysrQiJrRD5yTTMrT1lZOFFrSGlCW105IixqWjFqTFZrMWFUW2omVCNzXTpzZ3EkOy0tSWpsTUZYQFVIZUhlWUhZMXA+bSU1Ikg7WXJQZVxVQ1pYSUJ1TDhmJkZiV2JVVkJXI1c+c2EzVmxXal8sUDNYV0IoXTpsbFVrOkpENE5BdHVmOlddT2FSWUo1c0Y6IURyM0VlLVtwJ2Y/Wjo6ZnVtTERtWlw8ZVszQ2IzQS5dQ2pEL2U3WC9jJj9wZWFeWG0pdE4/QFInUTRGXz1ZQShBRFtMJGUkTEczSyxOcT9KUC1dY0BSYC40P0dbWDRHIiIrUDZPWlNvbUpSZFw9IywzZlpnJGdiT2QmJG9gSygkaVQhcGlsdW1CPi0+dF40YzI8VlRoRzRcI28hdFJbQTJpNFlGUVFgVVNuW2JQa1JjS0lwSUU6JGprU3NIanJYYltFWTdkYSt1Yio5JEAoSlMoZCwuVzhNSE9vOi5hR3RCdXVuS0tCW25II21TbDswaFZOXjNFO00sbiwkWUojczV0OlRqb0lkP29qQiUhXHAmUFw8QztTYyVWP0hTZ11SRyJiVU0sMyFpJ09TSSJkY0dzPF9wUjxCZzY5S1JOXVZjTlhmNl42Y1IxU1lqQnJUOkR1aHBXaDtJVnVeUG1WL1dJMChNOzpWdCxUQUBpQCg9Sm0rUFgycjgwK0hXQkBPZSpsKFA+OSNRVl9KLWQwYz41cz0yYWMjI1JiRSFqKDFvUDAnSygjJVJ1T1JmP0pkJG0xNEBeckgmPEtdIjRTRmVBJ0JCKFY1c2hxfj4KZW5kc3RyZWFtCmVuZG9iagoxMyAwIG9iago8PAovQ29udGVudHMgMTQgMCBSCi9NZWRpYUJveCBbIDAgMCA1NDAgNjgwIF0KL1Jlc291cmNlcyA8PAovRm9udCA2IDAgUgovUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PgovUm90YXRlIDAKL1RyYW5zIDw8Cj4+Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMiAwIFIKPj4KZW5kb2JqCjE0IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXQovTGVuZ3RoIDEwNDYKPj4Kc3RyZWFtCkdhdUk1P11VQzknWkp1LC5GK1wsSz9QRGM0Qj8jZlBCR0ouKGg7UDVkVjRWUiM2aF1ZRHNzNkooPXEiJkNhP0d0OTNEYj4zSG9CMF1hUio8UkpnQFZKXyhjRz5xbiRuQ15oXlNNPGwtUDJZMlVKaWZNIT8+UWQwRC1nJSttMVhxbl5RI09aQmlIbkcqVFphRWRcRl5AP0pTXkJbRG0yV2FjTigtMy9BWDQjZGVPPmlsIlloQjNPM1NFP01sbF5ZUy9kZzd0MmVDSmJrSTxgJnNiNS0wUi0vI2VcNTs9KWRuT1ZYOipcTGNrZ1M0NTFwTEgtRDxvVCtqdUNHc0ReM0NcNENOVSctLStYLS5zajZQK3VYKjppYj0mTVU8UDkiNFVjNFlVYlxBPTM7aytVKCtCOXEzJjVHMzlBPypKWClqW0csSEgrUC8sQz9RMyMma0E9QWRMPnFdW05hdS5ZWU1iVEpTWUAmbChAPG1wX0JSNmQwJkohY19TbGVkYTwzSjZfWGlTVkYtZ2U5UHNWVkRAXUxFUz5EOHJWUSJtdVteYVBHa3FAT2M1JiopSF4oPTc+ND0kTCxSQygzT0Y6YGgqUXE2Ji84OFhZJDhSRSFcTHIqSmNVREVaY2lubFJlYDhvZWNMWVo0VWc3REVoMj5yPj9VMl9UIzlJaVFzKEA5cUZcIyRVLV1VZFJoVVVXbXBhMl9EYG4/IzczUlpCN1lQRlE9Ymg1Oic3K1VMakE0SSdnN2o2PkdSRzIvTyVyWGtMMV9tWjlrPTxbTUdQJCtXPHJNTWQ6SmgnZkFyVSxRN1dxLmEqbzBjY1Y3IXFKMy9lNWIlSTQ4cFkqLTItUm81SHU7YztSSkY/L2FoQFooVCgibUUjO2RqXVhbLkRTLTw+O0dkX1t0R20jIzUtWnRdQ28pJERNai8wZU87YDAmJjAlNiMvZTlBNzxxW185YlpGZShNUl82YmgoTllDUipDUFgwL25vSTZsWUNaZGsja1pUV1U1UStcQDBIR08mI0dtXF1hcnE1NyVWVywyZ0ByZ14qSHJpLjcpIm5CPj5oXy1pXW4iYzNiZS0kS3QxVkotQlYmSWJQUztqNz5VRWxwNFdoVWZsUic2XHVUN2BTOFVfL3BmKiJDYSYqRSRySjBSTDpLbzRIZ1xFJDNuczdFIlwrJzN0XlBhb1I5YW4xQDdPSlI8Si1EY2dDQFlKZ2A6W0IxPW1obEhOPj4zUkIjPDRMYSw1JWIwIUFNUyokQ1gxWS8rUXBPSjY6XmJiSWBhXkAwPS9DQXVyQFgpYWldKGNfVmRaJyMoZS1zRzZkZj4xYic3LCtWRShnbydtMnNfN1RWS2RETmYxMTUsalosYGYvc2psQXQ2Y0IibkIrJ2Eic34+CmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDE1CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNSAwMDAwMCBuIAowMDAwMDAwMDU0IDAwMDAwIG4gCjAwMDAwMDAxMjcgMDAwMDAgbiAKMDAwMDAwMDE3NiAwMDAwMCBuIAowMDAwMDAwMzY1IDAwMDAwIG4gCjAwMDAwMDE1MDQgMDAwMDAgbiAKMDAwMDAwMTU2NiAwMDAwMCBuIAowMDAwMDAxNjczIDAwMDAwIG4gCjAwMDAwMDE3ODUgMDAwMDAgbiAKMDAwMDAwMTg5NCAwMDAwMCBuIAowMDAwMDAyMDA1IDAwMDAwIG4gCjAwMDAwMDIxOTcgMDAwMDAgbiAKMDAwMDAwMzMzMiAwMDAwMCBuIAowMDAwMDAzNTIzIDAwMDAwIG4gCnRyYWlsZXIKPDwKL1NpemUgMTUKL1Jvb3QgMyAwIFIKL0luZm8gMSAwIFIKPj4Kc3RhcnR4cmVmCjQ2NjIKJSVFT0YK"
+    }
+  ]
+}
