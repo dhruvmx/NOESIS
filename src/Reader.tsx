@@ -34,6 +34,7 @@ import {
 
 import { PdfPage } from "./PdfPage";
 export function Reader({
+  readOnly,
   p,
   update,
   i,
@@ -116,24 +117,28 @@ export function Reader({
         )}
         <div className="hrow">
           <h3>{i.title}</h3>
-          <IconButton
-            I={Star}
-            name="Star item"
-            active={!!i.starred}
-            action={() =>
-              update({
-                ...p,
-                items: p.items.map((j) =>
-                  j.id === i.id ? { ...i, starred: !i.starred } : j,
-                ),
-              })
-            }
-          />
-          <IconButton
-            I={PenLine}
-            name="Edit item"
-            action={() => show("edit", i)}
-          />
+          {!readOnly && (
+            <>
+              <IconButton
+                I={Star}
+                name="Star item"
+                active={!!i.starred}
+                action={() =>
+                  update({
+                    ...p,
+                    items: p.items.map((j) =>
+                      j.id === i.id ? { ...i, starred: !i.starred } : j,
+                    ),
+                  })
+                }
+              />
+              <IconButton
+                I={PenLine}
+                name="Edit item"
+                action={() => show("edit", i)}
+              />
+            </>
+          )}
         </div>
         <small>
           {[p.groups.find((g) => g.id === i.group)?.title, i.author, i.year]
@@ -177,13 +182,15 @@ export function Reader({
                     ))}
                   </select>
                 )}
-                <button
-                  className="secondary"
-                  onClick={() => show("edition", i)}
-                >
-                  <Plus />
-                  Add revised PDF
-                </button>
+                {!readOnly && (
+                  <button
+                    className="secondary"
+                    onClick={() => show("edition", i)}
+                  >
+                    <Plus />
+                    Add revised PDF
+                  </button>
+                )}
                 {!i.pdf && (
                   <small>
                     Stage 1 saved text only. The original PDF is unavailable.
@@ -237,44 +244,48 @@ export function Reader({
                       });
                   }}
                 />
-                {warning && <p role="alert">{warning}</p>}
-                <button
-                  className="bare"
-                  onClick={() => {
-                    const s = original.slice(0, 10000);
-                    select({ start: 0, quote: s });
-                  }}
-                >
-                  <Quote />
-                  Select{" "}
-                  {original.length > 10000
-                    ? "first 10,000 characters"
-                    : "whole passage"}
-                </button>
-                {quote && (
-                  <div className="capture">
-                    <p>
-                      <mark>{quote.quote}</mark>
-                    </p>
-                    <label>
-                      Interpretation
-                      <textarea
-                        maxLength={100000}
-                        value={comment}
-                        placeholder="What does this show?"
-                        onChange={(e) => note(e.target.value)}
-                      />
-                    </label>
-                    <button className="primary" onClick={highlight}>
-                      Save highlight
-                    </button>{" "}
+                {!readOnly && (
+                  <>
+                    {warning && <p role="alert">{warning}</p>}
                     <button
-                      className="secondary"
-                      onClick={() => setQuote(undefined)}
+                      className="bare"
+                      onClick={() => {
+                        const s = original.slice(0, 10000);
+                        select({ start: 0, quote: s });
+                      }}
                     >
-                      Cancel
+                      <Quote />
+                      Select{" "}
+                      {original.length > 10000
+                        ? "first 10,000 characters"
+                        : "whole passage"}
                     </button>
-                  </div>
+                    {quote && (
+                      <div className="capture">
+                        <p>
+                          <mark>{quote.quote}</mark>
+                        </p>
+                        <label>
+                          Interpretation
+                          <textarea
+                            maxLength={100000}
+                            value={comment}
+                            placeholder="What does this show?"
+                            onChange={(e) => note(e.target.value)}
+                          />
+                        </label>
+                        <button className="primary" onClick={highlight}>
+                          Save highlight
+                        </button>{" "}
+                        <button
+                          className="secondary"
+                          onClick={() => setQuote(undefined)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
               </>
             )}
@@ -335,20 +346,24 @@ export function Reader({
         )}
         {i.rights && <small>{i.rights}</small>}
         <div className="actions">
-          {source && (
+          {!readOnly && source && (
             <button className="primary" onClick={() => cite(i)}>
               <BookOpen />
               Cite in brief
             </button>
           )}
-          <button className="secondary" onClick={() => put(i)}>
-            <MapPin />
-            {isPlaced ? "Show on canvas" : "Add to canvas"}
-          </button>
-          <button className="secondary" onClick={() => show("connect", i)}>
-            <Waypoints />
-            Connect
-          </button>
+          {(!readOnly || isPlaced) && (
+            <button className="secondary" onClick={() => put(i)}>
+              <MapPin />
+              {isPlaced ? "Show on canvas" : "Add to canvas"}
+            </button>
+          )}
+          {!readOnly && (
+            <button className="secondary" onClick={() => show("connect", i)}>
+              <Waypoints />
+              Connect
+            </button>
+          )}
         </div>
         <h4>Connections ({links.length})</h4>
         {links.map((l) => {
@@ -366,35 +381,37 @@ export function Reader({
                 }
                 onClick={() => show("details", other)}
               />
-              <IconButton
-                I={PenLine}
-                name="Edit connection"
-                action={() =>
-                  show(
-                    "connect",
-                    p.items.find((j) => j.id === l.from),
-                    undefined,
-                    l,
-                  )
-                }
-              />
+              {!readOnly && (
+                <IconButton
+                  I={PenLine}
+                  name="Edit connection"
+                  action={() =>
+                    show(
+                      "connect",
+                      p.items.find((j) => j.id === l.from),
+                      undefined,
+                      l,
+                    )
+                  }
+                />
+              )}
             </div>
           );
         })}
-        {!links.length && (
+        {!links.length && !readOnly && (
           <small>
             Connect this {labels[i.kind].toLowerCase()} to another item to see
             it here.
           </small>
         )}
         <div className="rule" />
-        {isPlaced && (
+        {!readOnly && isPlaced && (
           <button className="bare" onClick={() => put(i, true)}>
             <Plus />
             Place another copy
           </button>
         )}
-        {b && (
+        {!readOnly && b && (
           <button
             className="bare"
             onClick={() => {
@@ -406,7 +423,7 @@ export function Reader({
             Remove this placement
           </button>
         )}
-        {i.kind !== "question" && (
+        {!readOnly && i.kind !== "question" && (
           <button className="danger bare" onClick={() => show("remove", i)}>
             <Trash2 />
             Delete from project

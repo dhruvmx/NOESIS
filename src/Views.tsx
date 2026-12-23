@@ -40,6 +40,7 @@ export type View =
   | "Archive"
   | "Collection";
 export function Library({
+  readOnly,
   p,
   show,
   update,
@@ -92,7 +93,7 @@ export function Library({
         <div className="hrow">
           <h2>{title}</h2>
           <span className="count">{items.length}</span>
-          {view === "Collection" && (
+          {!readOnly && view === "Collection" && (
             <button className="secondary push" onClick={() => show("groups")}>
               Edit collection
             </button>
@@ -155,7 +156,7 @@ export function Library({
                   ? "Select the star beside a library item to keep it here."
                   : "Edit an item to move it here, or add a source."}
             </p>
-            {!q && !kind && view !== "Starred" && (
+            {!readOnly && !q && !kind && view !== "Starred" && (
               <button className="primary" onClick={() => show("reference")}>
                 Add a source
               </button>
@@ -216,7 +217,7 @@ export function Library({
                 </small>
               </span>
             </button>
-            {x.id === p.id && (
+            {x.id === p.id && (!readOnly || placed.has(i.id)) && (
               <IconButton
                 I={placed.has(i.id) ? MapPin : Plus}
                 name={
@@ -225,19 +226,21 @@ export function Library({
                 action={() => put(i)}
               />
             )}
-            <IconButton
-              I={Star}
-              name={(i.starred ? "Unstar " : "Star ") + i.title}
-              active={!!i.starred}
-              action={() =>
-                update({
-                  ...x,
-                  items: x.items.map((j) =>
-                    j.id === i.id ? { ...j, starred: !i.starred } : j,
-                  ),
-                })
-              }
-            />
+            {!readOnly && (
+              <IconButton
+                I={Star}
+                name={(i.starred ? "Unstar " : "Star ") + i.title}
+                active={!!i.starred}
+                action={() =>
+                  update({
+                    ...x,
+                    items: x.items.map((j) =>
+                      j.id === i.id ? { ...j, starred: !i.starred } : j,
+                    ),
+                  })
+                }
+              />
+            )}
           </div>
         ))}
       </section>
@@ -245,12 +248,13 @@ export function Library({
   );
 }
 export function Brief({
+  readOnly,
   p,
   update,
   show,
   initialPreview = false,
 }: Shared & { initialPreview?: boolean }) {
-  const [preview, toggle] = useState(initialPreview),
+  const [preview, toggle] = useState(!!readOnly || initialPreview),
     [choosing, choose] = useState(false);
   const [q, search] = useState("");
   const editor = useRef<HTMLTextAreaElement>(null);
@@ -338,25 +342,27 @@ export function Brief({
               {structured ? "Markdown" : "Blocks"}
             </button>
           )}
-          <button
-            className="secondary push"
-            onClick={() => {
-              toggle(!preview);
-              choose(false);
-            }}
-          >
-            {preview ? (
-              <>
-                <PenLine />
-                Edit
-              </>
-            ) : (
-              <>
-                <Eye />
-                Preview
-              </>
-            )}
-          </button>
+          {!readOnly && (
+            <button
+              className="secondary push"
+              onClick={() => {
+                toggle(!preview);
+                choose(false);
+              }}
+            >
+              {preview ? (
+                <>
+                  <PenLine />
+                  Edit
+                </>
+              ) : (
+                <>
+                  <Eye />
+                  Preview
+                </>
+              )}
+            </button>
+          )}
           {!preview && (
             <button className="primary" onClick={() => choose(!choosing)}>
               <Quote />

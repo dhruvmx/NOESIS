@@ -11,8 +11,16 @@ const mime = {
   ".woff2": "font/woff2",
 };
 const address = "127.0.0.1";
-const port = 5183;
+const port = Number(process.env.NOESIS_PORT || 5184);
+if (!Number.isInteger(port) || port < 1024 || port > 65535)
+  throw Error("Choose a local port between 1024 and 65535.");
+const { createApi } = await import("./server-build/api.mjs");
+const api = createApi({
+  directory: process.env.NOESIS_DATA || ".noesis",
+  origin: "http://" + address + ":" + port,
+});
 const server = createServer(async (req, res) => {
+  if (req.url.startsWith("/api/")) return api.handle(req, res);
   const path = req.url.split("?")[0];
   const asset = path === "/" ? "/index.html" : path;
   const type = mime[extname(asset)];
@@ -41,6 +49,9 @@ const server = createServer(async (req, res) => {
     res.end();
   }
 });
+server.requestTimeout = 60000;
+server.headersTimeout = 10000;
+server.on("close", api.close);
 server.listen(port, address, () =>
-  console.log("NOESIS is ready at http://127.0.0.1:5183/"),
+  console.log("NOESIS is ready at http://127.0.0.1:" + port + "/"),
 );

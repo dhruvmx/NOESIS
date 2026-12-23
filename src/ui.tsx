@@ -52,6 +52,8 @@ export type Show = (
   link?: Link,
 ) => void;
 export type Shared = {
+  readOnly?: boolean;
+  privateMode?: boolean;
   p: Project;
   update: Update;
   show: Show;

@@ -590,7 +590,7 @@ test("lightweight routes stay local and new source controls reflow at phone widt
     ),
   ).toBeFalsy();
   expect(
-    resources.every((x) => x.startsWith("http://127.0.0.1:5183/")),
+    resources.every((x) => x.startsWith(new URL(p.url()).origin + "/")),
   ).toBeTruthy();
   await upload(p);
   for (const width of [768, 390, 320]) {

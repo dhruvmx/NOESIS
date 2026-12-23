@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Store, type Project, uid } from "./domain";
+import type { Remote } from "./remote";
 import { sample } from "./sample";
 
 export type Snapshot = { data: Store; version: number };
 let db: IDBDatabase;
-async function read() {
+export async function readLocal(preview = false) {
   db ??= await new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open("visual-research-desk", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("workspace");
@@ -25,7 +26,7 @@ async function read() {
       const legacy = store.get("current");
       legacy.onsuccess = () => {
         snap = legacy.result ?? { data: sample(), version: 1 };
-        store.put(snap, "stage2");
+        if (!preview) store.put(snap, "stage2");
       };
     };
     store.transaction.oncomplete = () => resolve(snap);
@@ -120,13 +121,16 @@ async function recover(saved: Store) {
   }
 }
 export type Update = (p: Project, merge?: string) => void;
-export function useWorkspace() {
-  const [data, set] = useState<Store>();
+export function useWorkspace(remote?: Remote) {
+  const [data, set] = useState<Store | undefined>(remote?.initial.data);
+  const read = remote?.read ?? readLocal;
+  const persist = remote?.write ?? write;
+  const viewer = remote?.space.role === "viewer";
   const [comparison, compareWith] = useState<Snapshot>();
-  const [status, report] = useState("Opening");
+  const [status, report] = useState(remote ? "Saved" : "Opening");
   const [error, fail] = useState("");
   const refs = useRef({
-    version: 0,
+    version: remote?.initial.version ?? 0,
     pending: 0,
     queue: Promise.resolve(),
     blocked: false,
@@ -138,25 +142,26 @@ export function useWorkspace() {
   });
   const state = refs.current;
   useEffect(() => {
-    read()
-      .then(async (s) => {
-        const draft = await recover(s.data);
-        state.version = s.version;
-        if (draft) {
-          set(draft);
-          state.blocked = true;
-          report("Unsaved");
-          fail("Recovered a draft from this tab. Compare before saving.");
-        } else {
-          set(s.data);
-          report("Saved");
-        }
-      })
-      .catch(() =>
-        fail(
-          "This browser could not open local storage. Allow site data and reload.",
-        ),
-      );
+    if (!remote)
+      read()
+        .then(async (s) => {
+          const draft = await recover(s.data);
+          state.version = s.version;
+          if (draft) {
+            set(draft);
+            state.blocked = true;
+            report("Unsaved");
+            fail("Recovered a draft from this tab. Compare before saving.");
+          } else {
+            set(s.data);
+            report("Saved");
+          }
+        })
+        .catch(() =>
+          fail(
+            "This browser could not open local storage. Allow site data and reload.",
+          ),
+        );
     const warn = (e: BeforeUnloadEvent) => {
       if (state.pending || state.blocked) {
         e.preventDefault();
@@ -170,9 +175,9 @@ export function useWorkspace() {
     (d: Store) => {
       set(d);
       state.latest = d;
-      journal(d);
+      if (!remote) journal(d);
       if (state.blocked) {
-        rescue(d);
+        if (!remote) rescue(d);
         return;
       }
       report("Saving…");
@@ -180,27 +185,36 @@ export function useWorkspace() {
       state.queue = state.queue
         .then(async () => {
           if (state.blocked) return;
-          await write(d, state.version);
+          if (remote && state.latest !== d) return;
+          await persist(d, state.version);
           state.version++;
         })
         .catch((e) => {
           if (!state.blocked) fail(e.message);
           state.blocked = true;
-          rescue(state.latest);
+          if (!remote) rescue(state.latest);
           report("Unsaved");
         })
         .finally(() => {
           if (!--state.pending && !state.blocked) {
             report("Saved");
-            journal();
-            rescue();
+            if (!remote) {
+              journal();
+              rescue();
+            }
           }
         });
     },
-    [state],
+    [state, remote, persist],
   );
   function change(d: Store, merge = "") {
-    if (!data) return;
+    if (!data || viewer) return;
+    if (remote && d.projects.length !== data.projects.length) {
+      state.undo = [];
+      state.redo = [];
+      save(d);
+      return;
+    }
     if (!merge || state.last !== merge || Date.now() - state.time > 1000) {
       state.undo.push(data);
       if (state.undo.length > 60) state.undo.shift();
@@ -222,7 +236,7 @@ export function useWorkspace() {
   };
   function history(redo = false) {
     const stack = redo ? state.redo : state.undo;
-    if (!data || !stack.length) return;
+    if (viewer || !data || !stack.length) return;
     const last = stack.pop()!;
     (redo ? state.undo : state.redo).push(data);
     state.last = "";
@@ -263,7 +277,7 @@ export function useWorkspace() {
           projects: [...saved.projects, ...forks],
         };
         // Don't expose provisional forks to the editor until the comparison is still current.
-        await write(result, comparison.version);
+        await persist(result, comparison.version);
       } else if ((await read()).version !== comparison.version) {
         throw Error("The saved copy changed in another tab. Compare again.");
       }
@@ -274,8 +288,10 @@ export function useWorkspace() {
       state.blocked = false;
       state.latest = result;
       set(result);
-      journal();
-      rescue();
+      if (!remote) {
+        journal();
+        rescue();
+      }
       fail("");
       report("Saved");
     } catch (e) {
@@ -295,6 +311,7 @@ export function useWorkspace() {
     retry,
     resolve,
     change,
+    navigate: (d: Store) => (remote ? set(d) : save(d)),
     update,
     history,
     save,

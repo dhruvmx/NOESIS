@@ -1,0 +1,524 @@
+.access,
+.directory {
+  height: 100dvh;
+  overflow: auto;
+  background: var(--white);
+  color: var(--ink);
+}
+.access > header,
+.directory > header {
+  height: auto;
+  padding: 12px clamp(16px, 4vw, 68px);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wordmark,
+.localLink,
+.roleLine,
+.spaceActions,
+.spaceTitle,
+.spaceTitle > div:last-child,
+.identity,
+.copyLine,
+.projectLine,
+.storageLine,
+.spaceTitle small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wordmark {
+  font-size: 18px;
+  letter-spacing: 0.09em;
+  font-weight: 760;
+}
+.localLink {
+  color: var(--dim);
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: 580;
+}
+.localLink:hover {
+  color: var(--purple);
+}
+.localLink svg,
+.storageLine svg,
+.spaceTitle small svg {
+  width: 16px;
+  height: 16px;
+}
+.accessGrid {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  flex: 1;
+}
+.accountIntro,
+.accountForm {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.accountIntro {
+  background-color: var(--base);
+  background-image: radial-gradient(var(--dot) 0.85px, transparent 0.95px);
+  background-size: 23px 23px;
+  border-right: 1px solid var(--line);
+  padding: 60px clamp(45px, 9vw, 170px);
+}
+.accountIntro h1 {
+  font-size: clamp(33px, 3.7vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  font-weight: 640;
+}
+.accountIntro p {
+  font-size: 17px;
+  max-width: 360px;
+  margin: 22px 0 0;
+  color: var(--dim);
+}
+.folio {
+  position: relative;
+  height: 190px;
+  margin: 0 0 56px 18px;
+  width: 216px;
+}
+.folio > * {
+  position: absolute;
+  border-radius: 7px;
+  box-shadow:
+    0 12px 22px #1a173b17,
+    0 2px 5px #1a173b16;
+  object-fit: cover;
+  width: 142px;
+  height: 174px;
+  transform-origin: bottom center;
+}
+.folio > div:first-child {
+  background: #d4c8ff;
+  transform: rotate(-19deg);
+  left: 14px;
+  border: 1px solid #a792ef;
+}
+.folio > img {
+  left: 42px;
+  top: 2px;
+  transform: rotate(-4deg);
+  border: 5px solid white;
+}
+.folio > div:last-child {
+  background: #fff;
+  color: #2c243e;
+  transform: rotate(12deg);
+  top: 16px;
+  left: 84px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font:
+    22px Georgia,
+    serif;
+  border: 1px solid #e1deec;
+}
+.folio > div:last-child:before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 58%;
+  height: 1px;
+  background: #e1deec;
+}
+.accountForm {
+  width: min(370px, 80%);
+  margin: auto;
+  padding: 52px 0;
+}
+.accountForm h2 {
+  font-size: 31px;
+  font-weight: 670;
+  letter-spacing: -0.04em;
+}
+.accountForm p:not([role]) {
+  font-size: 15px;
+  color: var(--dim);
+  margin: 8px 0 24px;
+}
+.accountForm label {
+  margin: 12px 0 5px;
+}
+.accountForm input {
+  min-height: 46px;
+}
+.accountForm .primary {
+  margin-top: 22px;
+  min-height: 46px;
+  font-size: 15px;
+}
+.accountForm .bare {
+  margin-top: 10px;
+  color: var(--purple);
+}
+.directoryBody {
+  display: grid;
+  grid-template-columns: clamp(245px, 23vw, 310px) minmax(0, 1fr);
+  flex: 1;
+}
+.directoryBody nav {
+  padding: 28px 18px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.identity {
+  padding: 0 8px 26px;
+  overflow-wrap: anywhere;
+}
+.identity > span {
+  background: var(--tint);
+  color: var(--purple);
+  font-size: 17px;
+  font-weight: 650;
+  border-radius: 100%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.directory .hrow {
+  justify-content: space-between;
+  padding: 0 6px 6px 10px;
+}
+.directory .hrow h2 {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.spaceList {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.spaceList button {
+  min-height: 53px;
+  justify-content: start;
+  padding: 9px 12px;
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.spaceList button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--purple);
+}
+.spaceList button[aria-pressed="true"] small {
+  color: inherit;
+}
+.spaceList .lucide {
+  width: 18px;
+}
+.directory .localLink {
+  margin-top: auto;
+  padding: 25px 8px 0;
+}
+.spaceMain {
+  width: min(910px, 100%);
+  min-width: 0;
+  padding: clamp(25px, 5vw, 76px) clamp(22px, 5vw, 72px);
+  margin: 0 auto;
+}
+.spaceTitle {
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.spaceTitle h1 {
+  letter-spacing: -0.04em;
+  margin-top: 7px;
+  font-size: clamp(27px, 3vw, 38px);
+}
+.spaceTitle small {
+  overflow-wrap: anywhere;
+}
+.spaceTabs {
+  margin-top: 25px;
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  gap: 22px;
+}
+.spaceTabs button {
+  padding: 12px 2px;
+  color: var(--dim);
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.spaceTabs button[aria-pressed="true"] {
+  color: var(--purple);
+  border-color: var(--purple);
+}
+.spaceActions {
+  margin: 24px 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.projectLine {
+  padding: 12px 0;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.projectLine > button:first-child:not(.ic),
+.projectLine > span {
+  display: flex;
+  text-align: left;
+  flex: 1;
+  min-width: 120px;
+  align-items: center;
+  justify-content: start;
+  gap: 14px;
+  padding: 14px 8px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 580;
+}
+.projectLine > button:first-child svg:first-child {
+  color: var(--purple);
+}
+.projectLine .ic:hover {
+  color: var(--pink);
+}
+.deskEmpty {
+  background: var(--panel);
+  border: 1px dashed var(--dot);
+  border-radius: 12px;
+  padding: 64px 22px;
+  text-align: center;
+  margin-top: 22px;
+}
+.deskEmpty svg {
+  color: var(--purple);
+  width: 30px;
+  height: 30px;
+  margin-bottom: 12px;
+}
+.deskEmpty h2 {
+  font-size: 20px;
+}
+.deskEmpty p {
+  color: var(--dim);
+  margin: 8px auto 0;
+  max-width: 310px;
+}
+.storageLine {
+  margin-top: 22px;
+}
+.copyLine,
+.roleLine {
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.roleLine strong {
+  margin-right: auto;
+}
+.roleLine select {
+  margin: 0;
+  width: auto;
+  min-width: 105px;
+  flex: none;
+}
+.copySheet {
+  padding: 16px;
+  background: var(--panel);
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.copySheet > strong {
+  font-size: 17px;
+}
+.copySheet summary {
+  cursor: pointer;
+  color: var(--purple);
+  font-weight: 550;
+  margin: 15px 0 10px;
+}
+.copySheet ul {
+  max-height: 150px;
+  overflow: auto;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.copyLine {
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 9px;
+}
+.copyLine > *:last-child {
+  text-align: right;
+}
+.notice {
+  color: var(--green);
+  background: var(--panel);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+@media (max-width: 790px) {
+  .directoryBody,
+  .accessGrid {
+    display: block;
+  }
+  .accountIntro {
+    padding: 27px 22px;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .accountIntro p {
+    display: none;
+  }
+  .accountIntro h1 {
+    font-size: clamp(25px, 6vw, 35px);
+  }
+  .folio {
+    flex: none;
+    width: 91px;
+    height: 90px;
+    transform: scale(0.43);
+    transform-origin: top left;
+    margin: 0 12px 0 0;
+  }
+  .accountForm {
+    width: min(390px, 100%);
+    padding: 32px 22px;
+  }
+  .accountForm h2 {
+    font-size: 25px;
+  }
+  .directoryBody nav {
+    padding: 18px;
+    border-bottom: 1px solid var(--line);
+    border-right: none;
+  }
+  .identity {
+    padding: 0 0 12px;
+  }
+  .spaceList {
+    flex-direction: row;
+    overflow: auto;
+    gap: 8px;
+    max-height: 140px;
+  }
+  .spaceList button {
+    max-width: 220px;
+    padding: 8px;
+    gap: 6px;
+  }
+  .directory .localLink {
+    padding: 12px 0 0;
+  }
+  .spaceMain {
+    padding: 24px 16px;
+  }
+  .spaceTitle {
+    gap: 10px;
+  }
+  .spaceTabs {
+    margin-top: 12px;
+  }
+  .spaceActions {
+    margin: 16px 0;
+  }
+  .deskEmpty {
+    padding: 30px 14px;
+  }
+  .access .localLink {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .access .localLink svg:first-child {
+    display: none;
+  }
+  .roleLine {
+    gap: 5px;
+  }
+}
+.backupSelect {
+  margin-bottom: 6px;
+}
+.backupSelect input {
+  line-height: 1.6;
+  overflow: hidden;
+  padding: 8px;
+}
+.backupSelect input::file-selector-button {
+  color: var(--purple);
+  background: var(--tint);
+  border: none;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+  margin-right: 10px;
+}
+.directory .copyFooter {
+  position: sticky;
+  bottom: -1px;
+  margin: 12px 0 -24px;
+  padding: 12px 0 18px;
+  background: var(--white);
+  border-top: 1px solid var(--line);
+}
+.directory .dialogbody {
+  scroll-padding-block: 70px;
+}
+.directory .copySheet {
+  margin-top: 14px;
+  padding: 13px;
+}
+.copySheet .copyLine {
+  margin: 10px 0;
+  padding-bottom: 7px;
+}
+.spaceTitle h1,
+.identity strong,
+.spaceMain .notice,
+.spaceTitle > div:first-child {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.spaceList button {
+  text-align: left;
+}
+@media (max-width: 540px) {
+  .directory .copyFooter {
+    margin-bottom: -20px;
+    padding-bottom: 12px;
+  }
+  .roleLine {
+    flex-wrap: wrap;
+  }
+  .roleLine strong {
+    min-width: 55px;
+    flex: 1;
+  }
+  .spaceList button {
+    min-width: 114px;
+  }
+}
+@media (max-width: 360px) {
+  .folio {
+    transform: scale(0.34);
+    margin-right: -8px;
+    height: 72px;
+  }
+  .accountIntro h1 {
+    font-size: 23px;
+  }
+}

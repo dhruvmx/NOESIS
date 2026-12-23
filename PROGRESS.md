@@ -1,4 +1,38 @@
-# Stage 2 · Ready for owner review
+# Stage 3 · Private accounts and storage
+
+Build 0.3.0 · 23 December 2026 · [Review accounts](http://127.0.0.1:5184/?account) · [Walkthrough and rollback](docs/STAGE-3-REVIEW.md) · [Storage and deployment decision](docs/04-local-accounts.md)
+
+The built client and Node 24 service share one loopback address. The service owns credentials, sessions, memberships, version checks, private PDF bytes, project rows, object and connection references, search, trash and recovery. The account UI uses the existing library, reader, board, brief and export tools. The browser-only workspace keeps the Stage 2 IndexedDB format and its local drafts. No personal account or automatic migration is created at startup.
+
+Port 5184 keeps the account service separate from the existing browser server on 5183. Use **Export → Private project backup** on 5183 and **Copy from browser** on 5184. Previewing a file and cancelling sends no project content. A membership edit invalidates an outstanding preview. The owner can revoke a role after an editor saves, while a conflicting membership change requires review.
+
+## Verification on Windows
+
+Node 24.22.0 · npm 11.19.1 · Playwright Chromium · reduced motion · isolated profiles. The browser suite uses an in-memory service on 5193. Integration tests use a fresh temporary SQLite directory and a loopback port selected by the OS. Screenshots and tests use synthetic identities.
+
+| Command | Observed result |
+| --- | --- |
+| `npm ci --ignore-scripts --no-fund` from an isolated checkout of the Git index | 118 packages installed. The lockfile has the same dependency set as Stage 2. |
+| `npm run format`, `npm run lint`, `npm run typecheck`, `npm run build` | Formatting and strict TypeScript passed. Matching production asset names in working and clean trees. Main JS 127.48 kB gzip versus 126.32 kB at Stage 2. Lazy accounts JS 7.27 kB gzip. The existing Lucide client-directive warnings remain. |
+| `npm test` | 8 passed. The 10,000-item text scan took 16.5 ms in the clean run, compared with 21.8 ms at Stage 2. These are individual lab observations. |
+| `npm run integration` | 8 passed including the parent test. Covered invalid sessions and IDs, cross-workspace files and search, access after revocation, bad files and limits, stale versions, failed multi-project rollback, database restart, backup verification, session-free restore, trash, purge and sign-out. |
+| `npm run e2e -- --reporter=list` | 27 passed in 1.6 minutes, including 9 account scenarios. Tested two identities, viewer citations, editor saves, concurrent access changes, copy consent, Stage 1 and 2 backups, restore, archive, purge, conflicting and interrupted edits, direct file denial and guest regression coverage. |
+| `node tests/rollback.mjs ../../work/stage2-compat/dist` | Passed against the separately extracted Stage 2 ZIP. A new Stage 3 account edit survived export to a fresh Stage 2 profile. Both PDFs and all three citation regions opened in their original editions. Supply your own path to the Stage 2 dist directory to repeat. |
+| `npm audit --audit-level=moderate`, `git diff --cached --check` | No vulnerabilities reported and no whitespace errors. Checked tracked paths and common secret patterns. The private handoff, local databases, snapshots, exports and dependency folders are excluded. |
+
+The 500-placement and 1,000-edge canvas test recorded 58.7 drag inputs per second. Automated pan sampling recorded 29.4 observations per second including driver overhead. These are local lab measurements.
+
+The first accessibility pass found a mismatch between visible sidebar text and its accessible name. The corrected button uses its text and the updated checks cover the viewer as well. Axe checks, keyboard entry, dialog focus return, light and dark layouts and 320, 360, 390, 768, 1024 and 1440 CSS-pixel widths were exercised. See [sign-in](docs/account-entry.png), [phone](docs/account-phone.png), [permissions](docs/account-access.png), [import](docs/account-import.png) and [dark theme](docs/account-dark.png). The CI workflow runs lint, type checks, builds, unit, service and Chromium tests and the dependency audit on main and pull requests.
+
+## Review boundary
+
+This is a local review build. Machine administrators can read the unencrypted database. There is no password reset, self-service account closure, automatic backup rotation or cloud hosting. Trash persists until the owner purges it. Access checks prevent subsequent service reads but cannot erase material already downloaded. Account changes awaiting a successful save exist in memory. Export an unsaved draft before leaving. File validation is limited to the checks described in the storage decision. Large active workspaces load their documents into memory. No independent security review, live assistive technology session, external participant testing or hosted performance measurements have been completed.
+
+To reverse the migration, keep the original browser project or export account changes and restore as a new project in the original app. The Stage 2 ZIP and commit `604aafd` remain usable. The full database snapshot procedure preserves the live store and requires fresh sign-in on restore. Stage 4 awaits owner review.
+
+---
+
+# Stage 2 · Previous review build
 
 Build 0.2.0 · 23 December 2026 · [Local example](http://127.0.0.1:5183/?example=pdf) · [Review, limits and participant protocol](docs/STAGE-2-REVIEW.md)
 

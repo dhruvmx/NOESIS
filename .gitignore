@@ -12,3 +12,7 @@ private-reference/
 *.pem
 *.key
 *.pfx
+.noesis/
+server-build/
+*.sqlite*
+*.db*

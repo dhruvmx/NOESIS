@@ -1,6 +1,6 @@
 # NOESIS · Stage prompts
 
-Stage 2 is the current review build. Stop here until the owner requests Stage 3. Each following block is a separate assignment. Paste the common instructions and **one** block into a session opened at the project root. If you use the downloadable source ZIP, the original private handoff is separate. Its acceptance IDs match the references below. The current owner decisions take precedence over historical suggestions.
+Stage 3 is the current review build. Stop here until the owner requests Stage 4. Each following block is a separate assignment. Paste the common instructions and **one** block into a session opened at the project root. If you use the downloadable source ZIP, the original private handoff is separate. Its acceptance IDs match the references below. The current owner decisions take precedence over historical suggestions.
 
 ## Common instructions for every stage
 

@@ -1,6 +1,15 @@
 import { createRoot } from "react-dom/client";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import type { Remote } from "./remote";
 import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
+import {
+  Layers,
   PanelLeft,
   Search,
   Library as Books,
@@ -127,7 +136,30 @@ import {
   pdfBytes,
 } from "./backups";
 
-function App() {
+function App({ remote }: { remote?: Remote }) {
+  const readOnly = remote?.space.role === "viewer";
+  const accountLabel = remote ? "Workspaces" : "Private accounts";
+  function accounts() {
+    if (remote) {
+      if (status === "Saving…") {
+        toast("Wait for the save to finish.");
+        return;
+      }
+      if (
+        error &&
+        !window.confirm(
+          "Leave and discard unsaved changes? Export this draft first to keep it.",
+        )
+      )
+        return;
+      remote.leave();
+    } else
+      location.assign(
+        location.port === "5183"
+          ? "http://127.0.0.1:5184/?account"
+          : "/?account",
+      );
+  }
   const {
     data,
     error,
@@ -137,17 +169,17 @@ function App() {
     resolve,
     change,
     update,
-    save,
+    navigate,
     status,
     history,
     canUndo,
     canRedo,
-  } = useWorkspace();
+  } = useWorkspace(remote);
   const [view, go] = useState<View>(startView),
     [group, choose] = useState(""),
     [nav, sidebar] = useState(window.innerWidth >= 1050),
     [modal, setModal] = useState<Dialog | undefined>(() =>
-      new URLSearchParams(location.search).get("example") === "pdf"
+      !remote && new URLSearchParams(location.search).get("example") === "pdf"
         ? { name: "example" }
         : undefined,
     );
@@ -178,6 +210,15 @@ function App() {
   const show: Show = (name, i, b, link) => {
     drop(false);
     search("");
+    if (
+      readOnly &&
+      !(
+        ["details", "settings", "shortcuts", "export", "search"] as ModalName[]
+      ).includes(name)
+    ) {
+      toast("Viewers have read-only access.");
+      return;
+    }
     setModal({ name, id: i?.id, box: b, link });
     if (window.innerWidth < 1050) sidebar(false);
   };
@@ -271,10 +312,10 @@ function App() {
       toast("Backup failed. Check storage and try again.");
     }
   }
-  const shared = { p, show, update, toast };
+  const shared = { p, show, update, toast, readOnly, privateMode: !!remote };
   function visit(x: Project, i?: Item) {
     if (x.id !== project.id) {
-      save({ ...store, current: x.id });
+      navigate({ ...store, current: x.id });
       viewPage(startView());
     }
     if (i)
@@ -423,7 +464,13 @@ function App() {
           </>
         );
       case "restore":
-        return <RestoreForm close={close} commit={create} />;
+        return (
+          <RestoreForm
+            destination={remote?.space}
+            close={close}
+            commit={create}
+          />
+        );
       case "collection":
       case "groups":
         return (
@@ -521,28 +568,37 @@ function App() {
                 <option>Dark</option>
               </select>
             </label>
-            <h3>Local workspace</h3>
+            <h3>{remote ? remote.space.name : "Local workspace"}</h3>
             <small>
               PDF storage · {(pdfBytes(project) / 1048576).toFixed(2)} of 60 MiB
               used in this project
             </small>
             <p>
-              Projects stay in this browser profile on this address. Clearing
-              site data removes them. Keep a backup before changing devices or
-              browsers.
+              {remote
+                ? "Stored by NOESIS on this machine. Everyone in this workspace can read and export its projects."
+                : "Projects stay in this browser. Anyone using this profile can access them. Create a private account for separate workspaces on this machine."}
             </p>
+            <button className="row" onClick={accounts}>
+              <Layers />
+              {accountLabel}
+              <ChevronRight className="push" />
+            </button>
             <button className="row" onClick={() => show("export")}>
               <Download />
               Export current project
             </button>
-            <button className="row" onClick={() => show("restore")}>
-              <RotateCcw />
-              Restore project
-            </button>
-            <button className="row" onClick={() => show("example")}>
-              <BookOpen />
-              Try the PDF example
-            </button>
+            {!readOnly && (
+              <>
+                <button className="row" onClick={() => show("restore")}>
+                  <RotateCcw />
+                  Restore project
+                </button>
+                <button className="row" onClick={() => show("example")}>
+                  <BookOpen />
+                  Try the PDF example
+                </button>
+              </>
+            )}
             {project.example && (
               <p>
                 “{project.title}” started as an editable example. Check the
@@ -640,8 +696,10 @@ function App() {
       case "search": {
         const global = name === "search";
         const choices = global
-          ? commands.filter((c) =>
-              c[2].toLowerCase().includes(query.toLowerCase()),
+          ? commands.filter(
+              (c) =>
+                (!readOnly || ["shortcuts", "export"].includes(c[0])) &&
+                c[2].toLowerCase().includes(query.toLowerCase()),
             )
           : [];
         const pool = (global ? active : [project]).flatMap((x) =>
@@ -732,11 +790,13 @@ function App() {
               </button>
               <div className="navlabel">
                 Projects
-                <Tool
-                  I={Plus}
-                  name="New project"
-                  action={() => show("project")}
-                />
+                {!readOnly && (
+                  <Tool
+                    I={Plus}
+                    name="New project"
+                    action={() => show("project")}
+                  />
+                )}
               </div>
               {active.map((x) => {
                 const selected =
@@ -754,11 +814,13 @@ function App() {
               })}
               <div className="navlabel">
                 Collections
-                <Tool
-                  I={Plus}
-                  name="New collection"
-                  action={() => show("collection")}
-                />
+                {!readOnly && (
+                  <Tool
+                    I={Plus}
+                    name="New collection"
+                    action={() => show("collection")}
+                  />
+                )}
               </div>
               {p.groups.map((g, j) => (
                 <button
@@ -804,12 +866,22 @@ function App() {
                 Settings
               </button>
             </div>
-            <button className="profile" onClick={() => show("settings")}>
-              <span>
-                <HardDrive />
-              </span>
+            <button className="profile" onClick={accounts} title={accountLabel}>
+              <span>{remote ? <Layers /> : <HardDrive />}</span>
               <div>
-                Local workspace<small>This browser</small>
+                {remote ? (
+                  <>
+                    <span className="sr">Workspaces</span>
+                    <span>{remote.space.name}</span>
+                    <small>
+                      {remote.account.name} · {remote.space.role}
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    Local workspace<small>Private accounts</small>
+                  </>
+                )}
               </div>
               <ChevronRight className="push" />
             </button>
@@ -827,13 +899,23 @@ function App() {
             {!nav && (
               <Tool I={Menu} name="Open sidebar" action={() => sidebar(true)} />
             )}
-            <button className="project" onClick={() => show("editProject")}>
+            <button
+              className="project"
+              onClick={() => (readOnly ? accounts() : show("editProject"))}
+            >
               <span>{p.title}</span>
               <ChevronDown />
             </button>
-            <span className="save" title={status + " in this browser"}>
+            <span
+              className="save"
+              title={
+                remote
+                  ? remote.space.name + " · " + remote.space.role
+                  : status + " in this browser"
+              }
+            >
               {error ? <CloudOff /> : <CheckCheck />}
-              <span>{status}</span>
+              <span>{readOnly ? "Viewer" : status}</span>
             </span>
           </div>
           <div className="switch">
@@ -858,16 +940,18 @@ function App() {
               <Share />
               <span>Export</span>
             </button>
-            <button
-              className="primary"
-              aria-label="Add"
-              aria-expanded={menu}
-              onClick={() => drop(!menu)}
-            >
-              <Plus />
-              Add
-              <ChevronDown size={14} />
-            </button>
+            {!readOnly && (
+              <button
+                className="primary"
+                aria-label="Add"
+                aria-expanded={menu}
+                onClick={() => drop(!menu)}
+              >
+                <Plus />
+                Add
+                <ChevronDown size={14} />
+              </button>
+            )}
           </div>
           {menu && (
             <>
@@ -907,7 +991,8 @@ function App() {
             >
               Compare changes
             </button>
-            {error.includes("Storage failed") && (
+            {(error.includes("Storage failed") ||
+              (remote && !error.includes("another tab"))) && (
               <button className="primary" onClick={retry}>
                 Retry save
               </button>
@@ -942,6 +1027,7 @@ function App() {
                   <button
                     key={x.id}
                     className="row"
+                    disabled={readOnly}
                     onClick={() => {
                       update({ ...x, archived: false });
                       toast("Restored to projects");
@@ -949,8 +1035,12 @@ function App() {
                   >
                     <Folder />
                     {x.title}
-                    <RotateCcw className="push" />
-                    Restore
+                    {!readOnly && (
+                      <>
+                        <RotateCcw className="push" />
+                        Restore
+                      </>
+                    )}
                   </button>
                 ))}
             </div>
@@ -990,4 +1080,21 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const Accounts = lazy(() =>
+  import("./Accounts").then((m) => ({ default: m.Accounts })),
+);
+try {
+  if (localStorage.getItem("theme") === "Dark")
+    document.documentElement.dataset.theme = "Dark";
+} catch {
+  /* The account area also works without local storage. */
+}
+createRoot(document.getElementById("root")!).render(
+  new URLSearchParams(location.search).has("account") ? (
+    <Suspense fallback={<main className="loading">Opening accounts…</main>}>
+      <Accounts render={(r) => <App remote={r} />} />
+    </Suspense>
+  ) : (
+    <App />
+  ),
+);

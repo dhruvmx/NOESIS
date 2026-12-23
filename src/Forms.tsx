@@ -285,6 +285,7 @@ export function LinkForm({
   );
 }
 export function ItemForm({
+  privateMode,
   p,
   i,
   add,
@@ -299,7 +300,9 @@ export function ItemForm({
   group: string;
 }) {
   const draftKey = "noesis:note:" + p.id + ":" + (i?.id || "new");
-  const [draft, restoreNote] = useState(() => getDraft(draftKey));
+  const [draft, restoreNote] = useState(() =>
+    privateMode ? undefined : getDraft(draftKey),
+  );
   const [rights, license] = useState(i?.rights || ""),
     [citationTitle, titleForCite] = useState(i?.citationTitle || "");
   const [title, name] = useState(i?.title || ""),
@@ -321,7 +324,7 @@ export function ItemForm({
     doi = doiValue(url);
   const [draftState, inform] = useState("");
   useEffect(() => {
-    if (!isNote || draft) return;
+    if (privateMode || !isNote || draft) return;
     try {
       if (
         title === (i?.title || "") &&
@@ -401,7 +404,7 @@ export function ItemForm({
       if (!i && (p.items.length >= 10000 || p.boxes.length >= 10000))
         throw Error("Project full. Start a new project.");
       add(i ? auditEdit(i, next) : next);
-      if (isNote)
+      if (isNote && !privateMode)
         try {
           sessionStorage.removeItem(draftKey);
         } catch {
@@ -678,9 +681,11 @@ export function ItemForm({
   );
 }
 export function RestoreForm({
+  destination,
   commit,
   close,
 }: {
+  destination?: { name: string; owner: string };
   commit: (p: Project) => void;
   close: End;
 }) {
@@ -732,6 +737,29 @@ export function RestoreForm({
           A separate project will be created with {p.items.length} items and{" "}
           {p.links.length} connections.
         </p>
+      )}
+      {p && destination && (
+        <div className="copySheet">
+          <strong>{p.title}</strong>
+          <p>
+            All members of <strong>{destination.name}</strong> (owned by{" "}
+            {destination.owner}) can read and export this copy. It includes the
+            brief, notes, metadata history,{" "}
+            {p.items.filter((i) => i.pdf).length} PDFs and{" "}
+            {p.items.filter((i) => i.image).length} images.
+          </p>
+          <details>
+            <summary>Review included material</summary>
+            <ul>
+              {p.items.map((i) => (
+                <li key={i.id}>
+                  {i.title}
+                  {i.file ? " · " + i.file : ""}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
       )}
       {error && <p role="alert">{error}</p>}
       <Footer label="Restore as new project" disabled={!p} close={close} />

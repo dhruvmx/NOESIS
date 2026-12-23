@@ -263,6 +263,7 @@ type Props = Shared & {
 };
 const Tile = memo(TileBody);
 export function Board({
+  readOnly,
   p,
   update,
   show,
@@ -361,7 +362,7 @@ export function Board({
     if (e.button > 1 || drag.current) return;
     const target = e.target as HTMLElement;
     const box =
-      panOnly || e.button === 1
+      readOnly || panOnly || e.button === 1
         ? undefined
         : p.boxes.find(
             (b) =>
@@ -412,7 +413,7 @@ export function Board({
     drag.current = null;
   }
   function keyMove(e: KeyboardEvent, b: Box) {
-    if (!e.key.startsWith("Arrow")) return;
+    if (readOnly || !e.key.startsWith("Arrow")) return;
     e.preventDefault();
     const s = e.shiftKey ? 40 : 10;
     const x = e.key === "ArrowRight" ? s : e.key === "ArrowLeft" ? -s : 0,
@@ -499,7 +500,12 @@ export function Board({
                   links={p.links}
                   select={(l) => {
                     if (!skip.current)
-                      show("connect", items.get(l.from), undefined, l);
+                      show(
+                        readOnly ? "details" : "connect",
+                        items.get(l.from),
+                        undefined,
+                        l,
+                      );
                   }}
                 />
                 {boxes.map((b) => {
@@ -545,12 +551,14 @@ export function Board({
                         </span>
                         <Tile p={p} i={i} />
                       </button>
-                      <span
-                        className="resize"
-                        title="Resize with drag or Alt + arrow keys"
-                      >
-                        <MoveUpRight size={14} />
-                      </span>
+                      {!readOnly && (
+                        <span
+                          className="resize"
+                          title="Resize with drag or Alt + arrow keys"
+                        >
+                          <MoveUpRight size={14} />
+                        </span>
+                      )}
                     </div>
                   );
                 })}
@@ -560,7 +568,7 @@ export function Board({
           )}
         </div>
       </div>
-      {p.example && !full && (
+      {!readOnly && p.example && !full && (
         <button
           className="example"
           onClick={() => show("project")}
@@ -576,26 +584,28 @@ export function Board({
           Cancel
         </button>
       )}
-      <div className="dock undo">
-        <Tool
-          I={Undo2}
-          name="Undo"
-          disabled={!canUndo}
-          action={() => {
-            history();
-            requestAnimationFrame(() => latest.current());
-          }}
-        />
-        <Tool
-          I={Redo2}
-          name="Redo"
-          disabled={!canRedo}
-          action={() => {
-            history(true);
-            requestAnimationFrame(() => latest.current());
-          }}
-        />
-      </div>
+      {!readOnly && (
+        <div className="dock undo">
+          <Tool
+            I={Undo2}
+            name="Undo"
+            disabled={!canUndo}
+            action={() => {
+              history();
+              requestAnimationFrame(() => latest.current());
+            }}
+          />
+          <Tool
+            I={Redo2}
+            name="Redo"
+            disabled={!canRedo}
+            action={() => {
+              history(true);
+              requestAnimationFrame(() => latest.current());
+            }}
+          />
+        </div>
+      )}
       <div className="dock tools">
         <Tool
           I={MousePointer2}
@@ -615,33 +625,41 @@ export function Board({
             connect(null);
           }}
         />
-        <i />
-        <Tool I={StickyNote} name="Add note (N)" action={() => show("note")} />
-        <Tool
-          I={Link2}
-          name="Add link or DOI"
-          action={() => show("reference")}
-        />
-        <Tool
-          I={ImagePlus}
-          name="Import image or document"
-          action={() => show("file")}
-        />
-        <Tool
-          I={Library}
-          name="Place from library"
-          action={() => show("add")}
-        />
-        <i />
-        <Tool
-          I={Waypoints}
-          name="Connect items"
-          active={wire !== null}
-          action={() => {
-            pan(false);
-            connect(wire === null ? "" : null);
-          }}
-        />
+        {!readOnly && (
+          <>
+            <i />
+            <Tool
+              I={StickyNote}
+              name="Add note (N)"
+              action={() => show("note")}
+            />
+            <Tool
+              I={Link2}
+              name="Add link or DOI"
+              action={() => show("reference")}
+            />
+            <Tool
+              I={ImagePlus}
+              name="Import image or document"
+              action={() => show("file")}
+            />
+            <Tool
+              I={Library}
+              name="Place from library"
+              action={() => show("add")}
+            />
+            <i />
+            <Tool
+              I={Waypoints}
+              name="Connect items"
+              active={wire !== null}
+              action={() => {
+                pan(false);
+                connect(wire === null ? "" : null);
+              }}
+            />
+          </>
+        )}
       </div>
       <div className="dock zoom">
         <Tool I={Minus} name="Zoom out" action={() => zoom(0.85)} />

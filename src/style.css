@@ -330,7 +330,19 @@ em.push {
   gap: 10px;
   font-weight: 620;
 }
-.profile span {
+.profile > div {
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.profile > div span,
+.profile small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile > span {
   display: grid;
   place-items: center;
   height: 35px;
