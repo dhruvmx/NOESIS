@@ -60,7 +60,7 @@ try {
   await expect(
     old.getByRole("button", { name: "Brief", exact: true }),
   ).toBeVisible();
-  await old.keyboard.press("Control+k");
+  await click(old, "Settings");
   await click(old, "Restore project");
   await old.locator('input[type="file"]').setInputFiles({
     name: "compatibility.json",

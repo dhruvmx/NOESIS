@@ -43,7 +43,11 @@ async function axe(p) {
     .toEqual([]);
 }
 const load = async (p, data) => {
+  // Downloads can complete before React has dismissed the export dialog.
+  await expect(p.locator("dialog[open]")).toHaveCount(0);
+  await expect(btn(p, "Brief")).toBeVisible();
   await p.keyboard.press("Control+k");
+  await expect(label(p, "Search")).toBeFocused();
   await click(p, "Restore project");
   await file(
     p,

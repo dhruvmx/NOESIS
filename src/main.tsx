@@ -5,6 +5,7 @@ import {
   Suspense,
   useState,
   useEffect,
+  useLayoutEffect,
   useRef,
   type ReactNode,
 } from "react";
@@ -248,7 +249,8 @@ function App({ remote }: { remote?: Remote }) {
     mq.addEventListener("change", resize);
     return () => mq.removeEventListener("change", resize);
   }, []);
-  useEffect(() => {
+  // Keep shortcuts in sync with the visible dialog before the next key event.
+  useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
       if (modal || !p) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -307,7 +309,8 @@ function App({ remote }: { remote?: Remote }) {
   async function backup(suffix = "") {
     try {
       await exportBackup(project, suffix);
-      close();
+      // Reading a large PDF can outlive the sheet that started the download.
+      setModal((open) => (open === modal ? undefined : open));
     } catch {
       toast("Backup failed. Check storage and try again.");
     }

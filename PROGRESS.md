@@ -13,7 +13,7 @@ Node 24.22.0 · npm 11.19.1 · Playwright Chromium · reduced motion · isolated
 | Command | Observed result |
 | --- | --- |
 | `npm ci --ignore-scripts --no-fund` from an isolated checkout of the Git index | 118 packages installed. The lockfile has the same dependency set as Stage 2. |
-| `npm run format`, `npm run lint`, `npm run typecheck`, `npm run build` | Formatting and strict TypeScript passed. Matching production asset names in working and clean trees. Main JS 127.48 kB gzip versus 126.32 kB at Stage 2. Lazy accounts JS 7.27 kB gzip. The existing Lucide client-directive warnings remain. |
+| `npm run format`, `npm run lint`, `npm run typecheck`, `npm run build` | Formatting and strict TypeScript passed. Matching production asset names in working and clean trees. Main JS 127.50 kB gzip versus 126.32 kB at Stage 2. Lazy accounts JS 7.27 kB gzip. The existing Lucide client-directive warnings remain. |
 | `npm test` | 8 passed. The 10,000-item text scan took 16.5 ms in the clean run, compared with 21.8 ms at Stage 2. These are individual lab observations. |
 | `npm run integration` | 8 passed including the parent test. Covered invalid sessions and IDs, cross-workspace files and search, access after revocation, bad files and limits, stale versions, failed multi-project rollback, database restart, backup verification, session-free restore, trash, purge and sign-out. |
 | `npm run e2e -- --reporter=list` | 27 passed in 1.6 minutes, including 9 account scenarios. Tested two identities, viewer citations, editor saves, concurrent access changes, copy consent, Stage 1 and 2 backups, restore, archive, purge, conflicting and interrupted edits, direct file denial and guest regression coverage. |
@@ -21,6 +21,8 @@ Node 24.22.0 · npm 11.19.1 · Playwright Chromium · reduced motion · isolated
 | `npm audit --audit-level=moderate`, `git diff --cached --check` | No vulnerabilities reported and no whitespace errors. Checked tracked paths and common secret patterns. The private handoff, local databases, snapshots, exports and dependency folders are excluded. |
 
 The 500-placement and 1,000-edge canvas test recorded 58.7 drag inputs per second. Automated pan sampling recorded 29.4 observations per second including driver overhead. These are local lab measurements.
+
+An initial Linux run timed out between an asynchronous backup download and the restore shortcut. Keyboard listeners now update as the dialog closes. A finished export can only dismiss its original dialog. The restore test checks dialog dismissal and command focus before proceeding. To stress this path, run `npm run e2e -- --reporter=list tests/stage2.spec.mjs -g source.on.edition.two --repeat-each=5`.
 
 The first accessibility pass found a mismatch between visible sidebar text and its accessible name. The corrected button uses its text and the updated checks cover the viewer as well. Axe checks, keyboard entry, dialog focus return, light and dark layouts and 320, 360, 390, 768, 1024 and 1440 CSS-pixel widths were exercised. See [sign-in](docs/account-entry.png), [phone](docs/account-phone.png), [permissions](docs/account-access.png), [import](docs/account-import.png) and [dark theme](docs/account-dark.png). The CI workflow runs lint, type checks, builds, unit, service and Chromium tests and the dependency audit on main and pull requests.
 
