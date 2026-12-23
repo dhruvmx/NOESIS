@@ -58,6 +58,12 @@ try {
   const edit = current.locator("article textarea");
   await edit.fill((await edit.inputValue()) + "\n\nStage 4 field observation.");
   await expect(current.locator(".save")).toHaveText("Saved");
+  await click(current, "Ask sources");
+  await current.getByLabel("Your question").fill("Where does the queue form?");
+  await click(current, "Find passages");
+  await click(current, "Draft answer");
+  await click(current, "Add to brief");
+  await expect(current.locator(".save")).toHaveText("Saved");
   await click(current, "Export");
   const wait = current.waitForEvent("download");
   await current.getByRole("button", { name: /Private project backup/ }).click();
@@ -87,6 +93,13 @@ try {
   await expect(old.locator("article")).toContainText(
     "Stage 4 field observation.",
   );
+  await expect(old.locator("article")).toContainText(
+    "Where does the queue form?",
+  );
+  await click(old, "[4]");
+  await expect(old.locator(".sourceText mark")).toContainText("first bench");
+  await expect(old.locator(".region").first()).toBeVisible();
+  await old.keyboard.press("Escape");
   for (const n of [1, 2, 3]) {
     await click(old, "[" + n + "]");
     await expect(old.locator(".region").first()).toBeVisible();
@@ -96,7 +109,7 @@ try {
     await old.keyboard.press("Escape");
   }
   console.log(
-    "Previous build restored the new reference title and account edit, both PDFs and all three citation locations.",
+    "Previous build restored the new reference title and account edit, both PDFs, all three original citation locations and a Stage 5 answer link.",
   );
 } finally {
   await browser.close();

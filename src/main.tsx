@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   Compass,
+  MessageSquareQuote,
   Layers,
   PanelLeft,
   Search,
@@ -81,8 +82,15 @@ import { useWorkspace } from "./storage";
 import "./style.css";
 import "./reader.css";
 
+const Ask = lazy(() => import("./Ask"));
 const Discovery = lazy(() => import("./Discovery"));
-type Dialog = { name: ModalName; id?: string; box?: Box; link?: Link };
+type Dialog = {
+  temporary?: Item;
+  name: ModalName;
+  id?: string;
+  box?: Box;
+  link?: Link;
+};
 const headings: Record<ModalName, string> = {
   example: "Check a citation across editions",
   note: "New note",
@@ -165,6 +173,7 @@ function App({ remote }: { remote?: Remote }) {
   }
   const {
     data,
+    verify,
     error,
     compare,
     comparison,
@@ -179,9 +188,11 @@ function App({ remote }: { remote?: Remote }) {
     canRedo,
   } = useWorkspace(remote);
   const [view, go] = useState<View>(() =>
-      !remote && new URLSearchParams(location.search).has("discover")
-        ? "Discover"
-        : startView(),
+      !remote && new URLSearchParams(location.search).has("ask")
+        ? "Ask"
+        : !remote && new URLSearchParams(location.search).has("discover")
+          ? "Discover"
+          : startView(),
     ),
     [group, choose] = useState(""),
     [nav, sidebar] = useState(window.innerWidth >= 1050),
@@ -209,7 +220,7 @@ function App({ remote }: { remote?: Remote }) {
   const timer = useRef<number>(0),
     navRef = useRef<HTMLElement>(null);
   const p = data?.projects.find((v) => v.id === data.current);
-  const current = p?.items.find((i) => i.id === modal?.id);
+  const current = p?.items.find((i) => i.id === modal?.id) ?? modal?.temporary;
   const close = () => {
     setModal(undefined);
     drop(false);
@@ -226,7 +237,18 @@ function App({ remote }: { remote?: Remote }) {
       toast("Viewers have read-only access.");
       return;
     }
-    setModal({ name, id: i?.id, box: b, link });
+    setModal({
+      name,
+      id: i?.id,
+      box: b,
+      link,
+      temporary:
+        name === "details" &&
+        i?.kind === "passage" &&
+        !p?.items.some((x) => x.id === i.id)
+          ? i
+          : undefined,
+    });
     if (window.innerWidth < 1050) sidebar(false);
   };
   function toast(s: string) {
@@ -515,6 +537,7 @@ function App({ remote }: { remote?: Remote }) {
           current && (
             <Reader
               {...shared}
+              readOnly={readOnly || !!modal?.temporary}
               b={modal?.box}
               i={current}
               add={add}
@@ -730,6 +753,15 @@ function App({ remote }: { remote?: Remote }) {
             </div>
             {choices.length > 0 && <h4>Commands</h4>}
             {global &&
+              "ask sources evidence citations".includes(
+                query.trim().toLowerCase(),
+              ) && (
+                <button className="row" onClick={() => viewPage("Ask")}>
+                  <MessageSquareQuote />
+                  Ask sources
+                </button>
+              )}
+            {global &&
               !readOnly &&
               "discover find sources zotero import csl-json crossref".includes(
                 query.trim().toLowerCase(),
@@ -809,6 +841,13 @@ function App({ remote }: { remote?: Remote }) {
                   Discover
                 </button>
               )}
+              <button
+                className={view === "Ask" ? "on" : ""}
+                onClick={() => viewPage("Ask")}
+              >
+                <MessageSquareQuote />
+                Ask sources
+              </button>
               <button
                 className={view === "Starred" ? "on" : ""}
                 onClick={() => viewPage("Starred")}
@@ -1039,7 +1078,27 @@ function App({ remote }: { remote?: Remote }) {
             </button>
           </div>
         )}
-        {currentView === "Discover" && !readOnly ? (
+        {currentView === "Ask" ? (
+          <Suspense
+            fallback={
+              <div role="status" className="loading">
+                Opening sources…
+              </div>
+            }
+          >
+            <Ask
+              key={p.id}
+              {...shared}
+              verify={verify}
+              ready={status === "Saved" && !error}
+              toBrief={() => {
+                preview(p.id);
+                viewPage("Brief");
+              }}
+              discover={() => viewPage("Discover")}
+            />
+          </Suspense>
+        ) : currentView === "Discover" && !readOnly ? (
           <Suspense
             fallback={
               <div className="loading" role="status">

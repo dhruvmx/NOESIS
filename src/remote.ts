@@ -120,6 +120,7 @@ export type Remote = {
   initial: Snapshot;
   leave: () => void;
   read: () => Promise<Snapshot>;
+  verify: (version: number) => Promise<void>;
   write: (store: Store, version: number) => Promise<void>;
 };
 
@@ -203,6 +204,17 @@ export async function openWorkspace(
     leave,
     initial,
     read,
+    verify: async (version) => {
+      const state = await api<Pick<Overview, "version" | "role">>(
+        path(space) + "/status",
+        account.binding,
+      );
+      if (state.role !== space.role || state.version !== version)
+        throw new ServiceError(
+          409,
+          "Workspace changed. Reopen the project to refresh access and sources.",
+        );
+    },
     write: async (data, version) => {
       if (space.role === "viewer")
         throw new ServiceError(403, "This workspace is read only.");

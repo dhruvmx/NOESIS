@@ -306,6 +306,9 @@ export function useWorkspace(remote?: Remote) {
   }
   return {
     data,
+    verify: async () => {
+      if (remote) await remote.verify(state.version);
+    },
     comparison,
     compare,
     retry,

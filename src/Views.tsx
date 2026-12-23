@@ -36,6 +36,7 @@ export type View =
   | "List"
   | "Brief"
   | "Discover"
+  | "Ask"
   | "Library"
   | "Starred"
   | "Archive"
