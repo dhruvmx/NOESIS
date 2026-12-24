@@ -334,6 +334,7 @@ function Preview({
           <div className="copyLine">
             <span>Files</span>
             <span>
+              {p.items.filter((i) => i.site).length} map records ·{" "}
               {p.items.filter((i) => i.book).length} notebooks with logs ·{" "}
               {p.items.filter((i) => i.sheet).length} raw dataset revisions ·{" "}
               {p.items.filter((i) => i.pdf).length} PDFs ·{" "}

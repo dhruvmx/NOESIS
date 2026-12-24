@@ -41,6 +41,7 @@ export type View =
   | "Ask"
   | "Data"
   | "Notebook"
+  | "Atlas"
   | "Library"
   | "Starred"
   | "Archive"
@@ -218,13 +219,15 @@ export function Library({
                 <strong>{i.title}</strong>
                 <small>
                   {[
-                    i.book
-                      ? "Notebook · revision " + i.book.rev
-                      : i.sheet
-                        ? "Dataset · revision " + i.sheet.rev
-                        : i.figure
-                          ? "Chart · revision " + i.figure.rev
-                          : i.record?.provider || labels[i.kind],
+                    i.site
+                      ? "Atlas · FIPS " + i.site.code
+                      : i.book
+                        ? "Notebook · revision " + i.book.rev
+                        : i.sheet
+                          ? "Dataset · revision " + i.sheet.rev
+                          : i.figure
+                            ? "Chart · revision " + i.figure.rev
+                            : i.record?.provider || labels[i.kind],
                     stale(i, x) ? "Stale" : undefined,
                     global
                       ? x.title
@@ -325,7 +328,7 @@ export function Brief({
   const candidates = choosing
     ? p.items.filter(
         (i) =>
-          (i.kind === "reference" || i.anchor || i.figure) &&
+          (i.kind === "reference" || i.anchor || i.figure || i.site) &&
           origin(i, p) &&
           matches(i, q),
       )
@@ -413,7 +416,11 @@ export function Brief({
               <Row
                 key={i.id}
                 i={i}
-                meta={i.figure ? citation(i, p) : i.anchor?.quote || i.author}
+                meta={
+                  i.figure || i.site
+                    ? citation(i, p)
+                    : i.anchor?.quote || i.author
+                }
                 onClick={() => insert(i)}
               />
             ))}

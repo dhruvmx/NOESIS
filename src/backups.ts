@@ -32,18 +32,20 @@ export async function exportBackup(p: Project, suffix = "") {
   download(
     p.title + suffix + ".noesis.json",
     JSON.stringify({
-      schema: p.items.some((i) => i.book)
-        ? 4
-        : p.items.some((i) => i.sheet)
-          ? 3
-          : 2,
+      schema: p.items.some((i) => i.site)
+        ? 5
+        : p.items.some((i) => i.book)
+          ? 4
+          : p.items.some((i) => i.sheet)
+            ? 3
+            : 2,
       project: { ...p, items },
       assets,
     }),
   );
 }
 const manifest = z.object({
-  schema: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+  schema: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   project: z.unknown(),
   assets: z
     .array(
@@ -67,7 +69,7 @@ export async function readBackup(
     const p = restore(data);
     if (
       p.items.some(
-        (i) => i.edition || i.family || i.sheet || i.figure || i.book,
+        (i) => i.edition || i.family || i.sheet || i.figure || i.book || i.site,
       )
     )
       throw Error("Missing PDF manifest.");
@@ -75,6 +77,8 @@ export async function readBackup(
   }
   const { schema, project, assets } = manifest.parse(data);
   const p = restore({ project, schema: 1 });
+  if (schema < 5 && p.items.some((i) => i.site))
+    throw Error("Missing map manifest.");
   const tables = p.items
     .filter((i) => i.sheet || i.figure)
     .map(({ id, sheet, figure }) => ({ id, sheet, figure }));
@@ -85,7 +89,7 @@ export async function readBackup(
   }
   const books = p.items.filter((i) => i.book);
   if (books.length) {
-    if (schema !== 4) throw Error("Missing notebook manifest.");
+    if (schema < 4) throw Error("Missing notebook manifest.");
     const { fingerprint } = await import("./notebookRunner");
     const tablesById = new Map(tables.map((s) => [s.id, s.sheet]));
     const seen = new Map<string, string>();

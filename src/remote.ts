@@ -54,14 +54,14 @@ export async function api<T>(
   if (
     path === "session" &&
     response.ok &&
-    !response.headers.has("X-Noesis-Notebooks")
+    !response.headers.has("X-Noesis-Atlas")
   ) {
     // A previous service may still serve the current static files on this machine.
     if (location.port === "5184")
       location.replace("http://127.0.0.1:5185/?account");
     throw new ServiceError(
       409,
-      "Open the latest NOESIS service to preserve notebooks and datasets.",
+      "Open the latest NOESIS service to preserve geographic records.",
     );
   }
   if (!response.ok) {

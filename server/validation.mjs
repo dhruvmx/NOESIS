@@ -143,6 +143,7 @@ export function validate({ projects, assets }) {
 }
 
 export function locked(i) {
+  if (i.site) return JSON.stringify([i.kind, i.site, i.title, i.body]);
   if (i.book) return JSON.stringify([i.kind, i.book, i.title]);
   if (i.sheet || i.figure)
     return JSON.stringify([i.kind, i.sheet, i.figure, i.title]);

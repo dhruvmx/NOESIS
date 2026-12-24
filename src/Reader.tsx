@@ -1,3 +1,4 @@
+import { siteCitation } from "./atlasModel";
 import { FigureDetails } from "./ChartView";
 import { useState } from "react";
 import {
@@ -39,6 +40,7 @@ export function Reader({
   position,
   data,
   notebook,
+  atlas,
   graph,
   readOnly,
   p,
@@ -59,6 +61,7 @@ export function Reader({
   put: (i: Item, again?: boolean) => void;
   add: (i: Item, p: Project) => void;
   notebook: (id: string) => void;
+  atlas: (id: string) => void;
   data: (id: string) => void;
   cite: (i: Item, n?: number) => void;
 }) {
@@ -143,7 +146,7 @@ export function Reader({
                   })
                 }
               />
-              {!i.figure && !i.sheet && !i.book && (
+              {!i.figure && !i.sheet && !i.book && !i.site && (
                 <IconButton
                   I={PenLine}
                   name="Edit item"
@@ -210,6 +213,16 @@ export function Reader({
             <ArrowUpRight />
           </a>
         )}
+        {i.site && (
+          <section className="geoRecord">
+            <p>{i.body}</p>
+            <small>{siteCitation(i.site)}</small>
+            <p>Historical county estimate. Street conditions can differ.</p>
+            <button className="secondary" onClick={() => atlas(i.id)}>
+              Open in Atlas
+            </button>
+          </section>
+        )}
         {i.book && (
           <>
             <button className="primary" onClick={() => notebook(i.id)}>
@@ -234,6 +247,7 @@ export function Reader({
         {!i.figure &&
           !i.sheet &&
           !i.book &&
+          !i.site &&
           i.body &&
           (!isSource || i.pages) && <Prose text={i.body} />}
         {isSource && original !== undefined && (

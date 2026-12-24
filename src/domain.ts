@@ -1,3 +1,11 @@
+import {
+  siteSchema,
+  siteClaim,
+  siteTitle,
+  siteCitation,
+  atlasSource,
+  when,
+} from "./atlasModel.ts";
 import { notebook, staleNotebook } from "./notebookModel.ts";
 import {
   tableSchema,
@@ -94,6 +102,7 @@ const itemSchema = z
       })
       .optional(),
     book: notebook.optional(),
+    site: siteSchema.optional(),
     sheet: tableSchema.optional(),
     figure: resultSchema.optional(),
     chart: z
@@ -104,12 +113,18 @@ const itemSchema = z
       })
       .optional(),
   })
+  .refine(
+    (v) =>
+      !v.site ||
+      (v.title === siteTitle(v.site) && v.body === siteClaim(v.site)),
+  )
   .refine((v) => v.kind === "reference" || (!v.record && !v.comment))
   .refine((v) => v.kind !== "passage" || !!v.anchor)
   .refine((v) =>
     v.kind !== "data"
-      ? !v.figure && !v.sheet && !v.book
-      : [v.figure, v.sheet, v.chart, v.book].filter(Boolean).length === 1 &&
+      ? !v.figure && !v.sheet && !v.book && !v.site
+      : [v.figure, v.sheet, v.chart, v.book, v.site].filter(Boolean).length ===
+          1 &&
         (!v.chart || v.chart.values.length === v.chart.labels.length) &&
         !v.anchor &&
         !v.pages &&
@@ -238,6 +253,7 @@ export function pageText(i: Item, page: number) {
   return i.pages?.[page - 1] ?? (page === 1 && !i.pages ? i.body : "");
 }
 export function origin(i: Item, p: Project) {
+  if (i.site) return i;
   if (i.figure)
     return p.items.find(
       (x) => x.id === i.figure!.source && x.sheet?.rev === i.figure!.rev,
@@ -267,6 +283,7 @@ export function stale(i: Item, p: Project) {
     : "";
 }
 export function locator(i: Item) {
+  if (i.site) return "FIPS " + i.site.code + " · " + when(i.site.index);
   if (i.figure) return "Dataset revision " + i.figure.rev;
   const a = i.anchor;
   return a
@@ -281,6 +298,7 @@ export function locator(i: Item) {
 export function citation(i: Item, p: Project, position?: number) {
   const s = origin(i, p);
   if (!s) return "Unresolved source";
+  if (i.site) return siteCitation(i.site);
   if (s.sheet && i.figure)
     return [
       s.sheet.credit,
@@ -307,6 +325,7 @@ export function citation(i: Item, p: Project, position?: number) {
     .join(" · ");
 }
 export function claim(i: Item, p: Project, n = 0) {
+  if (i.site) return markdownText(siteClaim(i.site));
   const d = origin(i, p)?.sheet,
     f = i.figure;
   if (!d || !f) return "";
@@ -385,6 +404,14 @@ export function evidenceManifest(p: Project) {
       title: s.citationTitle || s.title,
       author: s.author,
       year: s.year,
+      ...(i.site
+        ? {
+            observation: i.site,
+            month: when(i.site.index),
+            method: atlasSource.method,
+            credit: atlasSource.credit,
+          }
+        : {}),
       ...(i.figure && s.sheet
         ? {
             chart: i.id,
@@ -400,7 +427,9 @@ export function evidenceManifest(p: Project) {
       edition: s.edition,
       sha256: s.digest,
       locator: locator(i),
-      rights: s.sheet?.license || s.rights || "No rights recorded",
+      rights: i.site
+        ? atlasSource.rights
+        : s.sheet?.license || s.rights || "No rights recorded",
     };
   });
   return {

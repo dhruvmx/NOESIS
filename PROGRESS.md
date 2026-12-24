@@ -1,3 +1,14 @@
+# Stage 8 · Public data in geographic context
+
+Build 0.8.0 · 24 December 2026 · [Atlas](http://127.0.0.1:5185/?atlas) · [Source register, reproduction and rollback](docs/STAGE-8-REVIEW.md)
+
+**F16–17 / AC13** · Compare monthly county estimates in a map and table, then trace one number back from a brief. The owner confirmed GodsEyeView and requested independently sourced data alongside it. The selected Census pack supplies boundaries and NOAA supplies temperature estimates. No added UI dependencies. [Desktop](docs/stage8-atlas.png) · [Phone](docs/stage8-phone.png)
+
+- Rebuilt the extracts with `python tools/prepare_bay.py ../../work`. Checked the three source digests, nine IDs and names and all 540 joins. The fixed release cannot answer a live-weather or individual location question.
+- Ran `npm run format`, `npm run build`, `npm run lint`, `npm test` (44 passed), `npm run integration` (8 passed), `node tests/rollback.mjs ../../work/standalone-stage7/dist` (compatible restore passed) and `npm run e2e -- --reporter=list tests/atlas.spec.mjs` (4 passed). Built Atlas chunk about 5 kB gzip excluding CSS, boundary file and shared code.
+- Corrected month naming and a shared PDF selector that could intercept map input. Verified pointer and keyboard selection, unavailable and modified files, manual backoff, empty filter, map/table agreement, reduced motion, 320 px reflow, axe checks, saved citations and restore between isolated profiles. Tested in Chromium with GPU disabled. No external service retry or device fleet was required.
+- Compatible projects keep their original schema. New snapshots need Stage 8 or later. Keep private backups before switching builds. The owner requested Stage 9 in the same review pass.
+
 # Stage 7 · Reproducible notebooks and workspace interactions
 
 Build 0.7.0 · 24 December 2026 · [Notebook](http://127.0.0.1:5185/?notebook) · [Review and rollback](docs/STAGE-7-REVIEW.md)

@@ -23,7 +23,8 @@ const server = createServer(async (req, res) => {
   if (req.url.startsWith("/api/")) return api.handle(req, res);
   const path = req.url.split("?")[0];
   const asset = path === "/" ? "/index.html" : path;
-  const type = mime[extname(asset)];
+  const type =
+    asset === "/bay.json" ? "application/json" : mime[extname(asset)];
   if (
     req.headers.host !== address + ":" + port ||
     !["HEAD", "GET"].includes(req.method) ||
@@ -38,7 +39,7 @@ const server = createServer(async (req, res) => {
     const body = await readFile(new URL("./dist" + asset, import.meta.url));
     res.writeHead(200, {
       "content-type": type,
-      "cache-control": "no-cache",
+      "cache-control": asset === "/bay.json" ? "no-store" : "no-cache",
       "x-content-type-options": "nosniff",
       "x-frame-options":
         asset === "/notebook-frame.html" ? "SAMEORIGIN" : "DENY",

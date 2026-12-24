@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Map as AtlasIcon,
   Table2,
   NotebookPen,
   Network,
@@ -88,6 +89,7 @@ import "./style.css";
 import "./reader.css";
 import "./motion.css";
 
+const Atlas = lazy(() => import("./Atlas"));
 const Notebook = lazy(() => import("./Notebook"));
 const DataLab = lazy(() => import("./DataLab"));
 const Graph = lazy(() => import("./Graph"));
@@ -226,17 +228,20 @@ function App({ remote }: { remote?: Remote }) {
   } = useWorkspace(remote);
   const [entry, focusEntry] = useState("");
   const [view, go] = useState<View>(() =>
-      !remote && new URLSearchParams(location.search).has("notebook")
-        ? "Notebook"
-        : !remote && new URLSearchParams(location.search).has("data")
-          ? "Data"
-          : !remote && new URLSearchParams(location.search).has("graph")
-            ? "Graph"
-            : !remote && new URLSearchParams(location.search).has("ask")
-              ? "Ask"
-              : !remote && new URLSearchParams(location.search).has("discover")
-                ? "Discover"
-                : startView(),
+      !remote && new URLSearchParams(location.search).has("atlas")
+        ? "Atlas"
+        : !remote && new URLSearchParams(location.search).has("notebook")
+          ? "Notebook"
+          : !remote && new URLSearchParams(location.search).has("data")
+            ? "Data"
+            : !remote && new URLSearchParams(location.search).has("graph")
+              ? "Graph"
+              : !remote && new URLSearchParams(location.search).has("ask")
+                ? "Ask"
+                : !remote &&
+                    new URLSearchParams(location.search).has("discover")
+                  ? "Discover"
+                  : startView(),
     ),
     [group, choose] = useState(""),
     [nav, sidebar] = useState(window.innerWidth >= 1050),
@@ -458,7 +463,7 @@ function App({ remote }: { remote?: Remote }) {
   }
   function cite(i: Item, n = 0) {
     if (!canLeaveNotebook(() => cite(i, n))) return;
-    const text = i.figure ? "\n\n" + claim(i, project, n) : "";
+    const text = i.figure || i.site ? "\n\n" + claim(i, project, n) : "";
     const brief =
       project.brief +
       text +
@@ -471,7 +476,7 @@ function App({ remote }: { remote?: Remote }) {
       return;
     }
     update({ ...project, brief });
-    if (i.figure) preview(project.id);
+    if (i.figure || i.site) preview(project.id);
     viewPage("Brief");
     toast("Citation added at the end of your brief.");
   }
@@ -634,6 +639,7 @@ function App({ remote }: { remote?: Remote }) {
               put={put}
               position={modal?.position}
               notebook={(id) => viewPage("Notebook", "", id)}
+              atlas={(id) => viewPage("Atlas", "", id)}
               data={(id) => viewPage("Data", "", id)}
               cite={cite}
               close={close}
@@ -817,7 +823,8 @@ function App({ remote }: { remote?: Remote }) {
               <span>
                 Private project backup
                 <small>
-                  JSON · notes, notebooks, datasets, images and original PDFs
+                  JSON · notes, notebooks, datasets, maps, images and original
+                  PDFs
                 </small>
               </span>
               <Download className="push" />
@@ -864,6 +871,15 @@ function App({ remote }: { remote?: Remote }) {
                 <button className="row" onClick={() => viewPage("Graph")}>
                   <Network />
                   Graph view
+                </button>
+              )}
+            {global &&
+              "atlas county heat temperature map".includes(
+                query.trim().toLowerCase(),
+              ) && (
+                <button className="row" onClick={() => viewPage("Atlas")}>
+                  <AtlasIcon />
+                  Atlas
                 </button>
               )}
             {global &&
@@ -995,6 +1011,13 @@ function App({ remote }: { remote?: Remote }) {
               >
                 <NotebookPen />
                 Notebook
+              </button>
+              <button
+                className={view === "Atlas" ? "on" : ""}
+                onClick={() => viewPage("Atlas")}
+              >
+                <AtlasIcon />
+                Atlas
               </button>
               <button
                 className={view === "Starred" ? "on" : ""}
@@ -1272,7 +1295,32 @@ function App({ remote }: { remote?: Remote }) {
             </button>
           </div>
         )}
-        {currentView === "Notebook" ? (
+        {currentView === "Atlas" ? (
+          <Suspense
+            fallback={
+              <div className="loading" role="status">
+                Opening atlas…
+              </div>
+            }
+          >
+            <Atlas
+              {...shared}
+              key={p.id + ":" + entry}
+              initial={entry}
+              ready={status === "Saved" && !error}
+              verify={verify}
+              reveal={(id) => {
+                if (id) {
+                  focus(id);
+                  viewPage("Canvas");
+                } else {
+                  preview(p.id);
+                  viewPage("Brief");
+                }
+              }}
+            />
+          </Suspense>
+        ) : currentView === "Notebook" ? (
           <Suspense
             fallback={
               <div className="loading" role="status">

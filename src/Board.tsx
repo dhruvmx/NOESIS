@@ -1,3 +1,4 @@
+import { formatTemp } from "./atlasModel";
 import { summary } from "./notebookModel";
 import { Bars } from "./ChartView";
 import { stale, origin } from "./domain";
@@ -207,6 +208,22 @@ function TileBody({ i, p }: { i: Item; p: Project }) {
         </>
       );
     case "data": {
+      if (i.site)
+        return (
+          <>
+            <div className="kind">
+              <FileText />
+              Atlas · FIPS {i.site.code}
+              {more}
+            </div>
+            <strong>{i.title}</strong>
+            <span className="dataLine">
+              {formatTemp(i.site.tenths, i.site.unit)} mean daily high
+              <br />
+              NOAA NCEI · nClimDiv
+            </span>
+          </>
+        );
       if (i.book)
         return (
           <>

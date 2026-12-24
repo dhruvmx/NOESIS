@@ -755,7 +755,7 @@ export function RestoreForm({
             } catch {
               if (!request.signal.aborted)
                 fail(
-                  "Cannot verify this backup. Check the JSON file, notebook inputs, dataset revisions, PDF contents and 128 MiB limit.",
+                  "Cannot verify this backup. Check the JSON file, geographic records, notebook inputs, dataset revisions, PDF contents and 128 MiB limit.",
                 );
             } finally {
               if (!request.signal.aborted) progress("");
@@ -777,6 +777,7 @@ export function RestoreForm({
             All members of <strong>{destination.name}</strong> (owned by{" "}
             {destination.owner}) can read and export this copy. It includes the
             brief, notes, metadata history,{" "}
+            {p.items.filter((i) => i.site).length} map records,{" "}
             {p.items.filter((i) => i.book).length} notebooks including code and
             logs, {p.items.filter((i) => i.sheet).length} dataset revisions with
             raw files, {p.items.filter((i) => i.pdf).length} PDFs and{" "}
