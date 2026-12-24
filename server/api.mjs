@@ -1,3 +1,4 @@
+import { sharing } from "./sharing.mjs";
 import { randomUUID, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { z } from "zod";
@@ -83,7 +84,8 @@ function safe(schema, input) {
 export function createApi({ directory, origin, now = Date.now }) {
   const store = openStore(directory),
     { sql, transaction } = store,
-    repo = repository(store);
+    shared = sharing(store),
+    repo = repository(store, shared);
   const cookieName = "noesis_" + new URL(origin).port;
   const cookie = (res, secret = "", ttl = 0) =>
     res.setHeader(
@@ -121,12 +123,18 @@ export function createApi({ directory, origin, now = Date.now }) {
     const spaces = sql(
       "SELECT s.id,s.name,a.name AS owner,coalesce(m.role,'owner') AS role FROM spaces s JOIN accounts a ON a.id=s.owner LEFT JOIN members m ON m.space=s.id AND m.account=? WHERE s.owner=? OR m.account IS NOT NULL ORDER BY s.rowid",
     ).all(user.id, user.id);
-    return { name: user.name, binding: user.binding, spaces };
+    return {
+      name: user.name,
+      binding: user.binding,
+      spaces: [...spaces, ...shared.entries(user.id)],
+    };
   }
   function access(user, id) {
-    const space = sql(
-      "SELECT s.id,s.version,s.name,coalesce(m.role,'owner') AS role FROM spaces s LEFT JOIN members m ON m.space=s.id AND m.account=? WHERE s.id=? AND (s.owner=? OR m.account IS NOT NULL)",
-    ).get(user.id, id, user.id);
+    const space =
+      shared.lookup(user, id) ??
+      sql(
+        "SELECT s.id,s.version,s.name,coalesce(m.role,'owner') AS role FROM spaces s LEFT JOIN members m ON m.space=s.id AND m.account=? WHERE s.id=? AND (s.owner=? OR m.account IS NOT NULL)",
+      ).get(user.id, id, user.id);
     check(space, 404, unavailable);
     return space;
   }
@@ -195,6 +203,7 @@ export function createApi({ directory, origin, now = Date.now }) {
     res.setHeader("X-Noesis-Notebooks", "1");
     res.setHeader("X-Noesis-Atlas", "1");
     res.setHeader("X-Noesis-Shadows", "1");
+    res.setHeader("X-Noesis-Sharing", "1");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
       "Content-Security-Policy",
@@ -251,25 +260,61 @@ export function createApi({ directory, origin, now = Date.now }) {
         return send(res, { id });
       }
       const match =
-        /^\/api\/spaces\/([a-f0-9-]{36})(?:\/(overview|status|members|projects|assets|search)(?:\/([\w-]{1,80}))?)?$/.exec(
+        /^\/api\/spaces\/([a-f0-9-]{36})(?:\/(overview|status|members|projects|assets|search|activity|grants)(?:\/([\w-]{1,80}))?)?$/.exec(
           path,
         );
       check(match, 404, unavailable);
       const [, id, route, key] = match;
       const space = access(user, id),
         owner = space.role === "owner";
+      const root = space.parent ?? id;
+      const scope = space.project ? space : undefined;
+      const visible = () =>
+        scope ? [repo.one(root, scope.project)] : repo.snapshot(root);
+      if (scope && key && route !== "assets")
+        check(key === space.project, 404, unavailable);
       if (method === "GET") {
         if (!route)
           return send(res, {
             version: space.version,
-            projects: repo.snapshot(id),
+            projects: visible(),
+          });
+        if (route === "activity" && key) {
+          repo.one(root, key);
+          return send(res, {
+            ...shared.activity(root, key, owner),
+            version: space.version,
+          });
+        }
+        if (route === "overview" && !key && scope)
+          return send(res, {
+            id,
+            version: space.version,
+            name: space.name,
+            role: space.role,
+            bytes: 0,
+            members: [],
+            projects: [
+              {
+                id: space.project,
+                title: space.name,
+                removed: null,
+                archived: false,
+              },
+            ],
           });
         if (route === "overview" && !key)
           return send(res, { ...space, ...repo.overview(id, owner) });
-        if (route === "status" && !key) return send(res, space);
-        if (route === "projects" && key) return send(res, repo.one(id, key));
+        if (route === "status" && !key)
+          return send(res, {
+            id,
+            version: space.version,
+            name: space.name,
+            role: space.role,
+          });
+        if (route === "projects" && key) return send(res, repo.one(root, key));
         if (route === "assets" && key) {
-          const bytes = repo.asset(id, key);
+          const bytes = repo.asset(root, key, space.project);
           res.setHeader("Content-Type", "application/octet-stream");
           res.setHeader(
             "Content-Disposition",
@@ -284,7 +329,7 @@ export function createApi({ directory, origin, now = Date.now }) {
         );
         access(authorize(req), id);
         const results = [];
-        for (const p of repo.snapshot(id)) {
+        for (const p of visible()) {
           if (p.archived) continue;
           for (const i of p.items)
             if (matches(i, q)) {
@@ -300,10 +345,21 @@ export function createApi({ directory, origin, now = Date.now }) {
         try {
           const raw = await body(req, 128 * MiB);
           check(access(authorize(req), id).role !== "viewer", 403, denied);
-          return send(res, repo.put(id, safe(changeSet, raw)));
+          return send(
+            res,
+            repo.put(root, safe(changeSet, raw), user.name, scope),
+          );
         } finally {
           uploading--;
         }
+      } else if (method === "POST" && route === "grants" && key) {
+        check(owner, 403, denied);
+        const op = safe(
+          memberSchema.extend({ change: z.boolean().optional() }),
+          await body(req, 4096),
+        );
+        check(access(authorize(req), id).role === "owner", 403, denied);
+        return send(res, shared.grant(id, key, op, user));
       } else if (method === "POST" && route === "members" && !key) {
         check(owner, 403, denied);
         const op = safe(memberSchema, await body(req, 4096));
@@ -323,6 +379,11 @@ export function createApi({ directory, origin, now = Date.now }) {
               ).run(id, op.version).changes,
               409,
               "Workspace changed. Refresh before changing access.",
+            );
+            check(
+              shared.canJoin(id, target.id),
+              422,
+              "Remove this person’s project grants before granting workspace access.",
             );
             if (op.role === "remove") {
               check(
@@ -344,7 +405,10 @@ export function createApi({ directory, origin, now = Date.now }) {
         check(owner, 403, denied);
         const op = safe(lifecycleSchema, await body(req, 4096));
         check(access(authorize(req), id).role === "owner", 403, denied);
-        return send(res, repo.lifecycle(id, key, op.action, op.version));
+        return send(
+          res,
+          repo.lifecycle(id, key, op.action, op.version, user.name),
+        );
       }
       throw new Problem(404, unavailable);
     } catch (e) {

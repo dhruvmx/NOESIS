@@ -107,9 +107,13 @@ function Changes({ p, other }: { p?: Project; other?: Project }) {
 }
 export function Compare({
   local,
+  limited,
+  download,
   saved,
   choose,
 }: {
+  limited?: boolean;
+  download?: () => void;
   local: Store;
   saved: Store;
   choose: (k: boolean) => void;
@@ -126,10 +130,19 @@ export function Compare({
     .filter(({ a, b }) => JSON.stringify(a) !== JSON.stringify(b));
   return (
     <section className="compare">
-      <p>
-        Choose <strong>Keep both</strong> to save this tab’s changes as separate
-        projects. Loading the saved workspace discards your unsaved edits.
-      </p>
+      {limited ? (
+        <p>
+          Review the changes side by side. Export this tab first to keep a
+          private copy. Loading the saved workspace replaces this tab and clears
+          its undo history.
+        </p>
+      ) : (
+        <p>
+          Choose <strong>Keep both</strong> to save this tab’s changes as
+          separate projects. Loading the saved workspace discards your unsaved
+          edits.
+        </p>
+      )}
       {changed.length === 0 && <p>Project contents match.</p>}
       {changed.map(({ id, a, b }) => (
         <div key={id} className="versions">
@@ -147,9 +160,15 @@ export function Compare({
         <button className="secondary" onClick={() => choose(false)}>
           Load saved workspace
         </button>
-        <button className="primary" onClick={() => choose(true)}>
-          Keep both
-        </button>
+        {limited ? (
+          <button className="primary" onClick={download}>
+            Export this tab
+          </button>
+        ) : (
+          <button className="primary" onClick={() => choose(true)}>
+            Keep both
+          </button>
+        )}
       </div>
     </section>
   );

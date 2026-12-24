@@ -19,7 +19,9 @@ try {
   await backup(source, partial);
   const copy = new DatabaseSync(partial, { allowExtension: false });
   try {
-    if (copy.prepare("PRAGMA user_version").get().user_version !== 1)
+    if (
+      ![1, 2].includes(copy.prepare("PRAGMA user_version").get().user_version)
+    )
       throw Error("Unknown database version.");
     copy.exec("PRAGMA secure_delete=ON; DELETE FROM sessions;");
     if (

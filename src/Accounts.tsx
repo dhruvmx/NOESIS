@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { ProjectAccess } from "./ProjectAccess";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -388,6 +390,7 @@ function Desk({
   initial?: string;
   notice: string;
 }) {
+  const [sharing, inspect] = useState("");
   const [id, select] = useState(initial || account.spaces[0].id);
   const space = account.spaces.find((s) => s.id === id) || account.spaces[0];
   const [overview, set] = useState<Overview>(),
@@ -419,6 +422,7 @@ function Desk({
   }
   function changeSpace(s: string) {
     select(s);
+    inspect("");
     bin(false);
     dialog();
   }
@@ -576,6 +580,7 @@ function Desk({
                 <span>
                   {x.name}
                   <small>
+                    {x.project ? "Project · " : ""}
                     {labels[x.role]}
                     {x.role !== "owner" ? " · " + x.owner : ""}
                   </small>
@@ -630,6 +635,13 @@ function Desk({
                   Only the owner can restore or permanently delete these
                   projects. Trash counts toward the storage limit.
                 </p>
+              ) : space.project ? (
+                <p>
+                  Shared project ·{" "}
+                  {canEdit
+                    ? "You can edit this project."
+                    : "You can view and export this project."}
+                </p>
               ) : canEdit ? (
                 <div className="spaceActions">
                   <button className="primary" onClick={() => dialog("create")}>
@@ -651,44 +663,69 @@ function Desk({
               )}
               {list.length ? (
                 list.map((x) => (
-                  <div key={x.id} className="projectLine">
-                    {trash ? (
-                      <>
-                        <span>
-                          <Trash2 />
-                          {x.title}
-                        </span>
-                        <button
-                          className="secondary"
-                          disabled={busy}
-                          onClick={() => action(x, "restore")}
-                        >
-                          <RotateCcw />
-                          Restore
+                  <Fragment key={x.id}>
+                    <div className="projectLine">
+                      {trash ? (
+                        <>
+                          <span>
+                            <Trash2 />
+                            {x.title}
+                          </span>
+                          <button
+                            className="secondary"
+                            disabled={busy}
+                            onClick={() => action(x, "restore")}
+                          >
+                            <RotateCcw />
+                            Restore
+                          </button>
+                        </>
+                      ) : (
+                        <button disabled={busy} onClick={() => view(x.id)}>
+                          <Folder />
+                          <span>{x.title}</span>
+                          <ChevronRight className="push" />
                         </button>
-                      </>
-                    ) : (
-                      <button disabled={busy} onClick={() => view(x.id)}>
-                        <Folder />
-                        <span>{x.title}</span>
-                        <ChevronRight className="push" />
-                      </button>
-                    )}
-                    {owner && (
-                      <IconButton
-                        I={trash ? X : Trash2}
-                        name={
-                          (trash ? "Permanently delete " : "Move to trash ") +
-                          x.title
-                        }
-                        disabled={busy}
-                        action={() => {
-                          target(x);
-                          dialog("delete");
-                        }}
+                      )}
+                      {!trash && (
+                        <button
+                          className="accessToggle"
+                          aria-label={
+                            (owner
+                              ? "Share and history for "
+                              : "History for ") + x.title
+                          }
+                          aria-expanded={sharing === x.id}
+                          onClick={() => inspect(sharing === x.id ? "" : x.id)}
+                        >
+                          <Users />
+                          {owner ? "Share" : "History"}
+                        </button>
+                      )}
+                      {owner && (
+                        <IconButton
+                          I={trash ? X : Trash2}
+                          name={
+                            (trash ? "Permanently delete " : "Move to trash ") +
+                            x.title
+                          }
+                          disabled={busy}
+                          action={() => {
+                            target(x);
+                            dialog("delete");
+                          }}
+                        />
+                      )}
+                    </div>
+                    {!trash && sharing === x.id && (
+                      <ProjectAccess
+                        account={account}
+                        project={x}
+                        info={info}
+                        refresh={refresh}
                       />
                     )}
-                  </div>
+                  </Fragment>
                 ))
               ) : (
                 <div className="deskEmpty">
@@ -932,7 +969,7 @@ function Desk({
               <p>
                 {trash
                   ? "This permanently removes this project and any unshared PDF files. Type DELETE to continue."
-                  : "Move this project to trash? It will disappear for all members. You can restore it later."}
+                  : "Move this project to trash? It will disappear for all members. Restoring it later does not restore individual guest access."}
               </p>
               {trash && (
                 <label>
@@ -995,6 +1032,7 @@ export function Accounts({ render }: { render: (r: Remote) => ReactNode }) {
             route(remote.space) + "/status",
             account.binding,
           );
+          if (alive) remote.poll(state.version);
           if (alive && state.role !== remote.space.role) {
             const a = await api<Account | null>("session");
             if (!alive) return;
@@ -1021,6 +1059,7 @@ export function Accounts({ render }: { render: (r: Remote) => ReactNode }) {
         }
       } catch (e) {
         if (!alive) return;
+        remote?.poll(null);
         if (e instanceof ServiceError && e.status === 401) exit(e.message);
         else if (e instanceof ServiceError && e.status === 404) {
           const a = await api<Account | null>("session").catch(() => null);
@@ -1034,12 +1073,14 @@ export function Accounts({ render }: { render: (r: Remote) => ReactNode }) {
         }
       }
     };
-    const timer = setInterval(check, 5000);
+    const timer = setInterval(check, remote?.space.project ? 1600 : 3500);
+    window.addEventListener("online", check);
     window.addEventListener("focus", check);
     window.addEventListener("pageshow", check);
     return () => {
       alive = false;
       clearInterval(timer);
+      window.removeEventListener("online", check);
       window.removeEventListener("focus", check);
       window.removeEventListener("pageshow", check);
     };

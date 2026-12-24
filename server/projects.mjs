@@ -1,6 +1,6 @@
 import { check, MiB, validate, locked } from "./validation.mjs";
 
-export function repository({ sql, transaction }) {
+export function repository({ sql, transaction }, shared) {
   const list = sql(
     "SELECT * FROM projects WHERE space=? AND removed IS NULL ORDER BY rowid",
   );
@@ -28,18 +28,44 @@ export function repository({ sql, transaction }) {
   function advance(id, version) {
     check(bump.run(id, version).changes, 409, conflict);
   }
-  function put(id, body) {
+  function put(id, body, actor, scope) {
     const uploads = validate(body);
     return transaction(() => {
-      advance(id, body.version);
+      advance(id, shared.authorizedVersion(id, scope, body.version));
+      if (scope)
+        check(
+          body.projects.length === 1 &&
+            body.projects[0].id === scope.project &&
+            !body.projects[0].archived,
+          403,
+          "Edit only this shared project.",
+        );
+      for (const p of body.projects)
+        for (const i of p.items) {
+          if (i.edition && !uploads.has(i.digest)) {
+            check(
+              sql(
+                "SELECT 1 FROM objects o JOIN projects p ON p.space=o.space AND p.id=o.project WHERE o.space=? AND o.attachment=? AND p.removed IS NULL AND (? IS NULL OR o.project=?)",
+              ).get(
+                id,
+                i.digest,
+                scope?.project ?? null,
+                scope?.project ?? null,
+              ),
+              422,
+              "Add the original file to this project first.",
+            );
+          }
+        }
       for (const [hash, bytes] of uploads)
         sql("INSERT OR IGNORE INTO assets VALUES(?,?,?)").run(id, hash, bytes);
       for (const p of body.projects) {
         const { items: objects, links: edges, ...info } = p;
         const previous = sql(
-          "SELECT removed FROM projects WHERE space=? AND id=?",
+          "SELECT * FROM projects WHERE space=? AND id=?",
         ).get(id, p.id);
         check(!previous?.removed, 409, conflict);
+        const prior = previous ? getProject(previous) : null;
         const existing = new Map(
           items.all(id, p.id).map(({ payload }) => {
             const x = JSON.parse(payload);
@@ -60,6 +86,7 @@ export function repository({ sql, transaction }) {
             p.id,
             save,
           );
+        shared.changed(id, p, prior, actor);
         let size = 0;
         const file = sql(
           "SELECT length(bytes) AS size FROM assets WHERE space=? AND digest=?",
@@ -122,7 +149,7 @@ export function repository({ sql, transaction }) {
       return { version: body.version + 1 };
     });
   }
-  function lifecycle(space, id, action, version) {
+  function lifecycle(space, id, action, version, actor) {
     return transaction(() => {
       advance(space, version);
       const row = sql(
@@ -130,6 +157,8 @@ export function repository({ sql, transaction }) {
       ).get(space, id);
       check(row, 404, "Project unavailable.");
       if (action === "trash") {
+        shared.end(space, id, actor);
+        shared.log(space, id, actor, "Moved project to trash");
         check(!row.removed, 404, "Project unavailable.");
         sql("UPDATE projects SET removed=? WHERE space=? AND id=?").run(
           Date.now(),
@@ -139,6 +168,7 @@ export function repository({ sql, transaction }) {
       } else {
         check(row.removed, 404, "Project unavailable.");
         if (action === "restore") {
+          shared.log(space, id, actor, "Restored from trash");
           const p = JSON.parse(row.payload);
           sql(
             "UPDATE projects SET removed=NULL,payload=? WHERE space=? AND id=?",
@@ -182,13 +212,15 @@ export function repository({ sql, transaction }) {
       check(row, 404, "Project unavailable.");
       return getProject(row);
     },
-    asset(space, digest) {
+    asset(space, digest, project = null) {
       const row =
         sql(`SELECT bytes FROM assets a WHERE a.space=? AND a.digest=? AND EXISTS (
       SELECT 1 FROM objects o JOIN projects p ON p.space=o.space AND p.id=o.project
-      WHERE o.space=a.space AND o.attachment=a.digest AND p.removed IS NULL)`).get(
+      WHERE o.space=a.space AND o.attachment=a.digest AND p.removed IS NULL AND (? IS NULL OR o.project=?))`).get(
           space,
           digest,
+          project,
+          project,
         );
       check(row, 404, "File unavailable.");
       return row.bytes;

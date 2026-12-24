@@ -1,0 +1,152 @@
+.projectAccess {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 26px;
+  padding: 20px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.projectAccess h2,
+.guestLine,
+.projectAccess li > div,
+.projectAccess form,
+.syncInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.projectAccess h2 {
+  font-size: 16px;
+  min-height: 36px;
+}
+.projectAccess h2 svg {
+  color: var(--purple);
+}
+.projectAccess h2 button,
+.guestLine select {
+  margin-left: auto;
+}
+.projectAccess p,
+.projectAccess time {
+  color: var(--dim);
+  font-size: 13px;
+  margin: 8px 0;
+}
+.projectAccess p[role="alert"] {
+  color: var(--pink);
+}
+.projectAccess form {
+  align-items: end;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.projectAccess label {
+  margin: 0;
+  flex: 1 1 118px;
+  min-width: 0;
+  font-size: 13px;
+}
+.projectAccess input,
+.projectAccess select {
+  min-height: 38px;
+  margin: 4px 0 0;
+}
+.projectAccess form button {
+  min-height: 38px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.guestLine {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.guestLine select {
+  width: auto;
+}
+.guestLine button {
+  font-size: 13px;
+  color: var(--pink);
+}
+.projectAccess ol {
+  list-style: none;
+  max-height: 255px;
+  margin: 5px 0;
+  padding: 0 10px 0 3px;
+  overflow: auto;
+}
+.projectAccess li {
+  position: relative;
+  padding: 4px 0 12px 16px;
+  margin-left: 4px;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+}
+.projectAccess li:before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 14px;
+  background: var(--dim);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.projectAccess li:first-child:before {
+  background: var(--purple);
+  box-shadow: 0 0 0 4px var(--tint);
+}
+.projectAccess li > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.projectAccess time {
+  margin: 3px 0;
+  font-size: 12px;
+}
+.projectLine .accessToggle {
+  font-size: 13px;
+  color: var(--purple);
+  padding: 6px;
+  flex-shrink: 0;
+  gap: 5px;
+}
+.projectLine .accessToggle[aria-expanded="true"] {
+  background: var(--tint);
+}
+.syncInfo {
+  padding: 7px 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  background: var(--tint);
+  color: var(--ink);
+}
+.syncInfo button {
+  color: var(--purple);
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .projectAccess,
+  .syncInfo {
+    animation: fade-in 0.16s var(--ease-out);
+  }
+}
+@media (max-width: 560px) {
+  .projectAccess {
+    padding: 14px 8px;
+    gap: 16px;
+  }
+  .projectLine .accessToggle {
+    font-size: 12px;
+  }
+  .projectLine .accessToggle svg {
+    display: none;
+  }
+  .projectLine {
+    gap: 3px;
+  }
+}

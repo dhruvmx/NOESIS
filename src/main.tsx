@@ -163,6 +163,7 @@ import {
 } from "./backups";
 
 function App({ remote }: { remote?: Remote }) {
+  const scoped = !!remote?.space.project;
   const readOnly = remote?.space.role === "viewer";
   const notebookDirty = useRef(false);
   const addTrigger = useRef<HTMLButtonElement>(null);
@@ -216,6 +217,7 @@ function App({ remote }: { remote?: Remote }) {
     error,
     compare,
     comparison,
+    remoteStatus,
     retry,
     resolve,
     change,
@@ -290,9 +292,25 @@ function App({ remote }: { remote?: Remote }) {
     drop(false);
     search("");
     if (
+      scoped &&
+      ["project", "archive", "example", "graphExample", "restore"].includes(
+        name,
+      )
+    ) {
+      toast("Use your own workspace to create or archive a project.");
+      return;
+    }
+    if (
       readOnly &&
       !(
-        ["details", "settings", "shortcuts", "export", "search"] as ModalName[]
+        [
+          "details",
+          "compare",
+          "settings",
+          "shortcuts",
+          "export",
+          "search",
+        ] as ModalName[]
       ).includes(name)
     ) {
       toast("Viewers have read-only access.");
@@ -555,6 +573,8 @@ function App({ remote }: { remote?: Remote }) {
         return (
           comparison && (
             <Compare
+              limited={scoped || readOnly || !error}
+              download={() => backup(" (draft)")}
               saved={comparison.data}
               local={store}
               choose={async (keep) => {
@@ -749,7 +769,7 @@ function App({ remote }: { remote?: Remote }) {
               <Download />
               Export current project
             </button>
-            {!readOnly && (
+            {!readOnly && !scoped && (
               <>
                 <button className="row" onClick={() => show("restore")}>
                   <RotateCcw />
@@ -863,6 +883,10 @@ function App({ remote }: { remote?: Remote }) {
         const choices = global
           ? commands.filter(
               (c) =>
+                (!scoped ||
+                  !["project", "restore", "example", "graphExample"].includes(
+                    c[0],
+                  )) &&
                 (!readOnly || ["shortcuts", "export"].includes(c[0])) &&
                 c[2].toLowerCase().includes(query.toLowerCase()),
             )
@@ -1061,7 +1085,7 @@ function App({ remote }: { remote?: Remote }) {
               </button>
               <div className="navlabel">
                 Projects
-                {!readOnly && (
+                {!readOnly && !scoped && (
                   <Tool
                     I={Plus}
                     name="New project"
@@ -1172,7 +1196,9 @@ function App({ remote }: { remote?: Remote }) {
             )}
             <button
               className="project"
-              onClick={() => (readOnly ? accounts() : show("editProject"))}
+              onClick={() =>
+                readOnly || scoped ? accounts() : show("editProject")
+              }
             >
               <span>{p.title}</span>
               <ChevronDown />
@@ -1285,15 +1311,37 @@ function App({ remote }: { remote?: Remote }) {
                   <SquareDashedMousePointer />
                   From project library
                 </button>
-                <button onClick={() => show("project")}>
-                  <FolderPlus />
-                  New project
-                </button>
+                {!scoped && (
+                  <button onClick={() => show("project")}>
+                    <FolderPlus />
+                    New project
+                  </button>
+                )}
               </div>
             </div>
           </div>
         )}
         {!name && panel}
+        {remoteStatus && !error && status === "Saved" && (
+          <div className="syncInfo" role="status">
+            {remoteStatus === "offline"
+              ? "Connection interrupted. Checking again…"
+              : "A newer version is available."}
+            <button
+              onClick={() => {
+                const check = () =>
+                  compare()
+                    .then(() => show("compare"))
+                    .catch(() =>
+                      toast("Unable to load changes. Check the connection."),
+                    );
+                if (canLeaveNotebook(check)) void check();
+              }}
+            >
+              {remoteStatus === "offline" ? "Check now" : "Review changes"}
+            </button>
+          </div>
+        )}
         <div
           role="status"
           className={"statusLine " + (message && !name ? "visible" : "")}

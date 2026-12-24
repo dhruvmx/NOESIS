@@ -126,6 +126,7 @@ export function useWorkspace(remote?: Remote) {
   const read = remote?.read ?? readLocal;
   const persist = remote?.write ?? write;
   const viewer = remote?.space.role === "viewer";
+  const [remoteStatus, seen] = useState<"new" | "offline" | "">("");
   const [comparison, compareWith] = useState<Snapshot>();
   const [status, report] = useState(remote ? "Saved" : "Opening");
   const [error, fail] = useState("");
@@ -141,6 +142,13 @@ export function useWorkspace(remote?: Remote) {
     time: 0,
   });
   const state = refs.current;
+  useEffect(
+    () =>
+      remote?.listen((v) =>
+        seen(v === null ? "offline" : v > state.version ? "new" : ""),
+      ),
+    [remote, state],
+  );
   useEffect(() => {
     if (!remote)
       read()
@@ -188,6 +196,7 @@ export function useWorkspace(remote?: Remote) {
           if (remote && state.latest !== d) return;
           await persist(d, state.version);
           state.version++;
+          seen("");
         })
         .catch((e) => {
           if (!state.blocked) fail(e.message);
@@ -282,6 +291,7 @@ export function useWorkspace(remote?: Remote) {
         throw Error("The saved copy changed in another tab. Compare again.");
       }
       state.version = comparison.version + (keep ? 1 : 0);
+      seen("");
       state.undo = [];
       state.redo = [];
       state.last = "";
@@ -310,6 +320,7 @@ export function useWorkspace(remote?: Remote) {
       if (remote) await remote.verify(state.version);
     },
     comparison,
+    remoteStatus,
     compare,
     retry,
     resolve,

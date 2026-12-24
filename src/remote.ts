@@ -2,7 +2,13 @@ import { type Project, type Store, type Item, uid } from "./domain";
 import type { Snapshot } from "./storage";
 
 export type Role = "owner" | "editor" | "viewer";
-export type Space = { id: string; name: string; role: Role; owner: string };
+export type Space = {
+  project?: string;
+  id: string;
+  name: string;
+  role: Role;
+  owner: string;
+};
 export type Account = { name: string; binding: string; spaces: Space[] };
 export type Summary = {
   id: string;
@@ -54,14 +60,14 @@ export async function api<T>(
   if (
     path === "session" &&
     response.ok &&
-    !response.headers.has("X-Noesis-Shadows")
+    !response.headers.has("X-Noesis-Sharing")
   ) {
     // A previous service may still serve the current static files on this machine.
     if (location.port === "5184")
       location.replace("http://127.0.0.1:5185/?account");
     throw new ServiceError(
       409,
-      "Open the latest NOESIS service to preserve geographic records.",
+      "Open the latest NOESIS service to check project access.",
     );
   }
   if (!response.ok) {
@@ -118,6 +124,8 @@ export type Remote = {
   account: Account;
   space: Space;
   initial: Snapshot;
+  poll: (version: number | null) => void;
+  listen: (fn: (version: number | null) => void) => () => void;
   leave: () => void;
   read: () => Promise<Snapshot>;
   verify: (version: number) => Promise<void>;
@@ -130,6 +138,7 @@ export async function openWorkspace(
   selected: string,
   leave: () => void,
 ): Promise<Remote> {
+  let notify: ((v: number | null) => void) | undefined;
   let baseline: Project[] = [];
   async function read() {
     const { projects, version } = await api<{
@@ -172,7 +181,6 @@ export async function openWorkspace(
         }
         i.pdf = pdf;
       }
-    baseline = projects;
     return {
       version,
       data: {
@@ -184,6 +192,7 @@ export async function openWorkspace(
     };
   }
   const initial = await read();
+  baseline = initial.data.projects;
   if (initial.data.current !== selected)
     throw new ServiceError(
       409,
@@ -203,7 +212,18 @@ export async function openWorkspace(
     account,
     leave,
     initial,
-    read,
+    poll: (v) => notify?.(v),
+    listen: (fn) => {
+      notify = fn;
+      return () => {
+        notify = undefined;
+      };
+    },
+    read: async () => {
+      const saved = await read();
+      baseline = saved.data.projects;
+      return saved;
+    },
     verify: async (version) => {
       const state = await api<Pick<Overview, "version" | "role">>(
         path(space) + "/status",

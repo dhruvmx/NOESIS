@@ -1,3 +1,12 @@
+# Stage 10 · Shared projects
+
+Build 0.10.0 · 25 December 2026 · [Local accounts](http://127.0.0.1:5185/?account) · [Review, screenshots, migration and rollback](docs/STAGE-10-REVIEW.md)
+
+**F20 / AC15** · Grant access to one project, inspect changes to the shared brief and canvas, resolve stale edits, reconnect and revoke. SQLite schema 2 adds scoped grants and a bounded activity history. The account directory uses an inline control and the existing comparison view. There is no external invitation or hosted synchronization.
+
+- Clean staged source via `git checkout-index --all --prefix=../../work/clean-stage-10/`. Ran `npm ci --ignore-scripts --no-fund --prefer-offline`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` (49 passed), `npm run integration` (10 passed), `npm audit --audit-level=moderate` (zero findings), `node tests/rollback.mjs ../standalone-stage9-review/dist` (compatible restore passed) and `npm run e2e -- --reporter=list tests/accounts.spec.mjs tests/sharing.spec.mjs` (12 passed). Entry JS 72.10 kB gzip versus 71.78 kB in Stage 9.
+- Browser checks used separate temporary accounts. The first run identified a heading order issue and an incorrect test locator. Corrected both. Checked visible role controls, stale drafts, history, live revocation, dark and small screens, failed saves, restore and purge. Guests can keep downloaded files. Access rechecks depend on connectivity. This local build has no independent security certification.
+
 # Stage 9 · Street shadow study
 
 Build 0.9.0 · 24 December 2026 · [Try the study](http://127.0.0.1:5185/?shadows) · [Method, controls, validation and rollback](docs/STAGE-9-REVIEW.md)
