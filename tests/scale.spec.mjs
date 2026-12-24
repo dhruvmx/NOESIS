@@ -83,7 +83,7 @@ test("inspect a 500-placement 1000-edge project", async ({ page }) => {
     .poll(async () => Math.round((await tile.boundingBox()).x - rect.x))
     .toBe(10);
   await tile.press("Enter");
-  await expect(page.locator(".reader h3")).toHaveText("Finding 262");
+  await expect(page.locator(".reader h2")).toHaveText("Finding 262");
   await page.keyboard.press("Escape");
   await expect(tile).toBeFocused();
   await page.getByRole("button", { name: "List", exact: true }).click();

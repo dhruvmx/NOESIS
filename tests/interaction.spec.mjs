@@ -31,7 +31,7 @@ test.beforeEach(({ page: p }) => {
 });
 test.describe("motion enabled", () => {
   test.use({ reducedMotion: "no-preference" });
-  test("navigation settles on the selected view, keyboard opens an anchored panel and returns focus", async ({
+  test("navigation settles on the selected view, keyboard opens a full settings page and returns focus", async ({
     page: p,
   }) => {
     await p.goto("/");
@@ -65,15 +65,24 @@ test.describe("motion enabled", () => {
     await p.keyboard.press("Escape");
     await expect(button(p, "Add")).toBeFocused();
     await hit(p, "Settings");
-    const dialog = p.getByRole("dialog");
-    await expect(dialog).toHaveCSS("animation-name", "panel-in");
+    const task = p.locator(".taskPage");
+    await expect(task.locator(".taskBody")).toHaveCSS(
+      "animation-name",
+      "content-in",
+    );
     await settle(p);
-    const box = await dialog.boundingBox();
+    const box = await task.boundingBox();
     expect(box.x + box.width).toBeCloseTo(p.viewportSize().width, 0);
     expect(box.height).toEqual(p.viewportSize().height);
-    await shot(p, "stage7-panel");
+    expect(box.x).toBe(0);
+    await expect(task).toHaveCSS("position", "static");
+    await expect(
+      p.locator("dialog,[role=dialog],[aria-modal=true],.scrim"),
+    ).toHaveCount(0);
+    await expect(p.locator(".board")).toBeHidden();
+    await shot(p, "stage12-settings");
     await p.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
+    await expect(task).toHaveCount(0);
     await expect(button(p, "Settings")).toBeFocused();
   });
   test("in-flow choices preserve edits and privacy on Escape, cancel and discard", async ({
@@ -134,14 +143,14 @@ test.describe("motion enabled", () => {
       if (width === 390) await shot(p, "stage7-actions");
     }
     await hit(p, "New note");
-    await expect(p.getByRole("dialog")).toBeVisible();
+    await expect(p.locator(".taskPage")).toBeVisible();
     await settle(p);
     expect(
       await p
-        .locator("dialog")
+        .locator(".taskPage")
         .evaluate((el) => el.scrollWidth - el.clientWidth),
     ).toBeLessThanOrEqual(1);
-    await hit(p, "Close");
+    await hit(p, "Back");
     await expect(button(p, "Add")).toBeFocused();
   });
 });
@@ -170,7 +179,79 @@ test("reduced motion, dark mode and keyboard focus keep decisions accessible", a
   await hit(p, "Add");
   await expect(button(p, "New note")).toBeVisible();
   await hit(p, "New note");
-  await expect(p.locator("dialog")).toHaveCSS("animation-name", "none");
+  await expect(p.locator(".taskBody")).toHaveCSS("animation-name", "none");
   await p.keyboard.press("Escape");
-  await expect(p.locator("dialog")).toHaveCount(0);
+  await expect(p.locator(".taskPage")).toHaveCount(0);
+});
+test("Task pages preserve canvas framing and mobile navigation occupies the whole page", async ({
+  page: p,
+}) => {
+  await p.goto("/");
+  await hit(p, "Zoom in");
+  const transform = () =>
+    p.locator(".plane").evaluate((el) => el.style.transform);
+  const original = await transform();
+  await hit(p, "Settings");
+  await expect(p.getByRole("main")).toHaveCount(1);
+  await expect(button(p, "Back")).toBeFocused();
+  const check = async () => {
+    const { violations } = await new AxeBuilder({ page: p }).analyze();
+    expect
+      .soft(violations.map((v) => [v.id, v.nodes.map((n) => n.target)]))
+      .toEqual([]);
+  };
+  await check();
+  await hit(p, "Dark");
+  await expect(button(p, "Dark")).toHaveAttribute("aria-pressed", "true");
+  await shot(p, "stage12-dark");
+  await check();
+  await hit(p, "Light");
+  await hit(p, "Export current project");
+  await expect(p.locator(".taskPage h1")).toHaveText("Export project");
+  await hit(p, "Back");
+  await settle(p);
+  await expect(button(p, "Settings")).toBeFocused();
+  expect(await transform()).toBe(original);
+  await p.setViewportSize({ width: 360, height: 800 });
+  await hit(p, "Open sidebar");
+  const nav = p.locator("aside");
+  await expect(nav).toHaveCSS("position", "static");
+  await expect(p.locator(".board")).toBeHidden();
+  await expect(button(p, "Collapse sidebar")).toBeFocused();
+  expect((await nav.boundingBox()).width).toBe(360);
+  await shot(p, "stage12-navigation");
+  await p.keyboard.press("Escape");
+  await expect(button(p, "Open sidebar")).toBeFocused();
+  await hit(p, "Open sidebar");
+  await hit(p, "Settings");
+  await expect(nav).toHaveCount(0);
+  await shot(p, "stage12-settings-phone");
+  await hit(p, "Back");
+  await expect(button(p, "Open sidebar")).toBeFocused();
+  await hit(p, "Add");
+  await hit(p, "New note");
+  await shot(p, "stage12-note");
+  await check();
+  await expect(
+    p.locator("dialog,[role=dialog],[aria-modal=true],.scrim"),
+  ).toHaveCount(0);
+});
+
+test("The connection guide takes a row and focus mode returns to the same workspace", async ({
+  page: p,
+}) => {
+  await p.goto("/");
+  await hit(p, "Focus mode");
+  await expect(p.locator("main > header")).toBeHidden();
+  await hit(p, "Exit focus mode");
+  await hit(p, "Connect items");
+  const guide = p.locator(".connectGuide");
+  await expect(guide).toBeVisible();
+  const bounds = await guide.boundingBox();
+  expect((await p.locator(".surface").boundingBox()).y).toBeGreaterThanOrEqual(
+    bounds.y + bounds.height - 1,
+  );
+  await hit(p, "Cancel");
+  await expect(guide).toHaveCount(0);
+  await expect(p.locator("main > header")).toBeVisible();
 });

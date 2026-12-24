@@ -431,9 +431,6 @@
   font-weight: 440;
   margin-top: 3px;
 }
-.graphScrim {
-  display: none;
-}
 @media (max-width: 1200px) {
   .networkCount {
     display: none;
@@ -443,21 +440,25 @@
   }
 }
 @media (max-width: 979px) {
-  .graphRail {
-    position: absolute;
-    inset: 0 0 0 auto;
-    z-index: 3;
-    width: min(92%, 305px);
-    box-shadow: -8px 0 26px #21213714;
+  .showRail > .graphCenter {
+    display: none;
   }
-  .graphScrim,
-  .graphScrim:hover:not(:disabled) {
-    display: block;
-    position: absolute;
-    inset: 0;
-    border-radius: 0;
-    background: #22233222;
-    z-index: 2;
+  .graphRail {
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+    border: 0;
+  }
+  .gRailHead {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .gRailHead .gBack {
+    margin-right: auto;
+  }
+  .gRailHead > button:not(.ic) {
+    gap: 5px;
+    padding-inline: 6px;
   }
   .gLegend {
     justify-content: center;

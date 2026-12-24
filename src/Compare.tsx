@@ -8,10 +8,10 @@ function Changes({ p, other }: { p?: Project; other?: Project }) {
   );
   return (
     <div className="differences">
-      <h4>
+      <h3 className="taskLabel">
         {p.title}
         {p.archived ? " · Archived" : ""}
-      </h4>
+      </h3>
       <small>
         {p.items.length} items · {p.boxes.length} placements · {p.links.length}{" "}
         links
@@ -147,11 +147,11 @@ export function Compare({
       {changed.map(({ id, a, b }) => (
         <div key={id} className="versions">
           <div>
-            <h3>This tab</h3>
+            <h2>This tab</h2>
             <Changes p={a} other={b} />
           </div>
           <div>
-            <h3>Saved workspace</h3>
+            <h2>Saved workspace</h2>
             <Changes p={b} other={a} />
           </div>
         </div>

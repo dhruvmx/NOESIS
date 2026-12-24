@@ -370,8 +370,17 @@ export function Board({
   const latest = useRef(fit);
   latest.current = fit;
   useLayoutEffect(() => {
-    const observer = new ResizeObserver(() => latest.current());
-    observer.observe(frame.current!);
+    let width = -1,
+      height = -1;
+    const observer = new ResizeObserver(([{ contentRect: r }]) => {
+      if (!r.width || !r.height || (r.width === width && r.height === height))
+        return;
+      width = r.width;
+      height = r.height;
+      latest.current();
+    });
+    // The connection guide can change the board height without changing the viewport.
+    observer.observe(frame.current!.parentElement!);
     return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
@@ -395,7 +404,8 @@ export function Board({
   }, [focusId]);
   useEffect(() => {
     function key(e: globalThis.KeyboardEvent) {
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector(".taskPage") || !frame.current?.clientWidth)
+        return;
       if (e.key === "Escape") {
         connect(null);
         expand(false);
@@ -533,227 +543,242 @@ export function Board({
   );
   return (
     <div
-      ref={frame}
       className={"board" + (full ? " full" : "")}
       aria-label="Research canvas"
     >
-      <div
-        className={
-          "surface" + (panOnly ? " pan" : wire !== null ? " wire" : "")
-        }
-        style={{
-          backgroundSize: 24 * cam.z + "px " + 24 * cam.z + "px",
-          backgroundPosition: cam.x + "px " + cam.y + "px",
-        }}
-        onPointerDown={start}
-        onPointerMove={move}
-        onPointerCancel={end}
-        onPointerUp={end}
-        onWheel={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          if (e.shiftKey)
-            setCam((c) => ({ ...c, x: c.x - e.deltaY, y: c.y - e.deltaX }));
-          else
-            zoom(Math.exp(-e.deltaY * 0.0016), {
-              x: e.clientX - rect.left,
-              y: e.clientY - rect.top,
-            });
-        }}
-        onClick={(e) => {
-          if (e.currentTarget === e.target && !skip.current) select("");
-        }}
-      >
-        <div
-          className={"plane" + (p.boxes.length > 100 ? " large" : "")}
-          style={{
-            transform:
-              "translate(" + cam.x + "px," + cam.y + "px) scale(" + cam.z + ")",
-          }}
-        >
-          {useMemo(
-            () => (
-              <>
-                <Edges
-                  boxes={boxes}
-                  links={p.links}
-                  select={(l) => {
-                    if (!skip.current)
-                      show(
-                        readOnly ? "details" : "connect",
-                        items.get(l.from),
-                        undefined,
-                        l,
-                      );
-                  }}
-                />
-                {boxes.map((b) => {
-                  const i = items.get(b.item)!;
-                  return (
-                    <div
-                      key={b.id}
-                      data-box={b.id}
-                      className={
-                        "placed " +
-                        (wire === i.id || active === b.id ? "selected" : "")
-                      }
-                      style={{ width: b.w, height: b.h, top: b.y, left: b.x }}
-                    >
-                      <button
-                        className={"tile " + i.kind}
-                        onClick={(e) => {
-                          if (!skip.current || !e.detail) open(i, b);
-                        }}
-                        onKeyDown={(e) => keyMove(e, b)}
-                        title={"Open " + i.title}
-                        onFocus={(e) => {
-                          if (e.target.matches(":focus-visible")) {
-                            const cam = camera.current;
-                            const el = frame.current!;
-                            if (
-                              b.x * cam.z + cam.x < 0 ||
-                              b.y * cam.z + cam.y < 0 ||
-                              (b.x + b.w) * cam.z + cam.x > el.clientWidth ||
-                              (b.y + b.h) * cam.z + cam.y > el.clientHeight - 70
-                            )
-                              setCam({
-                                ...cam,
-                                x: el.clientWidth / 2 - (b.x + b.w / 2) * cam.z,
-                                y:
-                                  el.clientHeight / 2 - (b.y + b.h / 2) * cam.z,
-                              });
-                          }
-                        }}
-                      >
-                        <span className="sr">
-                          Open {i.kind === "passage" ? i.title : ""}
-                        </span>
-                        <Tile p={p} i={i} />
-                      </button>
-                      {!readOnly && (
-                        <span
-                          className="resize"
-                          title="Resize with drag or Alt + arrow keys"
-                        >
-                          <MoveUpRight size={14} />
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </>
-            ),
-            [boxes, p, active, wire, show, update, toast, items],
-          )}
-        </div>
-      </div>
-      {!readOnly && p.example && !full && (
-        <button
-          className="example"
-          onClick={() => show("project")}
-          title="Start your own project"
-        >
-          Example project <Plus />
-        </button>
-      )}
       {wire !== null && (
-        <button className="hint" onClick={() => connect(null)}>
-          <Unlink size={15} />
-          {wire ? "Select the second item" : "Select two items to connect"} ·
-          Cancel
-        </button>
-      )}
-      {!readOnly && (
-        <div className="dock undo">
-          <Tool
-            I={Undo2}
-            name="Undo"
-            disabled={!canUndo}
-            action={() => {
-              history();
-              requestAnimationFrame(() => latest.current());
-            }}
-          />
-          <Tool
-            I={Redo2}
-            name="Redo"
-            disabled={!canRedo}
-            action={() => {
-              history(true);
-              requestAnimationFrame(() => latest.current());
-            }}
-          />
+        <div className="connectGuide">
+          <span role="status">
+            {wire ? "Select the second item" : "Select two items to connect"}
+          </span>
+          <button className="bare" onClick={() => connect(null)}>
+            <Unlink size={15} />
+            Cancel
+          </button>
         </div>
       )}
-      <div className="dock tools">
-        <Tool
-          I={MousePointer2}
-          name="Select (V)"
-          active={!hand && wire === null}
-          action={() => {
-            pan(false);
-            connect(null);
+      <div ref={frame} className="boardSpace">
+        <div
+          className={
+            "surface" + (panOnly ? " pan" : wire !== null ? " wire" : "")
+          }
+          style={{
+            backgroundSize: 24 * cam.z + "px " + 24 * cam.z + "px",
+            backgroundPosition: cam.x + "px " + cam.y + "px",
           }}
-        />
-        <Tool
-          I={Hand}
-          name="Pan (H)"
-          active={hand}
-          action={() => {
-            pan(true);
-            connect(null);
+          onPointerDown={start}
+          onPointerMove={move}
+          onPointerCancel={end}
+          onPointerUp={end}
+          onWheel={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            if (e.shiftKey)
+              setCam((c) => ({ ...c, x: c.x - e.deltaY, y: c.y - e.deltaX }));
+            else
+              zoom(Math.exp(-e.deltaY * 0.0016), {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top,
+              });
           }}
-        />
+          onClick={(e) => {
+            if (e.currentTarget === e.target && !skip.current) select("");
+          }}
+        >
+          <div
+            className={"plane" + (p.boxes.length > 100 ? " large" : "")}
+            style={{
+              transform:
+                "translate(" +
+                cam.x +
+                "px," +
+                cam.y +
+                "px) scale(" +
+                cam.z +
+                ")",
+            }}
+          >
+            {useMemo(
+              () => (
+                <>
+                  <Edges
+                    boxes={boxes}
+                    links={p.links}
+                    select={(l) => {
+                      if (!skip.current)
+                        show(
+                          readOnly ? "details" : "connect",
+                          items.get(l.from),
+                          undefined,
+                          l,
+                        );
+                    }}
+                  />
+                  {boxes.map((b) => {
+                    const i = items.get(b.item)!;
+                    return (
+                      <div
+                        key={b.id}
+                        data-box={b.id}
+                        className={
+                          "placed " +
+                          (wire === i.id || active === b.id ? "selected" : "")
+                        }
+                        style={{ width: b.w, height: b.h, top: b.y, left: b.x }}
+                      >
+                        <button
+                          className={"tile " + i.kind}
+                          onClick={(e) => {
+                            if (!skip.current || !e.detail) open(i, b);
+                          }}
+                          onKeyDown={(e) => keyMove(e, b)}
+                          title={"Open " + i.title}
+                          onFocus={(e) => {
+                            if (e.target.matches(":focus-visible")) {
+                              const cam = camera.current;
+                              const el = frame.current!;
+                              if (
+                                b.x * cam.z + cam.x < 0 ||
+                                b.y * cam.z + cam.y < 0 ||
+                                (b.x + b.w) * cam.z + cam.x > el.clientWidth ||
+                                (b.y + b.h) * cam.z + cam.y >
+                                  el.clientHeight - 70
+                              )
+                                setCam({
+                                  ...cam,
+                                  x:
+                                    el.clientWidth / 2 -
+                                    (b.x + b.w / 2) * cam.z,
+                                  y:
+                                    el.clientHeight / 2 -
+                                    (b.y + b.h / 2) * cam.z,
+                                });
+                            }
+                          }}
+                        >
+                          <span className="sr">
+                            Open {i.kind === "passage" ? i.title : ""}
+                          </span>
+                          <Tile p={p} i={i} />
+                        </button>
+                        {!readOnly && (
+                          <span
+                            className="resize"
+                            title="Resize with drag or Alt + arrow keys"
+                          >
+                            <MoveUpRight size={14} />
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </>
+              ),
+              [boxes, p, active, wire, show, update, toast, items],
+            )}
+          </div>
+        </div>
+        {!readOnly && p.example && !full && (
+          <button
+            className="example"
+            onClick={() => show("project")}
+            title="Start your own project"
+          >
+            Example project <Plus />
+          </button>
+        )}
         {!readOnly && (
-          <>
-            <i />
+          <div className="dock undo">
             <Tool
-              I={StickyNote}
-              name="Add note (N)"
-              action={() => show("note")}
-            />
-            <Tool
-              I={Link2}
-              name="Add link or DOI"
-              action={() => show("reference")}
-            />
-            <Tool
-              I={ImagePlus}
-              name="Import image or document"
-              action={() => show("file")}
-            />
-            <Tool
-              I={Library}
-              name="Place from library"
-              action={() => show("add")}
-            />
-            <i />
-            <Tool
-              I={Waypoints}
-              name="Connect items"
-              active={wire !== null}
+              I={Undo2}
+              name="Undo"
+              disabled={!canUndo}
               action={() => {
-                pan(false);
-                connect(wire === null ? "" : null);
+                history();
+                requestAnimationFrame(() => latest.current());
               }}
             />
-          </>
+            <Tool
+              I={Redo2}
+              name="Redo"
+              disabled={!canRedo}
+              action={() => {
+                history(true);
+                requestAnimationFrame(() => latest.current());
+              }}
+            />
+          </div>
         )}
-      </div>
-      <div className="dock zoom">
-        <Tool I={Minus} name="Zoom out" action={() => zoom(0.85)} />
-        <button title="Reset to 100%" onClick={() => zoom(1 / cam.z)}>
-          {Math.round(cam.z * 100)}%
-        </button>
-        <Tool I={Plus} name="Zoom in" action={() => zoom(1 / 0.85)} />
-        <i />
-        <Tool I={Maximize} name="Fit canvas (0)" action={fit} />
-      </div>
-      <div className="dock expand">
-        <Tool
-          I={full ? Shrink : Expand}
-          name={full ? "Exit focus mode" : "Focus mode"}
-          action={() => expand(!full)}
-        />
+        <div className="dock tools">
+          <Tool
+            I={MousePointer2}
+            name="Select (V)"
+            active={!hand && wire === null}
+            action={() => {
+              pan(false);
+              connect(null);
+            }}
+          />
+          <Tool
+            I={Hand}
+            name="Pan (H)"
+            active={hand}
+            action={() => {
+              pan(true);
+              connect(null);
+            }}
+          />
+          {!readOnly && (
+            <>
+              <i />
+              <Tool
+                I={StickyNote}
+                name="Add note (N)"
+                action={() => show("note")}
+              />
+              <Tool
+                I={Link2}
+                name="Add link or DOI"
+                action={() => show("reference")}
+              />
+              <Tool
+                I={ImagePlus}
+                name="Import image or document"
+                action={() => show("file")}
+              />
+              <Tool
+                I={Library}
+                name="Place from library"
+                action={() => show("add")}
+              />
+              <i />
+              <Tool
+                I={Waypoints}
+                name="Connect items"
+                active={wire !== null}
+                action={() => {
+                  pan(false);
+                  connect(wire === null ? "" : null);
+                }}
+              />
+            </>
+          )}
+        </div>
+        <div className="dock zoom">
+          <Tool I={Minus} name="Zoom out" action={() => zoom(0.85)} />
+          <button title="Reset to 100%" onClick={() => zoom(1 / cam.z)}>
+            {Math.round(cam.z * 100)}%
+          </button>
+          <Tool I={Plus} name="Zoom in" action={() => zoom(1 / 0.85)} />
+          <i />
+          <Tool I={Maximize} name="Fit canvas (0)" action={fit} />
+        </div>
+        <div className="dock expand">
+          <Tool
+            I={full ? Shrink : Expand}
+            name={full ? "Exit focus mode" : "Focus mode"}
+            action={() => expand(!full)}
+          />
+        </div>
       </div>
     </div>
   );

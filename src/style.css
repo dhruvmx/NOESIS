@@ -231,7 +231,7 @@ header,
 .kind,
 .tile small,
 .caption,
-.sheethead {
+.taskHead {
   display: flex;
   align-items: center;
 }
@@ -471,23 +471,24 @@ header {
 .right .primary svg:last-child {
   width: 14px;
 }
-.scrim {
-  position: fixed;
-  inset: 0;
-}
-.scrim {
-  display: none;
-}
 .board {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.boardSpace {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
-.board.full {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
+@media (min-width: 901px) {
+  .app:has(.board.full) > aside,
+  .app:has(.board.full) > main > header,
+  .app:has(.board.full) .actionTray {
+    display: none;
+  }
 }
 .surface {
   position: absolute;
@@ -876,21 +877,22 @@ mark {
     display: none;
   }
 }
-.hint {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 14px;
-  background: var(--ink);
-  color: var(--white);
-  padding: 10px 16px;
-  border-radius: 10px;
+.connectGuide {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 5px 14px;
+  background: var(--tint);
+  color: var(--purple);
   font-size: 13px;
-  box-shadow: var(--shadow);
-  z-index: 3;
+  font-weight: 570;
 }
-.hint:hover:not(:disabled) {
-  background: var(--ink);
+.connectGuide .bare {
+  color: inherit;
+  flex: none;
+  min-height: 36px;
 }
 .scroll {
   overflow: auto;
@@ -1062,51 +1064,85 @@ article textarea {
   font-size: 20px;
   margin-top: 22px;
 }
-dialog {
+/* A task replaces the workspace in normal flow. No backdrop, scroll lock or offscreen controls. */
+:is(.app, .directory):has(> .taskPage) > :not(.taskPage) {
+  display: none;
+}
+.taskPage {
+  width: 100%;
+  height: 100dvh;
+  min-width: 0;
   color: var(--ink);
-  width: min(470px, 94vw);
-  max-width: none;
-  max-height: 90dvh;
-  padding: 0;
-  overflow: auto;
-  border: none;
   background: var(--white);
-  border-radius: 17px;
-  box-shadow: 0 16px 70px #15142624;
+  overflow: auto;
+  scroll-padding-block: 76px 22px;
   overscroll-behavior: contain;
 }
-dialog::backdrop {
-  background: #18192e3d;
-}
-.dialogbody {
-  padding: 0 24px 24px;
-}
-.sheethead {
+.taskHead {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 4;
+  height: 58px;
   justify-content: space-between;
-  padding: 19px 0 13px;
+  padding: 0 clamp(12px, 3vw, 48px);
+  gap: 12px;
   background: var(--white);
-}
-.sheethead h2 {
-  font-size: 20px;
-}
-dialog.side {
-  margin: 0 0 0 auto;
-  width: min(460px, 100%);
-  max-height: none;
-  height: 100dvh;
-  border-radius: 0;
-}
-.side .sheethead {
   border-bottom: 1px solid var(--line);
-  margin-bottom: 18px;
 }
-.side .sheethead h2 {
-  font-size: 15px;
+.taskBack {
+  color: var(--ink);
+  min-height: 40px;
+  gap: 9px;
+}
+.taskBack kbd {
+  font-size: 11px;
   color: var(--dim);
-  letter-spacing: 0;
+}
+.taskBrand {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 760;
+  letter-spacing: 0.1em;
+}
+.taskBrand img {
+  width: 23px;
+  height: 23px;
+}
+.taskHead h1 {
+  font-size: 17px;
+  line-height: 1.15;
+  text-align: center;
+}
+.taskPage:not(.wide) .taskBody {
+  width: min(100%, 704px);
+  margin: 0 auto;
+  padding: clamp(26px, 6vh, 70px) clamp(17px, 4vw, 34px)
+    max(env(safe-area-inset-bottom), 42px);
+}
+.taskBody > h1 {
+  font-size: clamp(24px, 3.4vw, 32px);
+  letter-spacing: -0.04em;
+  margin-bottom: 24px;
+}
+@media (max-width: 540px) {
+  .wide .taskBrand,
+  .taskBack kbd {
+    display: none;
+  }
+  .wide .taskHead {
+    justify-content: start;
+  }
+  .taskHead h1 {
+    font-size: 16px;
+  }
+  .taskPage:not(.wide) .taskBody {
+    padding-block-start: 25px;
+  }
+  .taskBody > h1 {
+    margin-bottom: 18px;
+  }
 }
 .reader > small {
   margin: 9px 0 13px;
@@ -1117,7 +1153,7 @@ dialog.side {
   border-radius: 9px;
   margin-top: 14px;
 }
-.reader h3 {
+.reader h2 {
   font-size: 22px;
   margin-right: auto;
 }
@@ -1291,17 +1327,13 @@ textarea {
   }
 }
 @media (max-width: 1049px) {
-  aside {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: 265px;
+  .app > aside {
+    width: 100%;
+    border-right: none;
+    padding-inline: max(0px, calc((100vw - 600px) / 2));
   }
-  .scrim,
-  .scrim:hover:not(:disabled) {
-    display: block;
-    background: #18192e40;
-    z-index: 6;
-    border-radius: 0;
+  .app > aside ~ main {
+    display: none;
   }
 }
 @media (max-height: 730px) {
@@ -1355,9 +1387,6 @@ textarea {
   }
   .expand {
     display: none;
-  }
-  .hint {
-    top: 64px;
   }
 }
 @media (max-width: 767px) {
@@ -1429,20 +1458,6 @@ textarea {
   .dock i {
     margin: 0 1px;
   }
-  .dialogbody {
-    padding: 0 17px 20px;
-  }
-  dialog {
-    width: 100%;
-    max-height: 95dvh;
-    margin: auto 0 0;
-    border-radius: 18px 18px 0 0;
-  }
-  .hint {
-    width: max-content;
-    max-width: 90%;
-    font-size: 12px;
-  }
   .hrow {
     gap: 6px;
   }
@@ -1460,7 +1475,7 @@ textarea {
   .reader .ic {
     width: 30px;
   }
-  .reader h3 {
+  .reader h2 {
     min-width: 0;
   }
   .profile {
@@ -1536,4 +1551,90 @@ textarea {
 }
 .sourceRecord p:last-child {
   margin-bottom: 0;
+}
+
+.taskLabel {
+  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 625;
+  margin: 18px 0 5px;
+}
+.appearance,
+.storageMeter,
+.storageMeter > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.appearance {
+  padding: 5px 0 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.appearance h2,
+.spaceHeading {
+  font-size: 18px;
+}
+.appearance .switch {
+  width: min(100%, 210px);
+  order: 0;
+}
+.appearance .segmentItem {
+  flex: 1;
+}
+.storageMeter {
+  margin: 18px 0 12px;
+  gap: 8px;
+}
+.storageMeter > div {
+  font-weight: 580;
+}
+.storageMeter svg {
+  color: var(--dim);
+}
+.storageMeter meter {
+  appearance: none;
+  display: block;
+  background: var(--hover);
+  border: 0;
+  border-radius: 6px;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+}
+.storageMeter meter::-webkit-meter-bar {
+  background: var(--hover);
+  border: none;
+}
+.storageMeter meter::-webkit-meter-optimum-value {
+  background: var(--action);
+}
+.storageMeter meter::-moz-meter-bar {
+  background: var(--action);
+}
+.storageMeter + p,
+.settingFoot {
+  color: var(--dim);
+}
+.settingLinks {
+  border-block: 1px solid var(--line);
+  padding: 8px 0;
+}
+.settingLinks button {
+  min-height: 46px;
+}
+.settingFoot {
+  font-size: 13px;
+  margin-top: 18px;
+}
+@media (max-width: 460px) {
+  .appearance .switch {
+    width: 100%;
+  }
+  .appearance {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+  }
 }

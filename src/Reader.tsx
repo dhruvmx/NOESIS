@@ -130,7 +130,7 @@ export function Reader({
           </div>
         )}
         <div className="hrow">
-          <h3>{i.title}</h3>
+          <h2>{i.title}</h2>
           {!readOnly && (
             <>
               <IconButton
@@ -197,7 +197,7 @@ export function Reader({
         )}
         {i.comment && (
           <section>
-            <h4>Local comment</h4>
+            <h3 className="taskLabel">Local comment</h3>
             <p style={{ whiteSpace: "pre-wrap" }}>{i.comment}</p>
           </section>
         )}
@@ -290,7 +290,7 @@ export function Reader({
             )}
             {!!original && (
               <>
-                <h4>Page text</h4>
+                <h3 className="taskLabel">Page text</h3>
                 <small>
                   Select a passage with the pointer or Shift + arrow keys.
                 </small>
@@ -461,7 +461,7 @@ export function Reader({
             View in graph
           </button>
         )}
-        <h4>Connections ({links.length})</h4>
+        <h3 className="taskLabel">Connections ({links.length})</h3>
         {links.map((l) => {
           const other = p.items.find(
             (v) => v.id === (l.from === i.id ? l.to : l.from),

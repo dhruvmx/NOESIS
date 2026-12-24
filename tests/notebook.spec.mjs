@@ -57,7 +57,7 @@ async function restore(p, obj) {
   await p.goto("/");
   await click(p, "Settings");
   await click(p, "Restore project");
-  await p.locator("dialog input[type=file]").setInputFiles({
+  await p.locator(".taskPage input[type=file]").setInputFiles({
     name: "replay.noesis.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(obj)),

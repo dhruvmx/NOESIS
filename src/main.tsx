@@ -19,6 +19,8 @@ import {
   MessageSquareQuote,
   Layers,
   PanelLeft,
+  Sun,
+  Moon,
   Search,
   Library as Books,
   Star,
@@ -54,8 +56,8 @@ import { Reader } from "./Reader";
 import {
   IconButton as Tool,
   Row,
-  Sheet,
-  type ModalName,
+  TaskPage,
+  type TaskName,
   type Show,
   labels,
 } from "./ui";
@@ -96,15 +98,15 @@ const Graph = lazy(() => import("./Graph"));
 const GraphExample = lazy(() => import("./GraphExample"));
 const Ask = lazy(() => import("./Ask"));
 const Discovery = lazy(() => import("./Discovery"));
-type Dialog = {
+type WorkspaceTask = {
   temporary?: Item;
   position?: number;
-  name: ModalName;
+  name: TaskName;
   id?: string;
   box?: Box;
   link?: Link;
 };
-const headings: Record<ModalName, string> = {
+const headings: Record<TaskName, string> = {
   graphExample: "Explore a connected project",
   example: "Check a citation across editions",
   note: "New note",
@@ -255,7 +257,7 @@ function App({ remote }: { remote?: Remote }) {
     [nav, sidebar] = useState(
       () => window.matchMedia("(min-width:1050px)").matches,
     ),
-    [modal, setModal] = useState<Dialog | undefined>(() =>
+    [task, setTask] = useState<WorkspaceTask | undefined>(() =>
       !remote && new URLSearchParams(location.search).get("example") === "graph"
         ? { name: "graphExample" }
         : !remote &&
@@ -282,10 +284,10 @@ function App({ remote }: { remote?: Remote }) {
   const timer = useRef<number>(0),
     navRef = useRef<HTMLElement>(null);
   const p = data?.projects.find((v) => v.id === data.current);
-  const current = p?.items.find((i) => i.id === modal?.id) ?? modal?.temporary;
+  const current = p?.items.find((i) => i.id === task?.id) ?? task?.temporary;
   const close = () => {
     dismiss();
-    setModal(undefined);
+    setTask(undefined);
     drop(false);
   };
   const show: Show = (name, i, b, link, position) => {
@@ -310,14 +312,14 @@ function App({ remote }: { remote?: Remote }) {
           "shortcuts",
           "export",
           "search",
-        ] as ModalName[]
+        ] as TaskName[]
       ).includes(name)
     ) {
       toast("Viewers have read-only access.");
       return;
     }
     if (menu) addTrigger.current?.focus({ preventScroll: true });
-    setModal({
+    setTask({
       name,
       id: i?.id,
       position,
@@ -377,10 +379,22 @@ function App({ remote }: { remote?: Remote }) {
       mq.removeEventListener("change", resize);
     };
   }, []);
-  // Keep shortcuts in sync with the visible dialog before the next key event.
+  // On small screens navigation is its own page. Focus follows the page.
+  const mobileNav = useRef(false);
+  useLayoutEffect(() => {
+    const open = nav && window.innerWidth < 1050;
+    if (open && !mobileNav.current)
+      navRef.current?.querySelector("button")?.focus();
+    if (!open && mobileNav.current && !task)
+      document
+        .querySelector<HTMLElement>(".headerleft button")
+        ?.focus({ preventScroll: true });
+    mobileNav.current = open;
+  }, [nav, task]);
+  // Keep shortcuts in sync with the current task before the next key event.
   useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
-      if (modal || !p) return;
+      if (task || !p || e.defaultPrevented) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         show("search");
@@ -406,25 +420,6 @@ function App({ remote }: { remote?: Remote }) {
         e.preventDefault();
         show("note");
       }
-      if (
-        e.key === "Tab" &&
-        nav &&
-        window.innerWidth < 1050 &&
-        navRef.current
-      ) {
-        const buttons = Array.from(navRef.current.querySelectorAll("button"));
-        const idx = buttons.indexOf(
-          document.activeElement as HTMLButtonElement,
-        );
-        if (
-          idx < 0 ||
-          (!e.shiftKey && idx === buttons.length - 1) ||
-          (e.shiftKey && idx === 0)
-        ) {
-          e.preventDefault();
-          buttons[e.shiftKey ? buttons.length - 1 : 0]?.focus();
-        }
-      }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -434,12 +429,12 @@ function App({ remote }: { remote?: Remote }) {
   const store = data,
     project = p;
   const pdfView =
-    modal?.name === "details" && !!current && !!origin(current, p)?.pdf;
+    task?.name === "details" && !!current && !!origin(current, p)?.pdf;
   async function backup(suffix = "") {
     try {
       await exportBackup(project, suffix);
       // Reading a large PDF can outlive the sheet that started the download.
-      setModal((open) => (open === modal ? undefined : open));
+      setTask((open) => (open === task ? undefined : open));
     } catch {
       toast("Backup failed. Check storage and try again.");
     }
@@ -547,7 +542,7 @@ function App({ remote }: { remote?: Remote }) {
   function groupPage(id: string) {
     viewPage(id ? "Collection" : "List", id);
   }
-  const name = modal?.name;
+  const name = task?.name;
   function content(): ReactNode {
     if (!name) return;
     switch (name) {
@@ -668,17 +663,17 @@ function App({ remote }: { remote?: Remote }) {
           current && (
             <Reader
               {...shared}
-              readOnly={readOnly || !!modal?.temporary}
+              readOnly={readOnly || !!task?.temporary}
               graph={
-                modal?.temporary
+                task?.temporary
                   ? undefined
                   : () => viewPage("Graph", "", current.id)
               }
-              b={modal?.box}
+              b={task?.box}
               i={current}
               add={add}
               put={put}
-              position={modal?.position}
+              position={task?.position}
               notebook={(id) => viewPage("Notebook", "", id)}
               atlas={(id) => viewPage("Atlas", "", id)}
               data={(id) => viewPage("Data", "", id)}
@@ -690,7 +685,7 @@ function App({ remote }: { remote?: Remote }) {
       case "connect":
         return (
           current && (
-            <LinkForm {...shared} i={current} l={modal?.link} close={close} />
+            <LinkForm {...shared} i={current} l={task?.link} close={close} />
           )
         );
       case "remove": {
@@ -743,46 +738,70 @@ function App({ remote }: { remote?: Remote }) {
       case "settings":
         return (
           <>
-            <label>
-              Appearance
-              <select value={theme} onChange={(e) => paint(e.target.value)}>
-                <option>Light</option>
-                <option>Dark</option>
-              </select>
-            </label>
-            <h3>{remote ? remote.space.name : "Local workspace"}</h3>
-            <small>
-              PDF storage · {(pdfBytes(project) / 1048576).toFixed(2)} of 60 MiB
-              used in this project
-            </small>
+            <div className="appearance">
+              <h2>Appearance</h2>
+              <Segments label="Appearance" value={theme}>
+                {(["Light", "Dark"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    data-value={mode}
+                    aria-pressed={mode === theme}
+                    className={mode === theme ? "chosen" : ""}
+                    onClick={() => paint(mode)}
+                  >
+                    {mode === "Light" ? <Sun /> : <Moon />}
+                    {mode}
+                  </button>
+                ))}
+              </Segments>
+            </div>
+            <h2 className="spaceHeading">
+              {remote ? remote.space.name : "Local workspace"}
+            </h2>
+            <div className="storageMeter">
+              <div>
+                <HardDrive />
+                PDF storage
+              </div>
+              <small>
+                {(pdfBytes(project) / 1048576).toFixed(2)} of 60 MiB
+              </small>
+              <meter
+                aria-label="Project PDF storage in MiB"
+                value={pdfBytes(project) / 1048576}
+                max={60}
+              />
+            </div>
             <p>
               {remote
-                ? "Stored by NOESIS on this machine. Everyone in this workspace can read and export its projects."
-                : "Projects stay in this browser. Anyone using this profile can access them. Create a private account for separate workspaces on this machine."}
+                ? "Stored on this machine. People with project access can read and export a copy."
+                : "Anyone using this browser profile can open these projects. Use a local account to keep workspaces separate."}
             </p>
-            <button className="row" onClick={accounts}>
-              <Layers />
-              {accountLabel}
-              <ChevronRight className="push" />
-            </button>
-            <button className="row" onClick={() => show("export")}>
-              <Download />
-              Export current project
-            </button>
-            {!readOnly && !scoped && (
-              <>
-                <button className="row" onClick={() => show("restore")}>
-                  <RotateCcw />
-                  Restore project
-                </button>
-                <button className="row" onClick={() => show("example")}>
-                  <BookOpen />
-                  Try the PDF example
-                </button>
-              </>
-            )}
+            <div className="settingLinks">
+              <button className="row" onClick={accounts}>
+                <Layers />
+                {accountLabel}
+                <ChevronRight className="push" />
+              </button>
+              <button className="row" onClick={() => show("export")}>
+                <Download />
+                Export current project
+              </button>
+              {!readOnly && !scoped && (
+                <>
+                  <button className="row" onClick={() => show("restore")}>
+                    <RotateCcw />
+                    Restore project
+                  </button>
+                  <button className="row" onClick={() => show("example")}>
+                    <BookOpen />
+                    Try the PDF example
+                  </button>
+                </>
+              )}
+            </div>
             {project.example && (
-              <p>
+              <p className="settingFoot">
                 “{project.title}” started as an editable example. Check the
                 evidence notes before using sample material.
               </p>
@@ -908,7 +927,7 @@ function App({ remote }: { remote?: Remote }) {
                 onChange={(e) => search(e.target.value)}
               />
             </div>
-            {choices.length > 0 && <h4>Commands</h4>}
+            {choices.length > 0 && <h2 className="taskLabel">Commands</h2>}
             {global &&
               "graph backlinks tags network".includes(
                 query.trim().toLowerCase(),
@@ -983,7 +1002,9 @@ function App({ remote }: { remote?: Remote }) {
                 <ChevronRight className="push" />
               </button>
             ))}
-            <h4>{global ? "Items" : "Place an item from this project"}</h4>
+            <h2 className="taskLabel">
+              {global ? "Items" : "Place an item from this project"}
+            </h2>
             {!pool.length && <p>No items match this search.</p>}
             {pool.slice(0, 50).map(({ i, x }) => (
               <Row
@@ -1011,177 +1032,170 @@ function App({ remote }: { remote?: Remote }) {
   return (
     <div className="app">
       {nav && (
-        <>
-          <button
-            aria-label="Dismiss navigation"
-            className="scrim"
-            onClick={() => sidebar(false)}
-          />
-          <aside ref={navRef}>
-            <div className="brand">
-              <img src="/mark.svg" alt="" />
-              {brand}
-              <Tool
-                I={PanelLeft}
-                name="Collapse sidebar"
-                action={() => sidebar(false)}
-              />
-            </div>
-            <div className="navscroll">
-              <button className="search" onClick={() => show("search")}>
-                <Search />
-                Search<kbd className="push">Ctrl K</kbd>
-              </button>
-              <button
-                className={view === "Library" ? "on" : ""}
-                onClick={() => viewPage("Library")}
-              >
-                <Books />
-                Library
-              </button>
-              {!readOnly && (
-                <button
-                  className={view === "Discover" ? "on" : ""}
-                  onClick={() => viewPage("Discover")}
-                >
-                  <Compass />
-                  Discover
-                </button>
-              )}
-              <button
-                className={view === "Ask" ? "on" : ""}
-                onClick={() => viewPage("Ask")}
-              >
-                <MessageSquareQuote />
-                Ask sources
-              </button>
-              <button
-                className={view === "Data" ? "on" : ""}
-                onClick={() => viewPage("Data")}
-              >
-                <Table2 />
-                Data lab
-              </button>
-              <button
-                className={view === "Notebook" ? "on" : ""}
-                onClick={() => viewPage("Notebook")}
-              >
-                <NotebookPen />
-                Notebook
-              </button>
-              <button
-                className={view === "Atlas" ? "on" : ""}
-                onClick={() => viewPage("Atlas")}
-              >
-                <AtlasIcon />
-                Atlas
-              </button>
-              <button
-                className={view === "Starred" ? "on" : ""}
-                onClick={() => viewPage("Starred")}
-              >
-                <Star />
-                Starred
-              </button>
-              <div className="navlabel">
-                Projects
-                {!readOnly && !scoped && (
-                  <Tool
-                    I={Plus}
-                    name="New project"
-                    action={() => show("project")}
-                  />
-                )}
-              </div>
-              {active.map((x) => {
-                const selected =
-                  p.id === x.id && choices.some(([k]) => k === currentView);
-                return (
-                  <button
-                    key={x.id}
-                    className={selected ? "on" : ""}
-                    onClick={() => visit(x)}
-                  >
-                    {selected ? <FolderOpen /> : <Folder />}
-                    <span>{x.title}</span>
-                  </button>
-                );
-              })}
-              <div className="navlabel">
-                Collections
-                {!readOnly && (
-                  <Tool
-                    I={Plus}
-                    name="New collection"
-                    action={() => show("collection")}
-                  />
-                )}
-              </div>
-              {p.groups.map((g, j) => (
-                <button
-                  key={g.id}
-                  onClick={() => groupPage(g.id)}
-                  className={g.id === selectedGroup ? "on" : ""}
-                >
-                  <i
-                    style={{
-                      background: [
-                        "#8d72df",
-                        "#4ca990",
-                        "#ea9959",
-                        "#578cd6",
-                        "#d47890",
-                      ][j % 5],
-                    }}
-                  />
-                  <span>{g.title}</span>
-                  <em className="push">
-                    {p.items.filter((i) => i.group === g.id).length}
-                  </em>
-                </button>
-              ))}
-              {!p.groups.length && (
-                <small style={{ paddingLeft: 11 }}>No collections yet</small>
-              )}
-            </div>
-            <div className="navfoot">
-              <button
-                className={view === "Archive" ? "on" : ""}
-                onClick={() => viewPage("Archive")}
-              >
-                <Archive />
-                Archive
-              </button>
-              <button onClick={() => show("shortcuts")}>
-                <Keyboard />
-                Shortcuts
-              </button>
-              <button onClick={() => show("settings")}>
-                <Settings2 />
-                Settings
-              </button>
-            </div>
-            <button className="profile" onClick={accounts} title={accountLabel}>
-              <span>{remote ? <Layers /> : <HardDrive />}</span>
-              <div>
-                {remote ? (
-                  <>
-                    <span className="sr">Workspaces</span>
-                    <span>{remote.space.name}</span>
-                    <small>
-                      {remote.account.name} · {remote.space.role}
-                    </small>
-                  </>
-                ) : (
-                  <>
-                    Local workspace<small>Private accounts</small>
-                  </>
-                )}
-              </div>
-              <ChevronRight className="push" />
+        <aside ref={navRef} aria-label="Workspace navigation">
+          <div className="brand">
+            <img src="/mark.svg" alt="" />
+            {brand}
+            <Tool
+              I={PanelLeft}
+              name="Collapse sidebar"
+              action={() => sidebar(false)}
+            />
+          </div>
+          <div className="navscroll">
+            <button className="search" onClick={() => show("search")}>
+              <Search />
+              Search<kbd className="push">Ctrl K</kbd>
             </button>
-          </aside>
-        </>
+            <button
+              className={view === "Library" ? "on" : ""}
+              onClick={() => viewPage("Library")}
+            >
+              <Books />
+              Library
+            </button>
+            {!readOnly && (
+              <button
+                className={view === "Discover" ? "on" : ""}
+                onClick={() => viewPage("Discover")}
+              >
+                <Compass />
+                Discover
+              </button>
+            )}
+            <button
+              className={view === "Ask" ? "on" : ""}
+              onClick={() => viewPage("Ask")}
+            >
+              <MessageSquareQuote />
+              Ask sources
+            </button>
+            <button
+              className={view === "Data" ? "on" : ""}
+              onClick={() => viewPage("Data")}
+            >
+              <Table2 />
+              Data lab
+            </button>
+            <button
+              className={view === "Notebook" ? "on" : ""}
+              onClick={() => viewPage("Notebook")}
+            >
+              <NotebookPen />
+              Notebook
+            </button>
+            <button
+              className={view === "Atlas" ? "on" : ""}
+              onClick={() => viewPage("Atlas")}
+            >
+              <AtlasIcon />
+              Atlas
+            </button>
+            <button
+              className={view === "Starred" ? "on" : ""}
+              onClick={() => viewPage("Starred")}
+            >
+              <Star />
+              Starred
+            </button>
+            <div className="navlabel">
+              Projects
+              {!readOnly && !scoped && (
+                <Tool
+                  I={Plus}
+                  name="New project"
+                  action={() => show("project")}
+                />
+              )}
+            </div>
+            {active.map((x) => {
+              const selected =
+                p.id === x.id && choices.some(([k]) => k === currentView);
+              return (
+                <button
+                  key={x.id}
+                  className={selected ? "on" : ""}
+                  onClick={() => visit(x)}
+                >
+                  {selected ? <FolderOpen /> : <Folder />}
+                  <span>{x.title}</span>
+                </button>
+              );
+            })}
+            <div className="navlabel">
+              Collections
+              {!readOnly && (
+                <Tool
+                  I={Plus}
+                  name="New collection"
+                  action={() => show("collection")}
+                />
+              )}
+            </div>
+            {p.groups.map((g, j) => (
+              <button
+                key={g.id}
+                onClick={() => groupPage(g.id)}
+                className={g.id === selectedGroup ? "on" : ""}
+              >
+                <i
+                  style={{
+                    background: [
+                      "#8d72df",
+                      "#4ca990",
+                      "#ea9959",
+                      "#578cd6",
+                      "#d47890",
+                    ][j % 5],
+                  }}
+                />
+                <span>{g.title}</span>
+                <em className="push">
+                  {p.items.filter((i) => i.group === g.id).length}
+                </em>
+              </button>
+            ))}
+            {!p.groups.length && (
+              <small style={{ paddingLeft: 11 }}>No collections yet</small>
+            )}
+          </div>
+          <div className="navfoot">
+            <button
+              className={view === "Archive" ? "on" : ""}
+              onClick={() => viewPage("Archive")}
+            >
+              <Archive />
+              Archive
+            </button>
+            <button onClick={() => show("shortcuts")}>
+              <Keyboard />
+              Shortcuts
+            </button>
+            <button onClick={() => show("settings")}>
+              <Settings2 />
+              Settings
+            </button>
+          </div>
+          <button className="profile" onClick={accounts} title={accountLabel}>
+            <span>{remote ? <Layers /> : <HardDrive />}</span>
+            <div>
+              {remote ? (
+                <>
+                  <span className="sr">Workspaces</span>
+                  <span>{remote.space.name}</span>
+                  <small>
+                    {remote.account.name} · {remote.space.role}
+                  </small>
+                </>
+              ) : (
+                <>
+                  Local workspace<small>Private accounts</small>
+                </>
+              )}
+            </div>
+            <ChevronRight className="push" />
+          </button>
+        </aside>
       )}
       <main data-view={currentView}>
         {currentView !== "Brief" && (
@@ -1554,8 +1568,8 @@ function App({ remote }: { remote?: Remote }) {
         )}
       </main>
       {name && (
-        <Sheet
-          key={name + (modal?.id || "")}
+        <TaskPage
+          step={name + (task?.id || "")}
           title={
             name === "details" && current
               ? pdfView
@@ -1566,12 +1580,12 @@ function App({ remote }: { remote?: Remote }) {
               : headings[name]
           }
           close={close}
-          side={name === "details" && !pdfView}
+
           wide={pdfView || name === "compare"}
         >
           {panel}
           {content()}
-        </Sheet>
+        </TaskPage>
       )}
     </div>
   );

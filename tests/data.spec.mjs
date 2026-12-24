@@ -68,7 +68,7 @@ async function restore(p, data) {
   await p.goto("/");
   await hit(p, "Settings");
   await hit(p, "Restore project");
-  await p.locator("dialog input[type=file]").setInputFiles({
+  await p.locator(".taskPage input[type=file]").setInputFiles({
     name: "field.noesis.json",
     mimeType: "application/json",
     buffer: data,

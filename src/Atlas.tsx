@@ -139,170 +139,183 @@ function CountyMap({
     "tenths °F",
   );
   return (
-    <div className="geoMap">
-      <svg
-        className="countyMap"
-        viewBox="-65 0 818 826"
-        role="group"
-        aria-label={"Bay Area counties, " + when(site.index)}
-      >
-        <defs>
-          <pattern
-            id="bayGrid"
-            width="145"
-            height="184"
-            x="95"
-            y="0"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M145 0H0V184"
-              fill="none"
-              stroke="currentColor"
-              opacity=".14"
-              strokeDasharray="3 5"
-            />
-          </pattern>
-        </defs>
-        <g
-          className="bayZoom"
-          style={{
-            transform: zoom
-              ? "translate(" +
-                (344 - active.x * 1.7) +
-                "px," +
-                (413 - active.y * 1.7) +
-                "px) scale(1.7)"
-              : "none",
-          }}
+    <>
+      <div className="geoMap">
+        <svg
+          className="countyMap"
+          viewBox="-65 0 818 826"
+          role="group"
+          aria-label={"Bay Area counties, " + when(site.index)}
         >
-          {shapes.map(
-            ([id, path]) =>
-              !area(id) && (
-                <path className="nearby" d={path} key={id} fillRule="evenodd" />
-              ),
-          )}
-          <rect
-            x="-500"
-            y="-600"
-            width="2000"
-            height="2000"
-            fill="url(#bayGrid)"
-            pointerEvents="none"
-          />
-          <text className="ocean" x="60" y="586" transform="rotate(30 60 586)">
-            Pacific Ocean
-          </text>
-          {shapes.map(([id, path]) => {
-            const c = area(id),
-              v = c?.tenths[site.index];
-            if (!c) return null;
-            const enabled = shown.includes(id) && v != null;
-            return (
+          <defs>
+            <pattern
+              id="bayGrid"
+              width="145"
+              height="184"
+              x="95"
+              y="0"
+              patternUnits="userSpaceOnUse"
+            >
               <path
-                key={id}
-                d={path}
-                fillRule="evenodd"
-                data-code={id}
-                fill={enabled ? paint(v) : "var(--geo-muted)"}
-                className="geoRegion"
-                role="button"
-                aria-label={
-                  c.name +
-                  " · " +
-                  (v != null ? formatTemp(v, site.unit) : "No data")
-                }
-                aria-pressed={enabled && id === site.code}
-                tabIndex={enabled ? 0 : -1}
-                aria-disabled={!enabled}
-                onFocus={() => {
-                  if (zoom && id !== site.code) magnify(false);
-                }}
-                onKeyDown={(e) => {
-                  if (enabled && (e.key === "Enter" || e.key === " ")) {
-                    e.preventDefault();
-                    select(id);
-                  }
-                }}
-                onClick={() => {
-                  if (enabled) select(id);
-                }}
+                d="M145 0H0V184"
+                fill="none"
+                stroke="currentColor"
+                opacity=".14"
+                strokeDasharray="3 5"
               />
-            );
-          })}
-          {shown.includes(site.code) && (
-            <path
-              className="selectedOutline"
-              d={shapes.find((s) => s[0] === site.code)?.[1]}
-              fill="none"
-              fillRule="evenodd"
+            </pattern>
+          </defs>
+          <g
+            className="bayZoom"
+            style={{
+              transform: zoom
+                ? "translate(" +
+                  (344 - active.x * 1.7) +
+                  "px," +
+                  (413 - active.y * 1.7) +
+                  "px) scale(1.7)"
+                : "none",
+            }}
+          >
+            {shapes.map(
+              ([id, path]) =>
+                !area(id) && (
+                  <path
+                    className="nearby"
+                    d={path}
+                    key={id}
+                    fillRule="evenodd"
+                  />
+                ),
+            )}
+            <rect
+              x="-500"
+              y="-600"
+              width="2000"
+              height="2000"
+              fill="url(#bayGrid)"
+              pointerEvents="none"
             />
-          )}
-          {counties.map((c) => {
-            const v = c.tenths[site.index];
-            if (!shown.includes(c.code) || v == null) return null;
-            const sf = c.code === "06075",
-              sm = c.code === "06081",
-              x = sf ? 162 : sm ? 202 : c.x,
-              y = sf ? 455 : sm ? 557 : c.y;
-            return (
-              <g key={c.code} className="geoLabel" aria-hidden>
-                {(sf || sm) && (
-                  <>
-                    <path
-                      d={
-                        "M" +
-                        (x + 24) +
-                        " " +
-                        (y + 17) +
-                        "H" +
-                        (c.x - 40) +
-                        "L" +
-                        c.x +
-                        " " +
-                        c.y
-                      }
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                    />
-                    <circle cx={c.x} cy={c.y} r={4} />
-                  </>
-                )}
-                <g
-                  transform={
-                    "translate(" +
-                    x +
-                    " " +
-                    y +
-                    ") scale(" +
-                    (zoom ? 0.76 : 1) +
-                    ")"
+            <text
+              className="ocean"
+              x="60"
+              y="586"
+              transform="rotate(30 60 586)"
+            >
+              Pacific Ocean
+            </text>
+            {shapes.map(([id, path]) => {
+              const c = area(id),
+                v = c?.tenths[site.index];
+              if (!c) return null;
+              const enabled = shown.includes(id) && v != null;
+              return (
+                <path
+                  key={id}
+                  d={path}
+                  fillRule="evenodd"
+                  data-code={id}
+                  fill={enabled ? paint(v) : "var(--geo-muted)"}
+                  className="geoRegion"
+                  role="button"
+                  aria-label={
+                    c.name +
+                    " · " +
+                    (v != null ? formatTemp(v, site.unit) : "No data")
                   }
-                >
-                  <text y="-6">{c.name}</text>
-                  <text className="mapValue" y="17">
-                    {toUnit(v, site.unit).toFixed(1)}°
-                  </text>
+                  aria-pressed={enabled && id === site.code}
+                  tabIndex={enabled ? 0 : -1}
+                  aria-disabled={!enabled}
+                  onFocus={() => {
+                    if (zoom && id !== site.code) magnify(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (enabled && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      select(id);
+                    }
+                  }}
+                  onClick={() => {
+                    if (enabled) select(id);
+                  }}
+                />
+              );
+            })}
+            {shown.includes(site.code) && (
+              <path
+                className="selectedOutline"
+                d={shapes.find((s) => s[0] === site.code)?.[1]}
+                fill="none"
+                fillRule="evenodd"
+              />
+            )}
+            {counties.map((c) => {
+              const v = c.tenths[site.index];
+              if (!shown.includes(c.code) || v == null) return null;
+              const sf = c.code === "06075",
+                sm = c.code === "06081",
+                x = sf ? 162 : sm ? 202 : c.x,
+                y = sf ? 455 : sm ? 557 : c.y;
+              return (
+                <g key={c.code} className="geoLabel" aria-hidden>
+                  {(sf || sm) && (
+                    <>
+                      <path
+                        d={
+                          "M" +
+                          (x + 24) +
+                          " " +
+                          (y + 17) +
+                          "H" +
+                          (c.x - 40) +
+                          "L" +
+                          c.x +
+                          " " +
+                          c.y
+                        }
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.8}
+                      />
+                      <circle cx={c.x} cy={c.y} r={4} />
+                    </>
+                  )}
+                  <g
+                    transform={
+                      "translate(" +
+                      x +
+                      " " +
+                      y +
+                      ") scale(" +
+                      (zoom ? 0.76 : 1) +
+                      ")"
+                    }
+                  >
+                    <text y="-6">{c.name}</text>
+                    <text className="mapValue" y="17">
+                      {toUnit(v, site.unit).toFixed(1)}°
+                    </text>
+                  </g>
                 </g>
-              </g>
-            );
-          })}
-        </g>
-      </svg>
-      <button
-        className="geoZoom"
-        onClick={() => magnify(!zoom)}
-        aria-label={zoom ? "Show all counties" : "Zoom to county"}
-        disabled={!shown.length}
-      >
-        {zoom ? <Maximize2 /> : <ZoomIn />}
-      </button>
-      <div className="geoNorth" aria-hidden>
-        <b>N</b>
-        <svg viewBox="0 0 20 22">
-          <path d="M10 0L2 21L10 16L18 21Z" fill="currentColor" />
+              );
+            })}
+          </g>
         </svg>
+        <button
+          className="geoZoom"
+          onClick={() => magnify(!zoom)}
+          aria-label={zoom ? "Show all counties" : "Zoom to county"}
+          disabled={!shown.length}
+        >
+          {zoom ? <Maximize2 /> : <ZoomIn />}
+        </button>
+        <div className="geoNorth" aria-hidden>
+          <b>N</b>
+          <svg viewBox="0 0 20 22">
+            <path d="M10 0L2 21L10 16L18 21Z" fill="currentColor" />
+          </svg>
+        </div>
+        <small className="geoCredit">US Census Bureau via GodsEyeView</small>
       </div>
       {(!shown.length || !!unmatched.length || !!missing.length) && (
         <div className="geoWarning" role="status">
@@ -312,8 +325,7 @@ function CountyMap({
               [...unmatched, ...missing].join(", ")}
         </div>
       )}
-      <small className="geoCredit">US Census Bureau via GodsEyeView</small>
-    </div>
+    </>
   );
 }
 

@@ -43,8 +43,8 @@ async function axe(p) {
     .toEqual([]);
 }
 const load = async (p, data) => {
-  // Downloads can complete before React has dismissed the export dialog.
-  await expect(p.locator("dialog[open]")).toHaveCount(0);
+  // Downloads can complete before React has returned from export.
+  await expect(p.locator(".taskPage")).toHaveCount(0);
   await expect(btn(p, "Brief")).toBeVisible();
   await p.keyboard.press("Control+k");
   await expect(label(p, "Search")).toBeFocused();
@@ -124,7 +124,7 @@ test("precise second occurrence survives edition change, metadata edits, export 
   await p.getByTitle("Open walk-1", { exact: true }).click();
   await label(p, "View edition").selectOption({ index: 1 });
   await expect(label(p, "Page text")).toHaveValue(/Shade reaches/);
-  await click(p, "Close");
+  await click(p, "Back");
   await click(p, "Brief");
   await fill(p, "Brief in Markdown", "A second bench faces the road. ");
   await click(p, "Cite");
@@ -138,7 +138,7 @@ test("precise second occurrence survives edition change, metadata edits, export 
   expect(await grab(p, /Download original PDF/)).toEqual(
     await fs.readFile(first),
   );
-  await click(p, "Close");
+  await click(p, "Back");
   await click(p, "Export");
   const backup = JSON.parse(
     (await grab(p, /Private project backup/)).toString(),
@@ -211,10 +211,10 @@ test("rotated page, zoom and Unicode ranges via keyboard, responsive PDF reader"
   await click(p, "Save highlight");
   await p.getByTitle("Open Café", { exact: true }).click();
   await expect(mark).toHaveCount(1);
-  await click(p, "Close");
+  await click(p, "Back");
   await click(p, "Settings");
-  await p.getByLabel("Appearance").selectOption("Dark");
-  await click(p, "Close");
+  await click(p, "Dark");
+  await click(p, "Back");
   await p.getByTitle("Open Café", { exact: true }).click();
   for (const width of [1440, 1024, 768, 640, 390, 360, 320]) {
     await p.setViewportSize({ width, height: 840 });
@@ -234,7 +234,7 @@ test("rotated page, zoom and Unicode ranges via keyboard, responsive PDF reader"
     await expect(mark).toHaveCount(1);
     await expect
       .poll(() =>
-        p.locator("dialog").evaluate((d) => d.scrollWidth - d.clientWidth),
+        p.locator(".taskPage").evaluate((d) => d.scrollWidth - d.clientWidth),
       )
       .toBeLessThanOrEqual(1);
     await expect(btn(p, "Download original PDF")).toBeInViewport();
@@ -447,7 +447,7 @@ test("upgrading the Stage 1 storage key leaves a working rollback snapshot", asy
   await expect(p.locator("article h1")).toHaveText("Legacy working copy");
   await p.locator(".cite").last().click();
   await expect(p.locator(".sourceText mark")).toContainText("40%");
-  await click(p, "Close");
+  await click(p, "Back");
   await fill(p, "Brief in Markdown", "A new draft after migration");
   await saved(p);
   const result = await p.evaluate(async () => {
@@ -499,7 +499,7 @@ test("failed lookup and cancelled import can be retried without side effects", a
     );
   });
   await p.keyboard.press("Control+k");
-  await click(p.getByRole("dialog"), "Add link or DOI");
+  await click(p.locator(".taskPage"), "Add link or DOI");
   await fill(p, "URL or DOI", "10.1000/testing");
   expect(calls).toBe(0);
   await click(p, "Look up in Crossref");
@@ -520,7 +520,7 @@ test("failed lookup and cancelled import can be retried without side effects", a
   await click(p, "Cancel");
   await expect(p.getByTitle("Open walk-1")).toHaveCount(0);
   await upload(p);
-  await click(p, "Close");
+  await click(p, "Back");
   await expect(p.getByTitle("Open walk-1")).toHaveCount(1);
 });
 test("source on edition two produces a distinct reference and accessible missing-anchor state", async ({
@@ -622,13 +622,15 @@ test("lightweight routes stay local and new source controls reflow at phone widt
     await expect(label(p, "Page text")).toHaveValue(/Shade follows/);
     await expect
       .poll(() =>
-        p.locator("dialog").evaluate((el) => el.scrollWidth - el.clientWidth),
+        p
+          .locator(".taskPage")
+          .evaluate((el) => el.scrollWidth - el.clientWidth),
       )
       .toBeLessThanOrEqual(1);
   }
   await click(p, "Select whole passage");
   await expect(btn(p, "Save highlight")).toBeEnabled();
-  await click(p, "Close");
+  await click(p, "Back");
   await click(p, "Brief");
   await click(p, "Blocks");
   await expect

@@ -292,7 +292,7 @@ export function graphExample(): Project {
 export default function GraphExample({ open }: { open: (p: Project) => void }) {
   return (
     <div className="form">
-      <h3>Shade atlas</h3>
+      <h2>Shade atlas</h2>
       <p>
         Explore 12 fictional walking routes, each with a field observation, a
         highlighted passage and an audit plan. Follow a backlink to its source

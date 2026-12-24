@@ -32,7 +32,7 @@ import {
   type Summary,
   type Role,
 } from "./remote";
-import { Sheet, IconButton } from "./ui";
+import { TaskPage, IconButton } from "./ui";
 import { readLocal } from "./storage";
 import { project, type Project } from "./domain";
 import { pdfBytes, readBackup } from "./backups";
@@ -412,7 +412,7 @@ function Desk({
     info?.projects.filter((x) =>
       trash ? x.removed : !x.removed && !x.archived,
     ) || [];
-  function dialog(p?: Panel) {
+  function accountTask(p?: Panel) {
     show(p);
     fail("");
     rename("");
@@ -424,7 +424,7 @@ function Desk({
     select(s);
     inspect("");
     bin(false);
-    dialog();
+    accountTask();
   }
   async function run(task: () => Promise<void>) {
     if (busy) return;
@@ -451,7 +451,7 @@ function Desk({
       return;
     }
     choose(a);
-    dialog();
+    accountTask();
     const active = a.spaces.find((s) => s.id === space.id) || a.spaces[0];
     if (active.id !== space.id) changeSpace(active.id);
     else {
@@ -505,7 +505,7 @@ function Desk({
         version: info!.version,
       });
       await refresh();
-      dialog();
+      accountTask();
       tell(
         action === "trash"
           ? "Moved to trash."
@@ -531,7 +531,7 @@ function Desk({
       }
       await saveChanges(account, space, [p], info!.version);
       await refresh();
-      dialog();
+      accountTask();
       bin(false);
       tell("Saved “" + p.title + "” in " + space.name + ".");
     });
@@ -543,263 +543,272 @@ function Desk({
     </p>
   ) : null;
   return (
-    <main className="directory">
-      <header>
-        <Brand />
-        <button className="secondary" onClick={() => dialog("logout")}>
-          <LogOut />
-          Sign out
-        </button>
-      </header>
-      <div className="directoryBody">
-        <nav aria-label="Account workspaces">
-          <div className="identity">
-            <span>{account.name[0].toUpperCase()}</span>
-            <div>
-              <strong>{account.name}</strong>
-              <small>Local account</small>
+    <div className="directory">
+      <main className="directoryContent">
+        <header>
+          <Brand />
+          <button className="secondary" onClick={() => accountTask("logout")}>
+            <LogOut />
+            Sign out
+          </button>
+        </header>
+        <div className="directoryBody">
+          <nav aria-label="Account workspaces">
+            <div className="identity">
+              <span>{account.name[0].toUpperCase()}</span>
+              <div>
+                <strong>{account.name}</strong>
+                <small>Local account</small>
+              </div>
             </div>
-          </div>
-          <div className="hrow">
-            <h2>Workspaces</h2>
-            <IconButton
-              name="New workspace"
-              I={Plus}
-              action={() => dialog("workspace")}
-            />
-          </div>
-          <div className="spaceList">
-            {account.spaces.map((x) => (
-              <button
-                key={x.id}
-                disabled={busy}
-                aria-pressed={x.id === space.id}
-                onClick={() => changeSpace(x.id)}
-              >
-                <Layers />
-                <span>
-                  {x.name}
-                  <small>
-                    {x.project ? "Project · " : ""}
-                    {labels[x.role]}
-                    {x.role !== "owner" ? " · " + x.owner : ""}
-                  </small>
-                </span>
-              </button>
-            ))}
-          </div>
-          <Local />
-        </nav>
-        <section className="spaceMain">
-          <div className="spaceTitle">
-            <div>
-              <small>
-                <LockKeyhole /> {labels[space.role]} · Owned by {space.owner}
-              </small>
-              <h1>{space.name}</h1>
-            </div>
-            <div>
+            <div className="hrow">
+              <h2>Workspaces</h2>
               <IconButton
-                name="Refresh workspaces"
-                I={RefreshCw}
-                action={() => run(reload)}
-                disabled={busy}
+                name="New workspace"
+                I={Plus}
+                action={() => accountTask("workspace")}
               />
-              {owner && (
-                <button
-                  disabled={!info || busy}
-                  className="secondary"
-                  onClick={() => dialog("members")}
-                >
-                  <Users />
-                  Manage access
-                </button>
-              )}
             </div>
-          </div>
-          {!panel && alert}
-          {info ? (
-            <>
-              <div className="spaceTabs">
-                <button aria-pressed={!trash} onClick={() => bin(false)}>
-                  Projects
+            <div className="spaceList">
+              {account.spaces.map((x) => (
+                <button
+                  key={x.id}
+                  disabled={busy}
+                  aria-pressed={x.id === space.id}
+                  onClick={() => changeSpace(x.id)}
+                >
+                  <Layers />
+                  <span>
+                    {x.name}
+                    <small>
+                      {x.project ? "Project · " : ""}
+                      {labels[x.role]}
+                      {x.role !== "owner" ? " · " + x.owner : ""}
+                    </small>
+                  </span>
                 </button>
+              ))}
+            </div>
+            <Local />
+          </nav>
+          <section className="spaceMain">
+            <div className="spaceTitle">
+              <div>
+                <small>
+                  <LockKeyhole /> {labels[space.role]} · Owned by {space.owner}
+                </small>
+                <h1>{space.name}</h1>
+              </div>
+              <div>
+                <IconButton
+                  name="Refresh workspaces"
+                  I={RefreshCw}
+                  action={() => run(reload)}
+                  disabled={busy}
+                />
                 {owner && (
-                  <button aria-pressed={trash} onClick={() => bin(true)}>
-                    Trash
+                  <button
+                    disabled={!info || busy}
+                    className="secondary"
+                    onClick={() => accountTask("members")}
+                  >
+                    <Users />
+                    Manage access
                   </button>
                 )}
               </div>
-              {trash ? (
-                <p>
-                  Only the owner can restore or permanently delete these
-                  projects. Trash counts toward the storage limit.
-                </p>
-              ) : space.project ? (
-                <p>
-                  Shared project ·{" "}
-                  {canEdit
-                    ? "You can edit this project."
-                    : "You can view and export this project."}
-                </p>
-              ) : canEdit ? (
-                <div className="spaceActions">
-                  <button className="primary" onClick={() => dialog("create")}>
-                    <Plus />
-                    New project
+            </div>
+            {!panel && alert}
+            {info ? (
+              <>
+                <div className="spaceTabs">
+                  <button aria-pressed={!trash} onClick={() => bin(false)}>
+                    Projects
                   </button>
-                  <button
-                    className="secondary"
-                    onClick={() => dialog("import")}
-                  >
-                    <ArrowUpFromLine />
-                    Copy from browser
-                  </button>
+                  {owner && (
+                    <button aria-pressed={trash} onClick={() => bin(true)}>
+                      Trash
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <p>
-                  You can read, search and export projects in this workspace.
-                </p>
-              )}
-              {list.length ? (
-                list.map((x) => (
-                  <Fragment key={x.id}>
-                    <div className="projectLine">
-                      {trash ? (
-                        <>
-                          <span>
-                            <Trash2 />
-                            {x.title}
-                          </span>
+                {trash ? (
+                  <p>
+                    Only the owner can restore or permanently delete these
+                    projects. Trash counts toward the storage limit.
+                  </p>
+                ) : space.project ? (
+                  <p>
+                    Shared project ·{" "}
+                    {canEdit
+                      ? "You can edit this project."
+                      : "You can view and export this project."}
+                  </p>
+                ) : canEdit ? (
+                  <div className="spaceActions">
+                    <button
+                      className="primary"
+                      onClick={() => accountTask("create")}
+                    >
+                      <Plus />
+                      New project
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => accountTask("import")}
+                    >
+                      <ArrowUpFromLine />
+                      Copy from browser
+                    </button>
+                  </div>
+                ) : (
+                  <p>
+                    You can read, search and export projects in this workspace.
+                  </p>
+                )}
+                {list.length ? (
+                  list.map((x) => (
+                    <Fragment key={x.id}>
+                      <div className="projectLine">
+                        {trash ? (
+                          <>
+                            <span>
+                              <Trash2 />
+                              {x.title}
+                            </span>
+                            <button
+                              className="secondary"
+                              disabled={busy}
+                              onClick={() => action(x, "restore")}
+                            >
+                              <RotateCcw />
+                              Restore
+                            </button>
+                          </>
+                        ) : (
+                          <button disabled={busy} onClick={() => view(x.id)}>
+                            <Folder />
+                            <span>{x.title}</span>
+                            <ChevronRight className="push" />
+                          </button>
+                        )}
+                        {!trash && (
+                          <button
+                            className="accessToggle"
+                            aria-label={
+                              (owner
+                                ? "Share and history for "
+                                : "History for ") + x.title
+                            }
+                            aria-expanded={sharing === x.id}
+                            onClick={() =>
+                              inspect(sharing === x.id ? "" : x.id)
+                            }
+                          >
+                            <Users />
+                            {owner ? "Share" : "History"}
+                          </button>
+                        )}
+                        {owner && (
+                          <IconButton
+                            I={trash ? X : Trash2}
+                            name={
+                              (trash
+                                ? "Permanently delete "
+                                : "Move to trash ") + x.title
+                            }
+                            disabled={busy}
+                            action={() => {
+                              target(x);
+                              accountTask("delete");
+                            }}
+                          />
+                        )}
+                      </div>
+                      {!trash && sharing === x.id && (
+                        <ProjectAccess
+                          account={account}
+                          project={x}
+                          info={info}
+                          refresh={refresh}
+                        />
+                      )}
+                    </Fragment>
+                  ))
+                ) : (
+                  <div className="deskEmpty">
+                    {trash ? <Trash2 /> : <FolderPlus />}
+                    <h2>{trash ? "Trash is empty" : "No active projects"}</h2>
+                    <p>
+                      {trash
+                        ? "Deleted projects will appear here."
+                        : canEdit
+                          ? "Start with a question or choose a project to copy from this browser."
+                          : "When a member adds a project, refresh to see it here."}
+                    </p>
+                  </div>
+                )}
+                {!trash &&
+                  info.projects
+                    .filter((x) => !x.removed && x.archived)
+                    .map((x) => (
+                      <div key={x.id} className="projectLine">
+                        <span>
+                          <Folder />
+                          {x.title} · Archived
+                        </span>
+                        {canEdit && (
                           <button
                             className="secondary"
                             disabled={busy}
-                            onClick={() => action(x, "restore")}
+                            onClick={() =>
+                              run(async () => {
+                                const p = await api<Project>(
+                                  route(space) + "/projects/" + x.id,
+                                  account.binding,
+                                );
+                                await saveChanges(
+                                  account,
+                                  space,
+                                  [{ ...p, archived: false }],
+                                  info.version,
+                                );
+                                await refresh();
+                                tell("Project restored.");
+                              })
+                            }
                           >
-                            <RotateCcw />
                             Restore
                           </button>
-                        </>
-                      ) : (
-                        <button disabled={busy} onClick={() => view(x.id)}>
-                          <Folder />
-                          <span>{x.title}</span>
-                          <ChevronRight className="push" />
-                        </button>
-                      )}
-                      {!trash && (
-                        <button
-                          className="accessToggle"
-                          aria-label={
-                            (owner
-                              ? "Share and history for "
-                              : "History for ") + x.title
-                          }
-                          aria-expanded={sharing === x.id}
-                          onClick={() => inspect(sharing === x.id ? "" : x.id)}
-                        >
-                          <Users />
-                          {owner ? "Share" : "History"}
-                        </button>
-                      )}
-                      {owner && (
-                        <IconButton
-                          I={trash ? X : Trash2}
-                          name={
-                            (trash ? "Permanently delete " : "Move to trash ") +
-                            x.title
-                          }
-                          disabled={busy}
-                          action={() => {
-                            target(x);
-                            dialog("delete");
-                          }}
-                        />
-                      )}
-                    </div>
-                    {!trash && sharing === x.id && (
-                      <ProjectAccess
-                        account={account}
-                        project={x}
-                        info={info}
-                        refresh={refresh}
-                      />
-                    )}
-                  </Fragment>
-                ))
-              ) : (
-                <div className="deskEmpty">
-                  {trash ? <Trash2 /> : <FolderPlus />}
-                  <h2>{trash ? "Trash is empty" : "No active projects"}</h2>
-                  <p>
-                    {trash
-                      ? "Deleted projects will appear here."
-                      : canEdit
-                        ? "Start with a question or choose a project to copy from this browser."
-                        : "When a member adds a project, refresh to see it here."}
-                  </p>
-                </div>
-              )}
-              {!trash &&
-                info.projects
-                  .filter((x) => !x.removed && x.archived)
-                  .map((x) => (
-                    <div key={x.id} className="projectLine">
-                      <span>
-                        <Folder />
-                        {x.title} · Archived
-                      </span>
-                      {canEdit && (
-                        <button
-                          className="secondary"
-                          disabled={busy}
-                          onClick={() =>
-                            run(async () => {
-                              const p = await api<Project>(
-                                route(space) + "/projects/" + x.id,
-                                account.binding,
-                              );
-                              await saveChanges(
-                                account,
-                                space,
-                                [{ ...p, archived: false }],
-                                info.version,
-                              );
-                              await refresh();
-                              tell("Project restored.");
-                            })
-                          }
-                        >
-                          Restore
-                        </button>
-                      )}
-                      {owner && (
-                        <IconButton
-                          I={Trash2}
-                          name={"Move to trash " + x.title}
-                          action={() => {
-                            target(x);
-                            dialog("delete");
-                          }}
-                        />
-                      )}
-                    </div>
-                  ))}
-              <small className="storageLine">
-                <HardDrive /> {(info.bytes / 1048576).toFixed(2)} of 100 MiB in
-                PDFs · Stored on this machine
-              </small>
-            </>
-          ) : (
-            !error && <p role="status">Opening workspace…</p>
-          )}
-        </section>
-      </div>
+                        )}
+                        {owner && (
+                          <IconButton
+                            I={Trash2}
+                            name={"Move to trash " + x.title}
+                            action={() => {
+                              target(x);
+                              accountTask("delete");
+                            }}
+                          />
+                        )}
+                      </div>
+                    ))}
+                <small className="storageLine">
+                  <HardDrive /> {(info.bytes / 1048576).toFixed(2)} of 100 MiB
+                  in PDFs · Stored on this machine
+                </small>
+              </>
+            ) : (
+              !error && <p role="status">Opening workspace…</p>
+            )}
+          </section>
+        </div>
+      </main>
       {panel && (
-        <Sheet
+        <TaskPage
+          step={panel}
           title={titles[panel]}
           close={() => {
-            if (!busy) dialog();
+            if (!busy) accountTask();
           }}
         >
           {panel === "import" && info && (
@@ -965,7 +974,7 @@ function Desk({
           )}
           {panel === "delete" && removed && (
             <>
-              <h3>{removed.title}</h3>
+              <h2>{removed.title}</h2>
               <p>
                 {trash
                   ? "This permanently removes this project and any unshared PDF files. Type DELETE to continue."
@@ -982,7 +991,7 @@ function Desk({
                 </label>
               )}
               <div className="actions end">
-                <button className="secondary" onClick={() => dialog()}>
+                <button className="secondary" onClick={() => accountTask()}>
                   Cancel
                 </button>
                 <button
@@ -996,9 +1005,9 @@ function Desk({
             </>
           )}
           {alert}
-        </Sheet>
+        </TaskPage>
       )}
-    </main>
+    </div>
   );
 }
 

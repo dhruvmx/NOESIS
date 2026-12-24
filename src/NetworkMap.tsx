@@ -113,11 +113,14 @@ export default function NetworkMap({
   }, [geometry]);
   useLayoutEffect(() => {
     const el = canvas.current!;
-    const observer = new ResizeObserver(([entry]) =>
-      resize({
-        w: Math.round(entry.contentRect.width),
-        h: Math.round(entry.contentRect.height),
-      }),
+    const observer = new ResizeObserver(
+      ([entry]) =>
+        entry.contentRect.width &&
+        entry.contentRect.height &&
+        resize({
+          w: Math.round(entry.contentRect.width),
+          h: Math.round(entry.contentRect.height),
+        }),
     );
     observer.observe(el);
     return () => observer.disconnect();

@@ -64,7 +64,7 @@ test("account form, local copies and durable notes, owner trash and separate bro
     .getByRole("combobox", { name: "Browser project" })
     .selectOption({ index: 1 });
   await expect(p.locator(".copySheet")).toContainText("Urban heat");
-  await hit(p, "Close");
+  await hit(p, "Back");
   await expect(p.locator(".projectLine")).toHaveCount(0);
   await hit(p, "Copy from browser");
   await p
@@ -164,7 +164,7 @@ test("two accounts, editor and viewer, revocation, scoped switching and search",
       { timeout: 8500 },
     );
     await expect(peer.getByText("Street trees")).toHaveCount(0);
-    await hit(p, "Close");
+    await hit(p, "Back");
     await launch(p, "Street trees");
     await hit(p, "Brief");
     await expect(p.locator("article textarea")).toHaveValue(
@@ -387,7 +387,7 @@ test("concurrent access changes require new consent, while a preview sends no pr
     await hit(p, "Copy to workspace");
     await expect(p.getByRole("alert")).toContainText(/changed/);
     expect(writes).toEqual([]);
-    await hit(p, "Close");
+    await hit(p, "Back");
     await hit(p, "Refresh workspaces");
     await expect(p.getByText("No active projects")).toBeVisible();
     await hit(p, "Copy from browser");
@@ -503,7 +503,7 @@ test("built server only serves public resources and prompts before private copyi
   await expect(button(p, "Copy to workspace")).toBeInViewport({ ratio: 1 });
   await expect
     .poll(() =>
-      p.locator("dialog").evaluate((d) => d.scrollWidth - d.clientWidth),
+      p.locator(".taskPage").evaluate((d) => d.scrollWidth - d.clientWidth),
     )
     .toBeLessThanOrEqual(1);
   await p.getByText("Review included material").click();

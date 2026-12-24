@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import {
-  X,
+  ArrowLeft,
   FileText,
   Globe2,
   Quote,
@@ -24,7 +24,7 @@ import {
 import { type Item, type Project, type Link, type Box } from "./domain";
 import type { Update } from "./storage";
 
-export type ModalName =
+export type TaskName =
   | "add"
   | "reference"
   | "file"
@@ -48,7 +48,7 @@ export type ModalName =
   | "settings"
   | "groups";
 export type Show = (
-  name: ModalName,
+  name: TaskName,
   item?: Item,
   box?: Box,
   link?: Link,
@@ -158,76 +158,87 @@ export function IconButton({
     </Button>
   );
 }
-export function Sheet({
+// Keep the workspace mounted so a visit preserves unsaved input and scroll.
+// The task occupies the document flow. Only its contents change between steps.
+export function TaskPage({
   title,
   close,
   children,
-  side = false,
   wide = false,
+  step,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
-  side?: boolean;
   wide?: boolean;
+  step: string;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const exitTimer = useRef<number>(0);
-  function dismiss() {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      close();
-      return;
-    }
-    if (exitTimer.current) return;
-    el.classList.add("dismissing");
-    exitTimer.current = window.setTimeout(close, 140);
-  }
+  const root = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    const el = ref.current!;
     const trigger = document.activeElement;
-    el.showModal();
-    (
-      el.querySelector<HTMLElement>("[data-first]") ||
-      el.querySelector("button")
-    )?.focus();
     return () => {
-      clearTimeout(exitTimer.current);
-      el.close();
-      if (trigger instanceof HTMLElement && trigger.isConnected)
-        trigger.focus({ preventScroll: true });
+      queueMicrotask(() => {
+        if (document.querySelector(".taskPage")) return;
+        const original =
+          trigger instanceof HTMLElement &&
+          trigger !== document.body &&
+          trigger.isConnected &&
+          trigger.getClientRects().length
+            ? trigger
+            : null;
+        const fallback = document.querySelector<HTMLElement>(
+          ".headerleft button, .directory .spaceMain button, .directory header button",
+        );
+        (original ?? fallback)?.focus({ preventScroll: true });
+      });
     };
   }, []);
+  useLayoutEffect(() => {
+    const page = root.current!;
+    page.scrollTop = 0;
+    (
+      page.querySelector<HTMLElement>("[data-first]:not(:disabled)") ??
+      page.querySelector("button")
+    )?.focus({ preventScroll: true });
+  }, [step]);
+  useLayoutEffect(() => {
+    function back(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    }
+    document.addEventListener("keydown", back);
+    return () => document.removeEventListener("keydown", back);
+  }, [close]);
   return (
-    <dialog
-      ref={ref}
-      className={side ? "side" : wide ? "wide" : ""}
-      aria-label={title}
-      onCancel={(e) => {
-        e.preventDefault();
-        dismiss();
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) {
-          const bounds = ref.current.getBoundingClientRect();
-          if (
-            e.clientX < bounds.left ||
-            e.clientX > bounds.right ||
-            e.clientY < bounds.top ||
-            e.clientY > bounds.bottom
-          )
-            dismiss();
-        }
-      }}
+    <section
+      ref={root}
+      role="main"
+      aria-labelledby="task-title"
+      className={"taskPage" + (wide ? " wide" : "")}
     >
-      <section className="dialogbody">
-        <div className="sheethead">
-          <h2>{title}</h2>
-          <IconButton I={X} name="Close" action={dismiss} />
+      <div className="taskHead">
+        <Button
+          variant="ghost"
+          className="taskBack"
+          onClick={close}
+          aria-keyshortcuts="Escape"
+        >
+          <ArrowLeft />
+          Back<kbd aria-hidden="true">Esc</kbd>
+        </Button>
+        {wide && <h1 id="task-title">{title}</h1>}
+        <div className="taskBrand">
+          <img src="/mark.svg" alt="" />
+          NOESIS
         </div>
+      </div>
+      <div key={step} className="taskBody">
+        {!wide && <h1 id="task-title">{title}</h1>}
         {children}
-      </section>
-    </dialog>
+      </div>
+    </section>
   );
 }
 const Markdown = lazy(() => import("react-markdown"));

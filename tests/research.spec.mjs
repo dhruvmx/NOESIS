@@ -15,7 +15,7 @@ async function open(p) {
 }
 async function save(p, name) {
   const pending = p.waitForEvent("download");
-  await p.getByRole("dialog").getByRole("button", { name }).click();
+  await p.locator(".taskPage").getByRole("button", { name }).click();
   return fs.readFile(await (await pending).path(), "utf8");
 }
 async function check(p) {
@@ -77,7 +77,7 @@ test("new inquiry through highlighted PDF, connected note, export and restored e
   await expect(p.locator("article")).toContainText("p. 2");
   await click(p, "[1]");
   await expect(p.locator(".sourceText mark")).toHaveText("Evidence on page 2.");
-  await click(p, "Close");
+  await click(p, "Back");
   await click(p, "Export");
   const text = await save(p, /Brief with references/);
   expect(text).toContain("p. 2");
@@ -100,7 +100,7 @@ test("new inquiry through highlighted PDF, connected note, export and restored e
   await expect(p.locator("article h1")).toContainText("(restored)");
   await p.locator(".cite").click();
   await expect(p.locator(".sourceText mark")).toHaveText("Evidence on page 2.");
-  await expect(p.getByRole("dialog")).toContainText("Check the route");
+  await expect(p.locator(".taskPage")).toContainText("Check the route");
 });
 test("drag, undo, keyboard resize, duplicate placement, single underlying item, remove and restore", async ({
   page: p,
@@ -155,7 +155,7 @@ test("failed imports give recovery, duplicate warnings, search, cold storage con
   await click(p, "Cancel");
   await p.keyboard.press("Control+k");
   await input(p, "Search", "pedestrian walkway");
-  await p.locator("dialog .row").click();
+  await p.locator(".taskPage .row").click();
   await expect(p.locator(".sourceText")).toContainText("Shaded");
   await p.keyboard.press("Escape");
   await click(p, "Brief");
@@ -183,8 +183,8 @@ test("accessible core views at desktop and mobile widths", async ({
   await check(p);
   await p.keyboard.press("Escape");
   await click(p, "Settings");
-  await p.getByLabel("Appearance").selectOption("Dark");
-  await click(p, "Close");
+  await click(p, "Dark");
+  await click(p, "Back");
   await check(p);
   await p.setViewportSize({ width: 390, height: 844 });
   await open(p);

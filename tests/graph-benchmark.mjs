@@ -29,7 +29,7 @@ try {
   await page.goto(origin + "/");
   await click("Settings");
   await click("Restore project");
-  await page.locator("dialog input[type=file]").setInputFiles({
+  await page.locator(".taskPage input[type=file]").setInputFiles({
     name: "benchmark.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify({ schema: 1, project: data })),

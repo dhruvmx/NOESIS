@@ -31,7 +31,7 @@ async function backup(p) {
   const wait = p.waitForEvent("download");
   await p.getByRole("button", { name: /Private project backup/ }).click();
   const obj = JSON.parse(readFileSync(await (await wait).path()));
-  await expect(p.locator("dialog[open]")).toHaveCount(0);
+  await expect(p.locator(".taskPage")).toHaveCount(0);
   return obj.project;
 }
 async function fixture(p) {
@@ -57,7 +57,7 @@ async function fixture(p) {
   await p.goto("/");
   await hit(p, "Settings");
   await hit(p, "Restore project");
-  await p.locator("dialog input[type=file]").setInputFiles({
+  await p.locator(".taskPage input[type=file]").setInputFiles({
     name: "test.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify({ schema: 1, project: doc })),

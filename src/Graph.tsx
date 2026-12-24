@@ -22,6 +22,7 @@ import {
   Filter,
   List,
 } from "lucide-react";
+import { Button } from "./interaction";
 import { Glyph, IconButton as Tool, labels, type Shared } from "./ui";
 import { kinds, type Item } from "./domain";
 import {
@@ -391,7 +392,7 @@ export default function Graph(ctx: GraphProps) {
     if (panel) inspector.current?.focus({ preventScroll: true });
     else if (was)
       shell.current
-        ?.querySelector<HTMLButtonElement>('[aria-label="Show graph sidebar"]')
+        ?.querySelector<HTMLButtonElement>('[aria-label="Graph details"]')
         ?.focus({ preventScroll: true });
   }, [panel, narrow]);
   useEffect(() => {
@@ -440,6 +441,10 @@ export default function Graph(ctx: GraphProps) {
       className={"graphPage" + (panel ? " showRail" : "")}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
+          if (narrow && panel) {
+            toggle(false);
+            return;
+          }
           if (item || list) {
             select("");
             return;
@@ -484,8 +489,14 @@ export default function Graph(ctx: GraphProps) {
               action={browse}
             />
             <Tool
-              I={panel ? PanelRightClose : PanelRight}
-              name={panel ? "Hide graph sidebar" : "Show graph sidebar"}
+              I={narrow ? Layers : panel ? PanelRightClose : PanelRight}
+              name={
+                narrow
+                  ? "Graph details"
+                  : panel
+                    ? "Hide graph sidebar"
+                    : "Show graph sidebar"
+              }
               active={panel}
               action={() => toggle(!panel)}
             />
@@ -597,101 +608,107 @@ export default function Graph(ctx: GraphProps) {
           : ""}
       </div>
       {panel && (
-        <>
-          <button
-            className="graphScrim"
-            aria-label="Dismiss graph sidebar"
-            onClick={() => toggle(false)}
-          />
-          <div
-            className="graphRail"
-            tabIndex={-1}
-            ref={inspector}
-            role="region"
-            aria-label="Graph sidebar"
-          >
-            <div className="gRailHead">
-              <button
-                className={list || selected ? "" : "active"}
-                onClick={() => {
-                  choose("");
-                  display(false);
-                }}
+        <div
+          className="graphRail"
+          tabIndex={-1}
+          ref={inspector}
+          role="region"
+          aria-label={narrow ? "Graph details" : "Graph sidebar"}
+        >
+          <div className="gRailHead">
+            {narrow && (
+              <Button
+                variant="ghost"
+                className="gBack"
+                aria-label="Back to graph"
+                onClick={() => toggle(false)}
               >
-                <Layers />
-                Overview
-              </button>
-              <button
-                className={list ? "active" : ""}
-                onClick={() => {
-                  choose("");
-                  display(true);
-                }}
-              >
-                <List />
-                Items
-              </button>
+                <ArrowLeft />
+                Graph
+              </Button>
+            )}
+            <button
+              className={list || selected ? "" : "active"}
+              onClick={() => {
+                choose("");
+                display(false);
+              }}
+            >
+              <Layers />
+              Overview
+            </button>
+            <button
+              className={list ? "active" : ""}
+              onClick={() => {
+                choose("");
+                display(true);
+              }}
+            >
+              <List />
+              Items
+            </button>
+            {!narrow && (
               <Tool
                 name="Collapse graph sidebar"
                 I={X}
                 action={() => toggle(false)}
               />
-            </div>
-            {selected ? (
-              <Inspector
-                key={id}
-                ctx={ctx}
-                index={index}
-                vertex={selected}
-                select={select}
-                tag={(tag) => set({ ...allItems, tag })}
-                isNear={filters.near === id}
-                near={() => {
-                  apply({ ...allItems, near: filters.near === id ? "" : id });
-                  if (compact()) toggle(false);
-                }}
-              />
-            ) : list ? (
-              <div className="gList">
-                <div className="gBar">
-                  <h3>Item index</h3>
-                  <small>{total}</small>
-                </div>
-                {graph.vertices.slice(0, limit).map(({ data: i, weight }) => (
-                  <button key={i.id} onClick={() => select(i.id)}>
-                    <i style={{ backgroundColor: hues[i.kind] }} />
-                    <span>{i.title}</span>
-                    <small>{weight}</small>
-                  </button>
-                ))}
-                {total > limit && (
-                  <button className="bare" onClick={() => increase(limit + 50)}>
-                    Show more items
-                  </button>
-                )}
-                {!total && (
-                  <button className="secondary" onClick={clear}>
-                    Clear filters
-                  </button>
-                )}
-              </div>
-            ) : (
-              <>
-                <TagBrowser index={index} filter={filters} set={set} />
-                {!privateMode && p.items.length < 50 && (
-                  <button
-                    className="gSample"
-                    onClick={() => show("graphExample")}
-                  >
-                    <Network />
-                    Try a larger graph
-                    <ChevronRight />
-                  </button>
-                )}
-              </>
             )}
           </div>
-        </>
+          {selected ? (
+            <Inspector
+              key={id}
+              ctx={ctx}
+              index={index}
+              vertex={selected}
+              select={select}
+              tag={(tag) => set({ ...allItems, tag })}
+              isNear={filters.near === id}
+              near={() => {
+                apply({ ...allItems, near: filters.near === id ? "" : id });
+                if (compact()) toggle(false);
+              }}
+            />
+          ) : list ? (
+            <div className="gList">
+              <div className="gBar">
+                <h3>Item index</h3>
+                <small>{total}</small>
+              </div>
+              {graph.vertices.slice(0, limit).map(({ data: i, weight }) => (
+                <button key={i.id} onClick={() => select(i.id)}>
+                  <i style={{ backgroundColor: hues[i.kind] }} />
+                  <span>{i.title}</span>
+                  <small>{weight}</small>
+                </button>
+              ))}
+              {total > limit && (
+                <button className="bare" onClick={() => increase(limit + 50)}>
+                  Show more items
+                </button>
+              )}
+              {!total && (
+                <button className="secondary" onClick={clear}>
+                  Clear filters
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <TagBrowser index={index} filter={filters} set={set} />
+              {!privateMode && p.items.length < 50 && (
+                <button
+                  className="gSample"
+                  onClick={() => show("graphExample")}
+                >
+                  <Network />
+                  Try a larger graph
+                  <ChevronRight />
+                </button>
+              )}
+            </>
+          )}
+        </div>
       )}
     </div>
   );

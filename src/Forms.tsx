@@ -14,7 +14,7 @@ import {
   type Link,
 } from "./domain";
 import { duplicate, parseFile, reference, crossref, doiValue } from "./imports";
-import type { ModalName, Shared } from "./ui";
+import type { TaskName, Shared } from "./ui";
 
 import { fields as citationFields, type RecordInfo } from "./bibliography";
 import { pdfBytes, pdfLimit, readBackup } from "./backups";
@@ -299,7 +299,7 @@ export function ItemForm({
   add: (i: Item) => void;
   close: End;
   csv: () => void;
-  type: ModalName;
+  type: TaskName;
   group: string;
 }) {
   const draftKey = "noesis:note:" + p.id + ":" + (i?.id || "new");

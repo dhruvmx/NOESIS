@@ -32,7 +32,7 @@ async function download(p, name) {
   const waiting = p.waitForEvent("download");
   await p.getByRole("button", { name }).click();
   const copy = JSON.parse(readFileSync(await (await waiting).path()));
-  await expect(p.locator("dialog[open]")).toHaveCount(0);
+  await expect(p.locator(".taskPage")).toHaveCount(0);
   return copy;
 }
 async function newProject(p) {
@@ -119,7 +119,7 @@ test("Zotero export preview preserves fields and rejects unsupported records, du
   const copy = await download(p, /Private project backup/);
   await hit(p, "Settings");
   await hit(p, "Restore project");
-  await p.locator('dialog input[type="file"]').setInputFiles({
+  await p.locator('.taskPage input[type="file"]').setInputFiles({
     name: "portable.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(copy)),

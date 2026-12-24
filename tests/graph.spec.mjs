@@ -29,7 +29,7 @@ async function backup(p) {
   const wait = p.waitForEvent("download");
   await p.getByRole("button", { name: /Private project backup/ }).click();
   const value = JSON.parse(readFileSync(await (await wait).path()));
-  await expect(p.locator("dialog[open]")).toHaveCount(0);
+  await expect(p.locator(".taskPage")).toHaveCount(0);
   return value.project;
 }
 test.beforeEach(async ({ page: p }) =>
@@ -48,7 +48,7 @@ test("project graph has a keyboard path, exact backlinks and source-scoped quest
     "How does urban heat affect walkability?",
   );
   await p.locator(".networkMap canvas").press("Enter");
-  await expect(p.locator("dialog")).toContainText("How does urban heat");
+  await expect(p.locator(".taskPage")).toContainText("How does urban heat");
   await p.keyboard.press("Escape");
   await hit(p, "Item index");
   await expect(p.locator(".gList button")).toHaveCount(7);
@@ -135,13 +135,19 @@ test("dense sample renders via the worker, tag counts, last edited dates, calend
       await shot(p, "stage5-graph-phone");
     }
   }
-  await hit(p, "Show graph sidebar");
+  await hit(p, "Graph details");
   await expect(p.locator(".graphRail")).toBeFocused();
   await hit(p, "Items");
   await p.locator(".gList button").first().click();
   await expect(p.locator(".nodeInfo")).toBeVisible();
-  await hit(p, "Collapse graph sidebar");
-  await expect(btn(p, "Show graph sidebar")).toBeFocused();
+  await expect(p.locator(".graphCenter")).toBeHidden();
+  await expect(p.locator(".graphRail")).toHaveCSS("position", "static");
+  await expect(p.locator(".graphScrim")).toHaveCount(0);
+  await expect(p.locator(".graphRail")).toHaveCSS("width", "320px");
+  await shot(p, "stage12-graph");
+  await axe(p);
+  await hit(p, "Back to graph");
+  await expect(btn(p, "Graph details")).toBeFocused();
   await axe(p);
 });
 test("hit testing, drag, panning, labels, zoom and fit never move the canvas", async ({
@@ -192,12 +198,12 @@ test("changes to the existing connections are reflected, undoable and persistent
     .click();
   await hit(p, "Connect item");
   await p
-    .locator("dialog select")
+    .locator(".taskPage select")
     .last()
     .selectOption({ label: "What are heat islands?" });
   await p.getByLabel("Reason").fill("Check the observation site.");
   await p
-    .locator("dialog form button[type=submit],dialog form button.primary")
+    .locator(".taskPage form button[type=submit],.taskPage form button.primary")
     .first()
     .click();
   await expect(p.locator(".networkCount")).toContainText("9 links");
@@ -255,6 +261,6 @@ test.describe("touch navigation", () => {
       "What are heat islands?",
     );
     await btn(p, "Open item").tap();
-    await expect(p.locator("dialog")).toContainText("US EPA");
+    await expect(p.locator(".taskPage")).toContainText("US EPA");
   });
 });
