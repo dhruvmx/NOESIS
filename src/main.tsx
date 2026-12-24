@@ -250,7 +250,9 @@ function App({ remote }: { remote?: Remote }) {
                   : startView(),
     ),
     [group, choose] = useState(""),
-    [nav, sidebar] = useState(window.innerWidth >= 1050),
+    [nav, sidebar] = useState(
+      () => window.matchMedia("(min-width:1050px)").matches,
+    ),
     [modal, setModal] = useState<Dialog | undefined>(() =>
       !remote && new URLSearchParams(location.search).get("example") === "graph"
         ? { name: "graphExample" }
@@ -339,11 +341,23 @@ function App({ remote }: { remote?: Remote }) {
       /* Storage status is reported by the workspace. */
     }
   }, [theme]);
-  useEffect(() => {
-    const resize = () => sidebar(window.innerWidth >= 1050);
+  useLayoutEffect(() => {
+    // A resize can land between the initial render and subscription. Reconcile
+    // immediately, then reset navigation only when changing layout modes.
     const mq = window.matchMedia("(min-width:1050px)");
+    let desktop = mq.matches;
+    sidebar(desktop);
+    const resize = () => {
+      if (desktop === mq.matches) return;
+      desktop = mq.matches;
+      sidebar(desktop);
+    };
     mq.addEventListener("change", resize);
-    return () => mq.removeEventListener("change", resize);
+    window.addEventListener("resize", resize);
+    return () => {
+      window.removeEventListener("resize", resize);
+      mq.removeEventListener("change", resize);
+    };
   }, []);
   // Keep shortcuts in sync with the visible dialog before the next key event.
   useLayoutEffect(() => {

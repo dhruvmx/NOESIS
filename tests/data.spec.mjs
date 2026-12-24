@@ -301,6 +301,7 @@ test.describe("phone", () => {
       }
       for (const width of [1024, 850, 768, 390, 360, 320]) {
         await p.setViewportSize({ width, height: 844 });
+        await expect(btn(p, "Open sidebar")).toBeVisible();
         await expect
           .poll(() =>
             p
