@@ -220,7 +220,9 @@ export function Library({
                 <small>
                   {[
                     i.site
-                      ? "Atlas · FIPS " + i.site.code
+                      ? (i.study ? "Shadow study" : "Atlas") +
+                        " · FIPS " +
+                        i.site.code
                       : i.book
                         ? "Notebook · revision " + i.book.rev
                         : i.sheet

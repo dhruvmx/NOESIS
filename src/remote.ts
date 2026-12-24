@@ -54,7 +54,7 @@ export async function api<T>(
   if (
     path === "session" &&
     response.ok &&
-    !response.headers.has("X-Noesis-Atlas")
+    !response.headers.has("X-Noesis-Shadows")
   ) {
     // A previous service may still serve the current static files on this machine.
     if (location.port === "5184")

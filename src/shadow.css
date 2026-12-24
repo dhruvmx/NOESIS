@@ -1,0 +1,458 @@
+.openStudy.actionButton {
+  width: 100%;
+  margin-top: 8px;
+  color: var(--purple);
+  background: var(--tint);
+  border-color: transparent;
+  min-height: 38px;
+  font-size: 13px;
+}
+.studyLink,
+.studyLink .bare,
+.sceneTop,
+.sceneTop span,
+.sceneBar,
+.orbit,
+.sceneCompare,
+.sceneKey,
+.sceneKey span,
+.panelHead,
+.shadeReadout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studyLink {
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.studyLink .bare {
+  color: var(--purple);
+  padding: 4px 6px;
+  margin-left: -6px;
+}
+.studyLink small,
+.studyReport p,
+.studyNote {
+  font-size: 13px;
+  color: var(--dim);
+}
+.sceneBox {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  position: relative;
+  background: #f2f4f8;
+  color: #384865;
+  isolation: isolate;
+}
+.sceneTop,
+.sceneBar,
+.panelHead {
+  justify-content: space-between;
+}
+.sceneTop {
+  padding: 18px 21px 0;
+  align-items: start;
+}
+.sceneTop strong,
+.sceneTop small {
+  display: block;
+}
+.sceneTop strong,
+.panelHead h3,
+.studyReport h3 {
+  font-size: 17px;
+  font-weight: 640;
+}
+.sceneTop small,
+.sceneTop span {
+  color: #475670;
+  font-size: 13px;
+}
+.sceneTop span {
+  background: white;
+  box-shadow: 0 1px 4px #27344814;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.sceneTop svg {
+  color: #b3720d;
+  width: 17px;
+}
+.projection {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  margin: -10px 0 0;
+  z-index: -1;
+  overflow: hidden;
+  contain: paint;
+}
+.projection:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--scene-ground, #f2f4f8),
+    transparent 9%,
+    transparent 92%,
+    var(--scene-ground, #f2f4f8)
+  );
+}
+:root[data-theme="Dark"] .projection {
+  --scene-ground: #202938;
+}
+.shadeScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sceneKey {
+  font-size: 12.5px;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 8px 6px 18px;
+  font-weight: 570;
+}
+.sceneKey span:before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #ffc75e;
+  border-radius: 3px;
+}
+.sceneKey span:nth-child(2):before,
+.extent > div {
+  background: repeating-linear-gradient(45deg, #6943d2 0 4px, #9b80e6 4px 5px);
+}
+.sceneKey span:last-child:before {
+  background: #9ea5b9;
+}
+.sceneBar {
+  border-top: 1px solid var(--line);
+  background: var(--white);
+  padding: 10px 16px;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--dim);
+  font-size: 13px;
+  min-height: 59px;
+}
+.sceneCompare {
+  gap: 3px;
+}
+.sceneCompare button {
+  font-size: 13px;
+  color: var(--dim);
+  padding: 8px 12px;
+  min-height: 36px;
+}
+.sceneCompare button[aria-pressed="true"] {
+  font-weight: 650;
+  color: var(--purple);
+  background: var(--tint);
+}
+.orbit {
+  width: 174px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.orbit span {
+  white-space: nowrap;
+  min-width: 29px;
+  text-align: right;
+}
+.orbit input {
+  flex: 1;
+}
+.orbit svg {
+  width: 17px;
+  flex: none;
+}
+.orbit input,
+.studyControl input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  accent-color: var(--purple);
+  background: transparent;
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  width: 100%;
+}
+.shadeReadout {
+  flex-wrap: wrap;
+  gap: 7px 11px;
+  align-items: baseline;
+  padding: 3px 0 19px;
+  border-bottom: 1px solid var(--line);
+}
+.shadeReadout strong {
+  line-height: 1.25;
+  font-size: clamp(35px, 4.2cqw, 48px);
+  letter-spacing: -0.055em;
+  font-weight: 640;
+}
+.shadeReadout small,
+.shadeReadout span {
+  font-size: 13px;
+  color: var(--dim);
+}
+.extent {
+  width: 100%;
+  height: 9px;
+  background: #ffc75e;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.extent > div {
+  height: 100%;
+}
+.controlSet {
+  display: grid;
+  gap: 13px;
+  margin: 19px auto 10px;
+}
+.studyControl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 14px;
+  color: var(--ink);
+  align-items: center;
+  gap: 1px;
+}
+.studyControl strong {
+  color: var(--purple);
+  font-weight: 640;
+  font-size: 15px;
+}
+.studyControl input {
+  grid-column: 1/-1;
+  appearance: none;
+  background-image:
+    linear-gradient(var(--purple), var(--purple)),
+    linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-position: left center;
+  border-radius: 0;
+}
+.studyControl input::-webkit-slider-thumb {
+  appearance: none;
+  border: 2px solid var(--purple);
+  background: var(--white);
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #29264830;
+  transition: transform 0.16s ease;
+}
+.studyControl input:hover::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+.studyControl input:active::-webkit-slider-thumb {
+  transform: scale(0.96);
+}
+.studyControl input::-moz-range-thumb {
+  border: 2px solid var(--purple);
+  background: var(--white);
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+}
+.studyControl input:focus-visible,
+.orbit input:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+.studyNote {
+  display: block;
+  font-size: 12.5px;
+  margin: 2px 0 16px;
+}
+.studyReport {
+  margin-top: 22px;
+}
+.studyReport p {
+  margin: 4px 0 8px;
+}
+.studyTable {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  border-spacing: 0;
+  margin-top: 12px;
+  overflow: hidden;
+  table-layout: fixed;
+}
+.studyTable th,
+.studyTable td {
+  padding: 9px 14px;
+  font-weight: 500;
+}
+.studyTable tr > *:not(:first-child) {
+  text-align: right;
+}
+.studyTable tr[data-picked="true"] > * {
+  color: var(--purple);
+  background: var(--tint);
+  font-weight: 650;
+}
+:root[data-theme="Dark"] .sceneBox {
+  background: #202938;
+  color: #e7ecfc;
+}
+:root[data-theme="Dark"] .sceneTop small {
+  color: #c9d3ed;
+}
+:root[data-theme="Dark"] .shadeScene {
+  filter: brightness(0.88);
+}
+@container (max-width:860px) {
+  .projection {
+    min-height: clamp(212px, 64cqw, 470px);
+  }
+  .sceneBar {
+    border-bottom: 0;
+  }
+  .studyPanel {
+    padding: 14px 18px;
+  }
+  .controlSet {
+    gap: 6px;
+  }
+}
+@container (max-width:560px) {
+  .sceneTop {
+    padding: 13px 13px 0;
+  }
+  .sceneTop strong {
+    font-size: 15px;
+  }
+  .sceneTop small,
+  .sceneTop span {
+    font-size: 12px;
+  }
+  .sceneTop span {
+    gap: 4px;
+    padding: 4px 7px;
+  }
+  .sceneKey {
+    font-size: 11px;
+    gap: 5px 11px;
+    padding: 3px 4px 10px;
+  }
+  .sceneKey span {
+    gap: 5px;
+  }
+  .sceneKey span:before {
+    width: 10px;
+    height: 10px;
+  }
+  .sceneBar {
+    padding: 6px 8px;
+    min-height: 50px;
+  }
+  .sceneCompare button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .orbit {
+    width: 124px;
+    gap: 4px;
+  }
+  .studyLink small {
+    width: 100%;
+  }
+  .studyPanel {
+    padding: 10px 12px 15px;
+  }
+  .studyTable {
+    font-size: 12px;
+  }
+  .studyTable th,
+  .studyTable td,
+  .studyTable thead th {
+    padding: 8px 3px;
+    font-size: 11px;
+  }
+  .studyTable tr > *:first-child {
+    padding-left: 6px;
+    width: 23%;
+  }
+  .studyTable tr > *:last-child {
+    padding-right: 6px;
+  }
+  .studyControl input {
+    height: 36px;
+  }
+  .studyControl input::-webkit-slider-thumb {
+    width: 21px;
+    height: 21px;
+  }
+  .geoTools:has(button[data-value="Plan"]) {
+    width: auto;
+  }
+  .heightGuide {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .studyControl input {
+    appearance: auto;
+  }
+  .sceneCompare button[aria-pressed="true"] {
+    border: 1px solid Highlight;
+  }
+}
+.studyTable tr[data-picked="true"] td:not(:last-child) {
+  border-radius: 0;
+}
+@container (max-width:860px) {
+  .shadowPage .atlasGrid {
+    overflow: clip;
+  }
+  @media (min-height: 780px) {
+    .sceneBox {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .shadowPage .atlasGrid {
+      align-items: start;
+    }
+    .projection {
+      min-height: min(64cqw, 31svh);
+    }
+    .studyControl input,
+    .studyPanel button {
+      scroll-margin-block-start: calc(31svh + 175px);
+    }
+  }
+}
+@container (max-width:370px) {
+  .orbit {
+    width: 114px;
+  }
+  .sceneBar {
+    padding: 5px;
+  }
+  .orbit svg {
+    display: none;
+  }
+  .sceneCompare button {
+    padding: 4px;
+  }
+}

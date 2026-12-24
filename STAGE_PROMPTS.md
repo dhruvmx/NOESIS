@@ -1,6 +1,6 @@
 # NOESIS · Stage prompts
 
-Stage 8 is complete. The owner has also requested Stage 9. Pause before Stage 10. Each following block is a separate assignment. Paste the common instructions and **one** block into a session opened at the project root. If you use the downloadable source ZIP, the original private handoff is separate. Its acceptance IDs match the references below. The current owner decisions take precedence over historical suggestions.
+Stage 9 is the current review build. Pause until the owner requests Stage 10. Each following block is a separate assignment. Paste the common instructions and **one** block into a session opened at the project root. If you use the downloadable source ZIP, the original private handoff is separate. Its acceptance IDs match the references below. The current owner decisions take precedence over historical suggestions.
 
 ## Common instructions for every stage
 

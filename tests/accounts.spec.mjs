@@ -132,6 +132,11 @@ test("two accounts, editor and viewer, revocation, scoped switching and search",
     await launch(peer, "Street trees");
     await expect(button(peer, "Add")).toHaveCount(0);
     await expect(button(peer, "Add note (N)")).toHaveCount(0);
+    await hit(peer, "Atlas");
+    await expect(button(peer, "Save to canvas")).toHaveCount(0);
+    await hit(peer, "Study shadows");
+    await expect(peer.locator(".shadeReadout strong")).toHaveText("44.4%");
+    await expect(button(peer, "Cite in brief")).toHaveCount(0);
     await peer.keyboard.press("Control+k");
     await input(peer, "Search", "Private garden");
     await expect(peer.getByText("No items match this search.")).toBeVisible();
@@ -168,6 +173,50 @@ test("two accounts, editor and viewer, revocation, scoped switching and search",
   } finally {
     await peerContext.close();
   }
+});
+test("A slow access check cannot save outdated study inputs and a failed check can be retried", async ({
+  page: p,
+}) => {
+  await register(p, "park" + randomUUID().slice(0, 8));
+  await create(p, "Oak Road");
+  await launch(p, "Oak Road");
+  await hit(p, "Atlas");
+  await hit(p, "Study shadows");
+  const status = "**/api/spaces/*/status";
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const loaded = p.waitForRequest(status);
+  await p.route(status, async (r) => {
+    await gate;
+    await r.continue();
+  });
+  await hit(p, "Cite in brief");
+  await loaded;
+  await p.getByRole("slider", { name: "Proposed height" }).press("ArrowRight");
+  const verified = p.waitForResponse(status);
+  release();
+  await verified;
+  await p.unrouteAll({ behavior: "wait" });
+  await expect(p.locator(".shadeReadout strong")).toHaveText("54.0%");
+  await p.route(status, (r) => r.abort());
+  await hit(p, "Cite in brief");
+  await expect(p.locator(".geoButtons [role=alert]")).toContainText(
+    "confirm edit access",
+  );
+  await p.unroute(status);
+  await hit(p, "Cite in brief");
+  await saved(p);
+  await expect(p.locator("article")).toContainText("54.0%");
+  await expect(p.locator("article")).not.toContainText("44.4%");
+  await lobby(p);
+  await launch(p, "Oak Road");
+  await hit(p, "Brief");
+  await hit(p, "Preview");
+  await p.locator(".inlinecite").last().click();
+  await hit(p, "Open shadow study");
+  await expect(p.locator(".shadeReadout strong")).toHaveText("54.0%");
 });
 test("explicit Stage 2 backup preview, three exact locations and restored download", async ({
   page: p,

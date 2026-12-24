@@ -226,9 +226,15 @@ function App({ remote }: { remote?: Remote }) {
     canUndo,
     canRedo,
   } = useWorkspace(remote);
-  const [entry, focusEntry] = useState("");
+  const [atlasOpen, reopenAtlas] = useState(0);
+  const [entry, focusEntry] = useState(
+    !remote && new URLSearchParams(location.search).has("shadows")
+      ? "shadows"
+      : "",
+  );
   const [view, go] = useState<View>(() =>
-      !remote && new URLSearchParams(location.search).has("atlas")
+      !remote &&
+      (entry === "shadows" || new URLSearchParams(location.search).has("atlas"))
         ? "Atlas"
         : !remote && new URLSearchParams(location.search).has("notebook")
           ? "Notebook"
@@ -317,6 +323,7 @@ function App({ remote }: { remote?: Remote }) {
       !canLeaveNotebook(() => viewPage(v, g, itemId))
     )
       return;
+    if (v === "Atlas") reopenAtlas((n) => n + 1);
     focusEntry(itemId);
     choose(g);
     go(v);
@@ -874,6 +881,18 @@ function App({ remote }: { remote?: Remote }) {
                 </button>
               )}
             {global &&
+              "atlas shadow study shade street design".includes(
+                query.trim().toLowerCase(),
+              ) && (
+                <button
+                  className="row"
+                  onClick={() => viewPage("Atlas", "", "shadows")}
+                >
+                  <AtlasIcon />
+                  Shadow study
+                </button>
+              )}
+            {global &&
               "atlas county heat temperature map".includes(
                 query.trim().toLowerCase(),
               ) && (
@@ -1305,7 +1324,7 @@ function App({ remote }: { remote?: Remote }) {
           >
             <Atlas
               {...shared}
-              key={p.id + ":" + entry}
+              key={p.id + ":" + entry + ":" + atlasOpen}
               initial={entry}
               ready={status === "Saved" && !error}
               verify={verify}

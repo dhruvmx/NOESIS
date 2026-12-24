@@ -1,5 +1,12 @@
 import {
+  scenarioSchema,
+  assumptions,
+  solarMethod,
+  solarReference,
+} from "./shadowModel.ts";
+import {
   siteSchema,
+  resultsFor,
   siteClaim,
   siteTitle,
   siteCitation,
@@ -103,6 +110,7 @@ const itemSchema = z
       .optional(),
     book: notebook.optional(),
     site: siteSchema.optional(),
+    study: scenarioSchema.optional(),
     sheet: tableSchema.optional(),
     figure: resultSchema.optional(),
     chart: z
@@ -113,10 +121,12 @@ const itemSchema = z
       })
       .optional(),
   })
-  .refine(
-    (v) =>
-      !v.site ||
-      (v.title === siteTitle(v.site) && v.body === siteClaim(v.site)),
+  .refine((v) =>
+    !v.site
+      ? !v.study
+      : siteSchema.safeParse(v.site).success &&
+        v.title === siteTitle(v.site, v.study) &&
+        v.body === siteClaim(v.site, v.study),
   )
   .refine((v) => v.kind === "reference" || (!v.record && !v.comment))
   .refine((v) => v.kind !== "passage" || !!v.anchor)
@@ -298,7 +308,7 @@ export function locator(i: Item) {
 export function citation(i: Item, p: Project, position?: number) {
   const s = origin(i, p);
   if (!s) return "Unresolved source";
-  if (i.site) return siteCitation(i.site);
+  if (i.site) return siteCitation(i.site, i.study);
   if (s.sheet && i.figure)
     return [
       s.sheet.credit,
@@ -325,7 +335,7 @@ export function citation(i: Item, p: Project, position?: number) {
     .join(" · ");
 }
 export function claim(i: Item, p: Project, n = 0) {
-  if (i.site) return markdownText(siteClaim(i.site));
+  if (i.site) return markdownText(siteClaim(i.site, i.study));
   const d = origin(i, p)?.sheet,
     f = i.figure;
   if (!d || !f) return "";
@@ -407,6 +417,23 @@ export function evidenceManifest(p: Project) {
       ...(i.site
         ? {
             observation: i.site,
+            ...(i.study
+              ? {
+                  scenario: i.study,
+                  assumptions,
+                  solarMethod,
+                  solarReference,
+                  results: resultsFor(i.site, i.study),
+                  units: {
+                    height: "m",
+                    gap: "m",
+                    area: "m²",
+                    latitude: "° N",
+                    elevation: "°",
+                    minutes: "minutes after solar midnight",
+                  },
+                }
+              : {}),
             month: when(i.site.index),
             method: atlasSource.method,
             credit: atlasSource.credit,

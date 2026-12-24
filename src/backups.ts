@@ -32,20 +32,28 @@ export async function exportBackup(p: Project, suffix = "") {
   download(
     p.title + suffix + ".noesis.json",
     JSON.stringify({
-      schema: p.items.some((i) => i.site)
-        ? 5
-        : p.items.some((i) => i.book)
-          ? 4
-          : p.items.some((i) => i.sheet)
-            ? 3
-            : 2,
+      schema: p.items.some((i) => i.study)
+        ? 6
+        : p.items.some((i) => i.site)
+          ? 5
+          : p.items.some((i) => i.book)
+            ? 4
+            : p.items.some((i) => i.sheet)
+              ? 3
+              : 2,
       project: { ...p, items },
       assets,
     }),
   );
 }
 const manifest = z.object({
-  schema: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  schema: z.union([
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+    z.literal(6),
+  ]),
   project: z.unknown(),
   assets: z
     .array(
@@ -77,6 +85,8 @@ export async function readBackup(
   }
   const { schema, project, assets } = manifest.parse(data);
   const p = restore({ project, schema: 1 });
+  if (schema < 6 && p.items.some((i) => i.study))
+    throw Error("Missing scenario manifest.");
   if (schema < 5 && p.items.some((i) => i.site))
     throw Error("Missing map manifest.");
   const tables = p.items

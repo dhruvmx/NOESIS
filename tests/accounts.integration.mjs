@@ -1,3 +1,5 @@
+import { observation, siteTitle, siteClaim } from "../src/atlasModel.ts";
+import { initialScenario } from "../src/shadowModel.ts";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -159,6 +161,40 @@ test("isolated accounts, immutable files, transactions, recovery, expiry and per
       assert.deepEqual(await b(other + "/search", "POST", { q: "shade" }), []);
       assert.ok((await a(own + "/search", "POST", { q: "shade" })).length > 0);
       await b(other, "PUT", { ...copy, version: 2, assets: [] }, 422);
+    },
+  );
+  await t.test(
+    "Accounts keep observations and model inputs immutable across reloads",
+    async () => {
+      const site = observation("06001", 42, "F");
+      const record = (site, study) =>
+        item("data", siteTitle(site, study), siteClaim(site, study), {
+          site,
+          study,
+        });
+      privateProject.items.push(record(site), record(site, initialScenario));
+      await b(other, "PUT", {
+        version: 2,
+        projects: [privateProject],
+        assets: [],
+      });
+      for (const [n, changed] of [
+        [1, record(observation("06075", 42, "F"))],
+        [2, record(site, { ...initialScenario, height: 25 })],
+      ]) {
+        const altered = structuredClone(privateProject);
+        altered.items[n] = { ...changed, id: altered.items[n].id };
+        await b(
+          other,
+          "PUT",
+          { version: 3, projects: [altered], assets: [] },
+          422,
+        );
+      }
+      const restored = await b(other + "/projects/" + privateProject.id);
+      assert.match(JSON.stringify(restored), /noesis-shade-1/);
+      assert.match(JSON.stringify(restored), /44.4%/);
+      assert.equal((await b(other)).version, 3);
     },
   );
   await t.test(

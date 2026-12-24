@@ -1,3 +1,11 @@
+import {
+  assumptions,
+  evaluateStudy,
+  solarMethod,
+  studySummary,
+  timeLabel,
+  type Scenario,
+} from "./shadowModel.ts";
 import { z } from "zod";
 import bay from "../data/bay.json" with { type: "json" };
 
@@ -73,9 +81,25 @@ export function observation(
     pack,
   });
 }
-export const siteTitle = (s: Site) =>
-  area(s.code)!.name + " · " + when(s.index);
-export const siteClaim = (s: Site) =>
+export const resultsFor = (s: Site, study: Scenario) =>
+  evaluateStudy(s.index, area(s.code)!.latitude, study);
+export const siteTitle = (s: Site, study?: Scenario) =>
+  (study
+    ? "Shade · " +
+      study.height +
+      " m · " +
+      study.gap +
+      " m setback · " +
+      timeLabel(study.minutes) +
+      " · "
+    : "") +
+  area(s.code)!.name +
+  " · " +
+  when(s.index);
+export const siteClaim = (s: Site, study?: Scenario) =>
+  (study
+    ? studySummary(resultsFor(s, study), study) + " County context · "
+    : "") +
   "The mean daily high in " +
   area(s.code)!.name +
   " County was " +
@@ -83,9 +107,18 @@ export const siteClaim = (s: Site) =>
   " in " +
   when(s.index) +
   ".";
-export const siteCitation = (s: Site) =>
+export const siteCitation = (s: Site, study?: Scenario) =>
   [
-    siteTitle(s),
+    siteTitle(s, study),
+    ...(study
+      ? [
+          study.model,
+          area(s.code)!.latitude + "° N",
+          studySummary(resultsFor(s, study), study),
+          assumptions,
+          solarMethod,
+        ]
+      : []),
     "FIPS " + s.code,
     formatTemp(s.tenths, s.unit),
     "Mean daily high",

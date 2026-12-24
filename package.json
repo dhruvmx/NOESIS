@@ -1,6 +1,6 @@
 {
   "name": "noesis",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,7 @@
     "lint": "prettier --check src tests server *.ts index.html serve.mjs",
     "typecheck": "tsc --noEmit",
     "integration": "node --test tests/accounts.integration.mjs",
-    "test": "node --test tests/domain.test.mjs tests/blocks.test.mjs tests/discovery.test.mjs tests/evidence.test.mjs tests/network.test.mjs tests/data.test.mjs tests/notebook.test.mjs tests/atlas.test.mjs",
+    "test": "node --test tests/domain.test.mjs tests/blocks.test.mjs tests/discovery.test.mjs tests/evidence.test.mjs tests/network.test.mjs tests/data.test.mjs tests/notebook.test.mjs tests/atlas.test.mjs tests/shadow.test.mjs",
     "e2e": "playwright test",
     "format": "prettier --write src tests server *.ts index.html serve.mjs"
   },

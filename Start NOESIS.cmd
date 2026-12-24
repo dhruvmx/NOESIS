@@ -10,6 +10,6 @@ if not exist dist\index.html (
   pause
   exit /b 1
 )
-start "" "http://127.0.0.1:5185/?atlas"
+start "" "http://127.0.0.1:5185/?shadows"
 node serve.mjs
 if errorlevel 1 pause

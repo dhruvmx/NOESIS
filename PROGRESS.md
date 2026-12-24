@@ -1,3 +1,17 @@
+# Stage 9 · Street shadow study
+
+Build 0.9.0 · 24 December 2026 · [Try the study](http://127.0.0.1:5185/?shadows) · [Method, controls, validation and rollback](docs/STAGE-9-REVIEW.md)
+
+**F18–19 / AC14** · Compare a proposed building and the 12 m baseline. See the wall and path together in 3D, check the footprint in plan and read the exact area in a table. The assumed model is separate from the selected county climate observation. [3D](docs/stage9-study.png) · [Plan](docs/stage9-plan.png) · [Sensitivity](docs/stage9-table.png) · [Dark phone](docs/stage9-phone.png)
+
+- `shadowModel.ts` computes the sun direction, finite wall shadow, clipped path area and ±1 m sensitivity. `ShadowStudy.tsx`, `ShadowScene.tsx` and `shadow.css` use the existing interaction controls and Motion, an SVG projection and native range controls. No new library, tiles, location tracking, API key or external model is needed.
+- `GeoActions.tsx`, the project schema, exports, account validation and backups preserve the model and inputs with a single item. A geographic record needs Stage 8 and a scenario needs Stage 9. Keep previous database and browser backups for rollback. The supplied review build contains both stages.
+- Verified a 45° reference, 56 sampled shadow comparisons and 27,000 combinations of latitude, month, time and setback. Fixed a rounding discrepancy at a fully covered edge by computing the slope directly from the horizontal sun direction. The model has no professional or field validation. It supports geometry comparisons only.
+- Windows, Node 24.22.0. Copied staged source with `git checkout-index --all --prefix=../../work/clean-stage-9/`. Ran `npm ci --ignore-scripts --no-fund`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` (49 passed), `npm run integration` (9 passed), `npm audit --audit-level=moderate` (zero reported vulnerabilities) and `node tests/rollback.mjs ../standalone-stage8/dist` (previous build restored compatible data).
+- `npm run e2e -- --reporter=list tests/atlas.spec.mjs tests/shadow.spec.mjs` passed all nine geographic browser tests, including restore, keyboard input, projection changes during motion, axe scans and disabled GPU. Verified viewer access and retry when an edit permission check is slow or unavailable in `tests/accounts.spec.mjs`. The full 78-test browser command is `npm run e2e -- --reporter=list`. The [GitHub workflow](https://github.com/dhruvmx/NOESIS/actions/workflows/ci.yml) records the full regression result for each push.
+- At identical gzip settings the initial JS with preloads was 194,622 bytes for Stage 7, 197,978 for Stage 8 and 205,848 for Stage 9. Atlas and the study share a separate 9.57 kB gzip JS chunk. The map file loads only in Atlas. `node tests/geo-perf.mjs` measured 60 input-to-next-frame intervals per view after warmup. With GPU disabled at 390 × 844, 95th percentiles were 17.7 ms for 3D, 17.8 for plan and 17.9 for Atlas. Under simulated 4× CPU slowdown these were 58.2, 79.2 and 101.6 ms. This run shared the machine with build jobs. The slower simulation can skip frames. No physical low-power device was available.
+- The owner requested a review pause here. Stage 10 remains outside this release.
+
 # Stage 8 · Public data in geographic context
 
 Build 0.8.0 · 24 December 2026 · [Atlas](http://127.0.0.1:5185/?atlas) · [Source register, reproduction and rollback](docs/STAGE-8-REVIEW.md)

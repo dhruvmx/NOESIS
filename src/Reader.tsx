@@ -216,10 +216,10 @@ export function Reader({
         {i.site && (
           <section className="geoRecord">
             <p>{i.body}</p>
-            <small>{siteCitation(i.site)}</small>
+            <small>{siteCitation(i.site, i.study)}</small>
             <p>Historical county estimate. Street conditions can differ.</p>
             <button className="secondary" onClick={() => atlas(i.id)}>
-              Open in Atlas
+              {i.study ? "Open shadow study" : "Open in Atlas"}
             </button>
           </section>
         )}

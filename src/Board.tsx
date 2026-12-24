@@ -213,14 +213,16 @@ function TileBody({ i, p }: { i: Item; p: Project }) {
           <>
             <div className="kind">
               <FileText />
-              Atlas · FIPS {i.site.code}
+              {i.study ? "Shadow study" : "Atlas"} · FIPS {i.site.code}
               {more}
             </div>
             <strong>{i.title}</strong>
             <span className="dataLine">
-              {formatTemp(i.site.tenths, i.site.unit)} mean daily high
+              {i.study
+                ? i.body.split(" County context")[0]
+                : formatTemp(i.site.tenths, i.site.unit) + " mean daily high"}
               <br />
-              NOAA NCEI · nClimDiv
+              {!i.study && "NOAA NCEI · nClimDiv"}
             </span>
           </>
         );

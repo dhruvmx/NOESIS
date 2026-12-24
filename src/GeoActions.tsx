@@ -1,3 +1,4 @@
+import type { Scenario } from "./shadowModel";
 import { useLayoutEffect, useRef, useState } from "react";
 import { BookOpen, LayoutDashboard } from "lucide-react";
 import { Button } from "./interaction";
@@ -11,16 +12,26 @@ export type GeoProps = Shared & {
   reveal: (box?: string) => void;
 };
 
-export function savePlace(p: Project, site: Site, brief: boolean) {
+export function savePlace(
+  p: Project,
+  site: Site,
+  brief: boolean,
+  study?: Scenario,
+) {
   const existing = p.items.find(
     (i) =>
       i.site &&
       i.site.code === site.code &&
       i.site.index === site.index &&
-      i.site.unit === site.unit,
+      i.site.unit === site.unit &&
+      JSON.stringify(i.study) === JSON.stringify(study),
   );
   const record =
-    existing ?? item("data", siteTitle(site), siteClaim(site), { site });
+    existing ??
+    item("data", siteTitle(site, study), siteClaim(site, study), {
+      site,
+      study,
+    });
   const items = existing ? p.items : [...p.items, record];
   if (items.length > 10000)
     throw Error("Make room in the project before saving.");
@@ -40,12 +51,20 @@ export function savePlace(p: Project, site: Site, brief: boolean) {
   const box = newBox(record, p.boxes);
   return { next: { ...p, items, boxes: [...p.boxes, box] }, box: box.id };
 }
-export function GeoActions({ ctx, site }: { ctx: GeoProps; site: Site }) {
+export function GeoActions({
+  ctx,
+  site,
+  study,
+}: {
+  ctx: GeoProps;
+  site: Site;
+  study?: Scenario;
+}) {
   const { p, ready, readOnly, reveal, update, verify } = ctx;
   const [busy, wait] = useState(false),
     [error, fail] = useState("");
   const token = useRef(0);
-  const key = JSON.stringify(site);
+  const key = JSON.stringify([site, study]);
   useLayoutEffect(() => {
     wait(false);
     fail("");
@@ -67,7 +86,7 @@ export function GeoActions({ ctx, site }: { ctx: GeoProps; site: Site }) {
         );
       });
       if (id !== token.current) return;
-      const { next, box } = savePlace(p, site, brief);
+      const { next, box } = savePlace(p, site, brief, study);
       if (next !== p) update(next);
       reveal(box);
     } catch (e) {

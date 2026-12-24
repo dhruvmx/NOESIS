@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  Box,
   ChevronDown,
   Compass,
   Database,
@@ -26,7 +27,8 @@ import {
   type Site,
 } from "./atlasModel";
 import { GeoActions, type GeoProps } from "./GeoActions";
-import { Segments } from "./interaction";
+import { ShadowStudy } from "./ShadowStudy";
+import { Segments, Button } from "./interaction";
 import "./geo.css";
 
 let blockedUntil = 0;
@@ -316,7 +318,11 @@ function CountyMap({
 }
 
 export default function Atlas(ctx: GeoProps) {
-  const start = ctx.p.items.find((i) => i.id === ctx.initial)?.site;
+  const record = ctx.p.items.find((i) => i.id === ctx.initial);
+  const start = record?.site;
+  const [studying, study] = useState(
+    !!record?.study || ctx.initial === "shadows",
+  );
   const [code, pick] = useState(start?.code ?? "06001"),
     [index, choose] = useState(start?.index ?? 42);
   const [unit, units] = useState<Site["unit"]>(start?.unit ?? "F"),
@@ -326,6 +332,15 @@ export default function Atlas(ctx: GeoProps) {
     .sort((a, b) => b.tenths[index]! - a.tenths[index]!);
   const selected = rows.find((c) => c.code === code) ?? rows[0];
   const site = observation(selected?.code ?? code, index, unit);
+  if (studying)
+    return (
+      <ShadowStudy
+        ctx={ctx}
+        site={site}
+        saved={record?.study}
+        back={() => study(false)}
+      />
+    );
   const year = 2021 + Math.floor(index / 12);
   const value = (v: number) => formatTemp(v, unit);
   return (
@@ -436,6 +451,14 @@ export default function Atlas(ctx: GeoProps) {
                   </div>
                 </div>
                 <GeoActions ctx={ctx} site={site} />
+                <Button
+                  className="openStudy"
+                  variant="outline"
+                  onClick={() => study(true)}
+                >
+                  <Box />
+                  Study shadows
+                </Button>
               </>
             ) : (
               <div className="noResults">
