@@ -1,3 +1,4 @@
+import { publicationSchema } from "./publications.mjs";
 import { shareSchema } from "./sharing.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
@@ -72,7 +73,8 @@ export function openStore(directory) {
     const version = sql("PRAGMA user_version").get().user_version;
     if (!version) db.exec(schema);
     if (version < 2) db.exec(shareSchema);
-    else if (version !== 2) throw Error("Unsupported NOESIS database version.");
+    if (version < 3) db.exec(publicationSchema);
+    else if (version !== 3) throw Error("Unsupported NOESIS database version.");
   });
   return { db, sql, transaction };
 }

@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { extname } from "node:path";
 const mime = {
   ".html": "text/html",
@@ -19,10 +19,32 @@ const api = createApi({
   directory: process.env.NOESIS_DATA || ".noesis",
   origin: "http://" + address + ":" + port,
 });
+const fonts = await readdir(new URL("./dist/assets/", import.meta.url));
+const font = fonts.find((f) =>
+  /^dm-sans-latin-wght-normal-[\w-]+\.woff2$/.test(f),
+);
 const server = createServer(async (req, res) => {
   if (req.url.startsWith("/api/")) return api.handle(req, res);
   const path = req.url.split("?")[0];
-  const asset = path === "/" ? "/index.html" : path;
+  if (
+    path === "/preview" ||
+    path.startsWith("/preview/") ||
+    path === "/sitemap.xml"
+  ) {
+    try {
+      return api.reader(req, res);
+    } catch {
+      res.writeHead(500);
+      res.end("Page temporarily unavailable.");
+      return;
+    }
+  }
+  const asset =
+    path === "/"
+      ? "/index.html"
+      : path === "/reader.woff2" && font
+        ? "/assets/" + font
+        : path;
   const type =
     asset === "/bay.json" ? "application/json" : mime[extname(asset)];
   if (

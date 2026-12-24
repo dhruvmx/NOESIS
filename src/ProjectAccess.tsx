@@ -1,3 +1,5 @@
+import { Release } from "./Release";
+import { BookOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { History, RefreshCw, UserPlus } from "lucide-react";
 import {
@@ -26,6 +28,7 @@ export function ProjectAccess({
   project: Summary;
   refresh: () => Promise<void>;
 }) {
+  const [publishing, show] = useState(false);
   const owner = info.role === "owner";
   const [data, set] = useState<Activity>(),
     [username, type] = useState(""),
@@ -196,6 +199,24 @@ export function ProjectAccess({
           </ol>
         )}
       </div>
+      {owner && (
+        <Button
+          className="releaseToggle"
+          variant="outline"
+          aria-expanded={publishing}
+          onClick={() => show((v) => !v)}
+        >
+          <BookOpen />
+          {publishing ? "Close reader review" : "Reader page"}
+        </Button>
+      )}
+      {owner && publishing && (
+        <Release
+          path={url("release")}
+          binding={account.binding}
+          changed={() => again((n) => n + 1)}
+        />
+      )}
     </section>
   );
 }

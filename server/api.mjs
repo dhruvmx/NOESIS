@@ -1,3 +1,4 @@
+import { publications } from "./publications.mjs";
 import { sharing } from "./sharing.mjs";
 import { randomUUID, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -85,7 +86,8 @@ export function createApi({ directory, origin, now = Date.now }) {
   const store = openStore(directory),
     { sql, transaction } = store,
     shared = sharing(store),
-    repo = repository(store, shared);
+    repo = repository(store, shared),
+    pages = publications(store, repo, shared, origin);
   const cookieName = "noesis_" + new URL(origin).port;
   const cookie = (res, secret = "", ttl = 0) =>
     res.setHeader(
@@ -204,6 +206,7 @@ export function createApi({ directory, origin, now = Date.now }) {
     res.setHeader("X-Noesis-Atlas", "1");
     res.setHeader("X-Noesis-Shadows", "1");
     res.setHeader("X-Noesis-Sharing", "1");
+    res.setHeader("X-Noesis-Pages", "1");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
       "Content-Security-Policy",
@@ -260,7 +263,7 @@ export function createApi({ directory, origin, now = Date.now }) {
         return send(res, { id });
       }
       const match =
-        /^\/api\/spaces\/([a-f0-9-]{36})(?:\/(overview|status|members|projects|assets|search|activity|grants)(?:\/([\w-]{1,80}))?)?$/.exec(
+        /^\/api\/spaces\/([a-f0-9-]{36})(?:\/(overview|status|members|projects|assets|search|activity|grants|release)(?:\/([\w-]{1,80}))?)?$/.exec(
           path,
         );
       check(match, 404, unavailable);
@@ -273,6 +276,16 @@ export function createApi({ directory, origin, now = Date.now }) {
         scope ? [repo.one(root, scope.project)] : repo.snapshot(root);
       if (scope && key && route !== "assets")
         check(key === space.project, 404, unavailable);
+      if (route === "release" && key) {
+        check(owner, 403, denied);
+        if (method === "GET")
+          return send(res, pages.review(id, key, space.version));
+        if (method === "POST") {
+          const op = await body(req, 4096);
+          check(access(authorize(req), id).role === "owner", 403, denied);
+          return send(res, pages.apply(id, key, user, op));
+        }
+      }
       if (method === "GET") {
         if (!route)
           return send(res, {
@@ -422,5 +435,5 @@ export function createApi({ directory, origin, now = Date.now }) {
       });
     }
   }
-  return { handle, close: () => store.db.close() };
+  return { handle, reader: pages.reader, close: () => store.db.close() };
 }

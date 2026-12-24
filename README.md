@@ -2,13 +2,17 @@
 
 NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Explore five years of county temperatures in Atlas and test the shadow of a hypothetical building. Cite either result in your brief. You can use the browser workspace without signing in.
 
-## Open Stage 10
+## Open Stage 11
 
 **Ready-to-run ZIP** · Extract into a private folder on a trusted machine with Node.js 24. On Windows, double-click **Start NOESIS.cmd**. On other systems run `node serve.mjs` from this folder. Leave the terminal open. Ctrl+C stops the service. The ZIP includes the client and service builds.
 
-**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [Street shadow study](http://127.0.0.1:5185/?shadows), [Atlas](http://127.0.0.1:5185/?atlas), [Notebook](http://127.0.0.1:5185/?notebook), [Data lab](http://127.0.0.1:5185/?data), [Ask sources](http://127.0.0.1:5185/?ask), [Graph](http://127.0.0.1:5185/?graph), [Discover](http://127.0.0.1:5185/?discover) or [Accounts](http://127.0.0.1:5185/?account). Stages 4–10 share port 5185. Run just one service there at a time.
+**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [Street shadow study](http://127.0.0.1:5185/?shadows), [Atlas](http://127.0.0.1:5185/?atlas), [Notebook](http://127.0.0.1:5185/?notebook), [Data lab](http://127.0.0.1:5185/?data), [Ask sources](http://127.0.0.1:5185/?ask), [Graph](http://127.0.0.1:5185/?graph), [Discover](http://127.0.0.1:5185/?discover) or [Accounts](http://127.0.0.1:5185/?account). Stages 4–11 share port 5185. Run just one service there at a time.
 
 ![A July noon shadow on an illustrative Bay Area street](docs/stage9-study.png)
+
+## Review a reader page
+
+[Explore the introduction](http://127.0.0.1:5185/preview/) and [read the example brief](http://127.0.0.1:5185/preview/bay-area-heat). In an account, choose **Share → Reader page** to review individual paragraphs. [Run the publishing checks](docs/STAGE-11-REVIEW.md) before sharing. Released pages are visible to anyone using the local service.
 
 ## Review shared projects
 

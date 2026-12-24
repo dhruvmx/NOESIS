@@ -1,3 +1,9 @@
+# Stage 11 · Reader pages
+
+Build 0.11.0 · 25 December 2026 · [Review guide, evidence and rollback](docs/STAGE-11-REVIEW.md)
+
+**F21 / AC16** · The public-facing introduction, Bay Area worked example, anonymous snapshots, download and sitemap run on loopback. Release requires paragraph selection, source checks and a human rights review. Search indexing is disabled. Schema 3 clears releases on archive or trash. No paid trial or external publication took place.
+
 # Stage 10 · Shared projects
 
 Build 0.10.0 · 25 December 2026 · [Local accounts](http://127.0.0.1:5185/?account) · [Review, screenshots, migration and rollback](docs/STAGE-10-REVIEW.md)

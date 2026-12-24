@@ -20,10 +20,14 @@ try {
   const copy = new DatabaseSync(partial, { allowExtension: false });
   try {
     if (
-      ![1, 2].includes(copy.prepare("PRAGMA user_version").get().user_version)
+      ![1, 2, 3].includes(
+        copy.prepare("PRAGMA user_version").get().user_version,
+      )
     )
       throw Error("Unknown database version.");
     copy.exec("PRAGMA secure_delete=ON; DELETE FROM sessions;");
+    if (copy.prepare("PRAGMA user_version").get().user_version === 3)
+      copy.exec("DELETE FROM publications;");
     if (
       copy.prepare("PRAGMA integrity_check").get().integrity_check !== "ok" ||
       copy.prepare("PRAGMA foreign_key_check").get()

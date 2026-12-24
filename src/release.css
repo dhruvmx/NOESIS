@@ -1,0 +1,114 @@
+.projectAccess .release {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  min-width: 0;
+}
+.projectAccess .releaseTitle,
+.projectAccess .releaseActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.releaseTitle {
+  justify-content: space-between;
+}
+.releaseTitle .actionButton {
+  font-size: 13px;
+}
+.projectAccess .release h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.projectAccess .release label {
+  font-size: 14px;
+  line-height: 1.55;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.projectAccess .readerTitle {
+  margin: 18px 0;
+  flex-direction: column;
+  gap: 0;
+}
+.release .reviewList {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 18px;
+}
+.reviewList legend {
+  font-weight: 640;
+  padding: 8px 0;
+}
+.reviewLine {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.reviewLine label span {
+  white-space: pre-line;
+}
+.release small,
+.release details {
+  color: var(--dim);
+  font-size: 13px;
+}
+.reviewLine small,
+.reviewLine details {
+  display: block;
+  margin: 6px 0 0 27px;
+}
+.reviewLine details summary {
+  cursor: pointer;
+  color: var(--purple);
+}
+.reviewLine .blocked {
+  color: var(--pink);
+}
+.projectAccess .release input[type="checkbox"] {
+  cursor: pointer;
+  min-height: 0;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 3px 0;
+  accent-color: var(--purple);
+}
+.releaseActions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+.proof iframe {
+  width: 100%;
+  height: min(490px, 64dvh);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 15px 0;
+}
+.projectAccess .proof label {
+  font-weight: 600;
+}
+.projectAccess .proof p {
+  margin: 12px 0;
+}
+.projectAccess .release [role="status"] {
+  color: var(--purple);
+  font-weight: 600;
+}
+.releaseToggle {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+.releaseToggle svg {
+  color: var(--purple);
+}

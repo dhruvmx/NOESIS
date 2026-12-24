@@ -60,7 +60,7 @@ export async function api<T>(
   if (
     path === "session" &&
     response.ok &&
-    !response.headers.has("X-Noesis-Sharing")
+    !response.headers.has("X-Noesis-Pages")
   ) {
     // A previous service may still serve the current static files on this machine.
     if (location.port === "5184")

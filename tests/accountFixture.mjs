@@ -2,7 +2,9 @@ import { createApi } from "../server/api.mjs";
 import { createServer } from "node:http";
 import assert from "node:assert/strict";
 export async function fixture(t) {
-  const server = createServer((req, res) => api.handle(req, res));
+  const server = createServer((req, res) =>
+    req.url.startsWith("/api/") ? api.handle(req, res) : api.reader(req, res),
+  );
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const origin = "http://127.0.0.1:" + server.address().port;
   const api = createApi({ origin, directory: ":memory:" });
