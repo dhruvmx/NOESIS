@@ -126,12 +126,14 @@ export default function Ask({
     }
     prior.current = sources;
   }, [sources, available]);
-  function focusResult() {
-    requestAnimationFrame(() => {
-      target.current?.focus({ preventScroll: true });
-      target.current?.scrollIntoView({ block: "nearest" });
-    });
-  }
+  // The result may commit after the next animation frame on a busy device.
+  // Focus the new heading only once its matching view is in the DOM.
+  useLayoutEffect(() => {
+    if (!result && !draft) return;
+    const heading = target.current;
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "nearest" });
+  }, [result, draft]);
   async function run(
     label: string,
     fn: (signal: AbortSignal) => Promise<void>,
@@ -177,7 +179,6 @@ export default function Ask({
       signal.throwIfAborted();
       setResult(found);
       choose(found.hits.slice(0, 3));
-      focusResult();
     });
   }
   function prepare() {
@@ -185,7 +186,6 @@ export default function Ask({
       const d = await compose(p, scope, checked, signal);
       signal.throwIfAborted();
       answer(d);
-      focusResult();
     });
   }
   function save(mode: "brief" | "link") {
@@ -487,7 +487,6 @@ export default function Ask({
                       answer(undefined);
                       fail("");
                       dismiss(false);
-                      focusResult();
                     }}
                   >
                     Review passages

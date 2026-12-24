@@ -36,6 +36,19 @@ The visible shadow is a swept footprint clipped to the scene, then to the path. 
 - This is a direct sunlight estimate at one instant. Terrain, cloud, vegetation, adjacent obstructions, reflection, refraction and the solar disc are excluded. A different day, site or obstruction can materially change the result. To assess temperature, measure shade, wind, radiation and surface or air temperature at the site. To assess walking, collect pedestrian counts and compare similar sites and time periods. No field validation or independent professional review has taken place.
 - Run `node tests/geo-perf.mjs` after a build with Playwright Chromium installed and port 5197 available. It uses temporary memory-only data, GPU disabled, a 390 by 844 viewport and normal and 4× throttled CPU. It checks 60 updates per view after warmup and reports time to the next animation-frame callback. Hardware, concurrent load and browser scheduling affect these numbers. This does not measure physical display latency.
 
+## Independent solar check
+
+The [NOAA solar approximation](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) uses representative latitude and time. To check the default example independently I sampled [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html) at 37.65° N, 122° W, sea level, without atmospheric refraction. This longitude is an assumed reference for comparing solar noon. It is independent of any user's coordinates. The [reproducible query](https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-122,37.65,0%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&START_TIME=%272024-07-15%2019%3A55%27&STOP_TIME=%272024-07-15%2020%3A35%27&STEP_SIZE=%271m%27&QUANTITIES=%274%27&ANG_FORMAT=%27DEG%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27) covers July 15, 2024 at one-minute intervals near local solar noon. At 20:14 UTC the Sun was nearly due south, at an azimuth of 179.92°.
+
+| 22 m building with 5 m setback | NOESIS | JPL elevation substituted at noon |
+| --- | ---: | ---: |
+| Solar elevation | 73.942° | 73.688° |
+| North reach | 6.33 m | 6.44 m |
+| Area in shade | 31.98 m² | 34.52 m² |
+| Share of path | 44.4% | 47.9% |
+
+The right column uses the JPL elevation with a due-south sun and the same wall and path. The 0.25° solar elevation difference shifts the shadow edge by about 11 cm in this example. That changes the share by **3.5 percentage points**. This is one sensitivity check. It cannot establish a general error bound. Both calculations agree that the 12 m baseline leaves this path in full sun.
+
 ## Rollback
 
 Back up browser projects and the account database before changing versions. Schema 6 is reserved for projects with studies. Schemas 1–5 remain readable. Schema 5 is sufficient for Atlas-only projects. The service checks versions and rejects changes to saved geographic inputs. Stop the service before switching versions. Use Stage 8 commit `c9058a6`, a separate folder and the pre-upgrade account snapshot or compatible browser backup. Keep projects containing studies in Stage 9 or newer. Never reuse a live database with older code.

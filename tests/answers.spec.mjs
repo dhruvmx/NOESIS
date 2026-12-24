@@ -99,6 +99,7 @@ test("local questions are private and exact, explicit acceptance, brief anchors 
   await p.keyboard.press("Escape");
   await hit(p, "Draft answer");
   await expect(p.locator(".quoteLine")).toHaveCount(1);
+  await expect(p.locator(".askResults h3")).toBeFocused();
   await shot(p, "stage5-answer");
   await axe(p);
   expect(await backup(p)).toEqual(before);
