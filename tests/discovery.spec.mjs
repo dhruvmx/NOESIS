@@ -360,7 +360,7 @@ test("private read-only Zotero contract, incremental refresh, comparison, remova
     .getByRole("combobox", { name: "Action for record 1" })
     .selectOption("keep");
   await p.locator(".reviewBlock").scrollIntoViewIfNeeded();
-  await expect(p.locator(".toast.visible")).toHaveCount(0);
+  await expect(p.locator(".statusLine.visible")).toHaveCount(0);
   if (process.env.NOESIS_EVIDENCE) {
     await p.locator(".reviewBlock").screenshot({
       path: process.env.NOESIS_EVIDENCE + "/stage4-changes.png",

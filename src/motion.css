@@ -1,0 +1,455 @@
+/* Shared interaction timing. Keep document coordinates, drag targets and grid cells stationary. */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --settle: cubic-bezier(0.23, 1, 0.32, 1);
+  --response: 145ms;
+}
+button,
+a,
+input,
+select,
+textarea,
+summary,
+.row,
+.listrow,
+.nbCell,
+.fieldMapping {
+  transition-property:
+    color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: var(--response);
+  transition-timing-function: var(--ease-out);
+}
+button,
+summary,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(input:not([type="range"]), textarea, select):focus-visible {
+  outline-offset: 2px;
+}
+:where(button, summary, a):focus-visible {
+  outline: 3px solid var(--outline);
+  outline-offset: 2px;
+}
+button.actionButton.compact {
+  min-height: 34px;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+button.actionButton.destructive {
+  background: #b32643;
+  color: white;
+  box-shadow: none;
+}
+button.actionButton.destructive:hover:enabled {
+  background: #95213b;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.secondary:enabled:hover,
+  button.search:enabled:hover {
+    border-color: var(--stroke);
+    background: var(--panel);
+  }
+  button.primary:enabled:hover {
+    box-shadow: 0 2px 7px #48259430;
+  }
+  button.ic:hover:enabled {
+    color: var(--purple);
+    background-color: var(--tint);
+  }
+  .row > svg:last-child,
+  .listitem > svg:last-child,
+  .bare > svg:last-child {
+    transition: translate var(--response) var(--settle);
+  }
+  .row:hover > svg.lucide-arrow-up-right,
+  .bare:hover > svg.lucide-arrow-up-right {
+    translate: 2px -2px;
+  }
+  .navscroll > button:not(.on):hover,
+  .navfoot > button:not(.on):hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+.segments {
+  isolation: isolate;
+}
+.segmentItem {
+  display: flex;
+  position: relative;
+  min-width: 0;
+}
+.segmentItem button {
+  width: 100%;
+  white-space: nowrap;
+}
+.segmentSurface {
+  z-index: -1 !important;
+  pointer-events: none;
+  inset: 0;
+  border-radius: 7px;
+  background: var(--white);
+  box-shadow:
+    0 1px 4px #1823411c,
+    0 0 0 1px #33334508;
+}
+.segments button.chosen,
+.segments button.chosen:hover,
+.segments button:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+}
+.segments button.chosen {
+  color: var(--ink);
+}
+@media (max-width: 767px) {
+  .segments > .segmentItem {
+    flex: 1;
+  }
+}
+/* Every short task stays attached to a screen edge. Preserve native focus containment. */
+dialog:not(.wide) {
+  margin: 0 0 0 auto;
+  width: min(486px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-inline-start: 1px solid var(--line);
+  box-shadow: -12px 0 48px #17152a12;
+}
+dialog.side:not(.wide) {
+  width: min(460px, 100%);
+}
+dialog::backdrop {
+  background: #18192e26;
+}
+:root[data-theme="Dark"] dialog::backdrop {
+  background: #05060d5c;
+}
+dialog:not(.wide) .sheethead {
+  padding-block: 16px;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+dialog:not(.wide) .sheethead h2 {
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+dialog:not(.wide) .dialogbody {
+  padding-bottom: max(env(safe-area-inset-bottom), 26px);
+}
+dialog.wide {
+  margin: auto 0 auto auto;
+  width: min(1320px, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+@media (min-width: 851px) and (min-height: 511px) {
+  .wide .readingDesk {
+    height: calc(100dvh - 58px);
+  }
+}
+@media (max-width: 600px) {
+  dialog:not(.wide) .sheethead {
+    padding-block: 11px;
+    margin-bottom: 14px;
+  }
+  dialog:not(.wide) {
+    border: 0;
+  }
+}
+.decision {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  position: relative;
+  flex: none;
+  padding: 14px 16px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.decision > svg {
+  align-self: start;
+  color: var(--purple);
+  margin-top: 2px;
+}
+.decision.risk > svg {
+  color: var(--pink);
+}
+.decision [data-slot="alert-description"] {
+  font-size: 13px;
+  margin-top: 3px;
+  color: var(--dim);
+}
+.decisionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+main > .decision {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  border-radius: 0;
+  padding-inline: clamp(12px, 2.2vw, 32px);
+}
+dialog .decision,
+.dataLab .decision {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+dialog .decisionActions,
+.dataLab .decisionActions {
+  grid-column: 2;
+}
+@media (max-width: 900px) {
+  .decision {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 11px 12px;
+  }
+  .decision .decisionActions {
+    grid-column: 1/-1;
+    justify-content: end;
+  }
+}
+.statusLine {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-height: 0;
+  flex: none;
+  background: var(--panel);
+  color: var(--dim);
+  font-size: 13px;
+}
+.statusLine > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.statusLine.visible {
+  grid-template-rows: 1fr;
+  border-bottom: 1px solid var(--line);
+}
+.statusLine.visible span {
+  display: block;
+  padding: 7px 22px;
+}
+.headerleft .save[data-pending] svg {
+  color: var(--purple);
+}
+header .right button[aria-expanded] svg {
+  transition: rotate 180ms var(--settle);
+}
+header .right button[aria-expanded="true"] svg:first-child {
+  rotate: 45deg;
+}
+header .right button[aria-expanded="true"] svg:last-child {
+  rotate: 180deg;
+}
+.actionTray {
+  display: grid;
+  grid-template-rows: 0fr;
+  flex: none;
+  visibility: hidden;
+  min-width: 0;
+  background: var(--white);
+}
+.actionTray[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.trayClip {
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.actionList {
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 3px 5px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  max-height: min(46dvh, 310px);
+  overflow: auto;
+}
+.actionList button {
+  font-size: 13px;
+  padding: 8px 10px;
+  gap: 7px;
+  border-radius: 7px;
+}
+.actionList button:hover:enabled,
+.actionList button:focus-visible {
+  background-color: var(--tint);
+  color: var(--purple);
+}
+.actionList button svg {
+  width: 16px;
+  height: 16px;
+  color: var(--purple);
+}
+@container (max-width:960px) {
+  .actionList {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .actionList button {
+    justify-content: start;
+  }
+}
+@container (max-width:710px) {
+  .actionList {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px;
+  }
+}
+@container (max-width:540px) {
+  .actionList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 12px;
+    gap: 3px;
+  }
+  .actionList button {
+    min-height: 40px;
+    padding: 5px;
+    font-size: 13px;
+  }
+}
+.nbPage,
+.dataLab,
+.app > main {
+  overflow-anchor: none;
+}
+@keyframes panel-in {
+  from {
+    translate: 28px 0;
+    opacity: 0.35;
+  }
+  to {
+    translate: 0;
+    opacity: 1;
+  }
+}
+@keyframes panel-out {
+  to {
+    translate: 24px 0;
+    opacity: 0;
+  }
+}
+@keyframes rail-in {
+  from {
+    translate: -18px 0;
+    opacity: 0.55;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes content-in {
+  from {
+    opacity: 0.42;
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:not(
+      .actionButton,
+      .card,
+      .node,
+      [role="gridcell"],
+      .row,
+      .listitem
+    ):enabled:active {
+    scale: 0.976;
+    transition-duration: 70ms;
+  }
+  button.ic:enabled:active:not(.actionButton) {
+    scale: 0.94;
+  }
+  .navscroll > button:enabled:active,
+  .navfoot > button:enabled:active {
+    background: var(--tint);
+  }
+  dialog[open] {
+    animation: panel-in 240ms var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: fade-in 185ms var(--ease-out);
+  }
+  dialog[open].dismissing {
+    animation: panel-out 135ms var(--ease-out) forwards;
+    pointer-events: none;
+  }
+  dialog[open].dismissing::backdrop {
+    animation: fade-in 135ms var(--ease-out) reverse forwards;
+  }
+  .app > aside {
+    animation: rail-in 210ms var(--settle);
+  }
+  .actionTray {
+    transition:
+      grid-template-rows 180ms var(--settle),
+      visibility 180ms;
+  }
+  .actionTray[data-open="true"] .actionList {
+    animation: content-in 190ms var(--settle);
+  }
+  .scrim,
+  .board,
+  .graphCenter,
+  main > .scroll,
+  .nbWidth,
+  .dataLab,
+  .askWrap,
+  .discoverInner,
+  .accountForm {
+    animation: fade-in 170ms var(--ease-out);
+  }
+  .decision,
+  .graphRail,
+  .askResults,
+  .nbOutput,
+  .nbError,
+  .nbCaution,
+  .statusLine.visible span {
+    animation: content-in 190ms var(--settle);
+  }
+  .statusLine {
+    transition: grid-template-rows 180ms var(--settle);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .segments button.chosen {
+    border: 2px solid Highlight;
+  }
+  .segmentSurface {
+    display: none;
+  }
+  .decision,
+  dialog {
+    border: 1px solid CanvasText;
+  }
+}

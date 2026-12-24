@@ -90,6 +90,17 @@ export function validate({ projects, assets }) {
           422,
           "Repair unresolved highlights before saving.",
         );
+      if (i.book?.run) {
+        const d = ids.get(i.book.source)?.sheet;
+        const r = i.book.run;
+        check(
+          d &&
+            r.input === digest(JSON.stringify(d)) &&
+            r.code === digest(JSON.stringify([i.book.seed, i.book.cells])),
+          422,
+          "Notebook code or input changed.",
+        );
+      }
       if (i.image) validImage(i);
       if (i.pages)
         check(i.pages.join("").length <= 2500000 && i.kind === "reference");
@@ -132,6 +143,7 @@ export function validate({ projects, assets }) {
 }
 
 export function locked(i) {
+  if (i.book) return JSON.stringify([i.kind, i.book, i.title]);
   if (i.sheet || i.figure)
     return JSON.stringify([i.kind, i.sheet, i.figure, i.title]);
   if (i.kind === "reference")

@@ -40,7 +40,14 @@ const server = createServer(async (req, res) => {
       "content-type": type,
       "cache-control": "no-cache",
       "x-content-type-options": "nosniff",
-      "x-frame-options": "DENY",
+      "x-frame-options":
+        asset === "/notebook-frame.html" ? "SAMEORIGIN" : "DENY",
+      ...(asset === "/notebook-frame.html"
+        ? {
+            "content-security-policy":
+              "frame-ancestors 'self'; sandbox allow-scripts",
+          }
+        : {}),
       "x-robots-tag": "noindex, nofollow",
     });
     res.end(req.method === "GET" ? body : undefined);

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ztV2V5sRtNo96KsYPvJcHYwoBP76E23OM6oeXFJTWhs=' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Isolated computation</title>
+</head><body><script>
+addEventListener("message",function start(event){
+ if(self===parent||event.origin!==new URL(location.href).origin||event.source!==parent||event.ports.length!==1)return;
+ removeEventListener("message",start);
+ const port=event.ports[0];
+ let runner;
+ try{
+  const url=URL.createObjectURL(new Blob([event.data.source],{type:"text/javascript"}));
+  runner=new Worker(url);
+  URL.revokeObjectURL(url);
+  runner.onmessage=e=>{
+    port.postMessage(e.data);
+    if(e.data.outputs||e.data.error)runner.terminate();
+  };
+  runner.onerror=e=>{e.preventDefault();runner.terminate();port.postMessage({error:"The isolated runtime could not start."});};
+  port.onmessage=()=>runner.terminate();
+  runner.postMessage(event.data.payload);
+ }catch{port.postMessage({error:"This browser cannot isolate the notebook."});}
+});</script></body></html>

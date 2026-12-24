@@ -32,14 +32,18 @@ export async function exportBackup(p: Project, suffix = "") {
   download(
     p.title + suffix + ".noesis.json",
     JSON.stringify({
-      schema: p.items.some((i) => i.sheet) ? 3 : 2,
+      schema: p.items.some((i) => i.book)
+        ? 4
+        : p.items.some((i) => i.sheet)
+          ? 3
+          : 2,
       project: { ...p, items },
       assets,
     }),
   );
 }
 const manifest = z.object({
-  schema: z.union([z.literal(2), z.literal(3)]),
+  schema: z.union([z.literal(2), z.literal(3), z.literal(4)]),
   project: z.unknown(),
   assets: z
     .array(
@@ -61,7 +65,11 @@ export async function readBackup(
   signal.throwIfAborted();
   if ((data as { schema?: number })?.schema === 1) {
     const p = restore(data);
-    if (p.items.some((i) => i.edition || i.family || i.sheet || i.figure))
+    if (
+      p.items.some(
+        (i) => i.edition || i.family || i.sheet || i.figure || i.book,
+      )
+    )
       throw Error("Missing PDF manifest.");
     return p;
   }
@@ -71,9 +79,31 @@ export async function readBackup(
     .filter((i) => i.sheet || i.figure)
     .map(({ id, sheet, figure }) => ({ id, sheet, figure }));
   if (tables.length) {
-    if (schema !== 3) throw Error("Check the dataset format.");
+    if (schema < 3) throw Error("Check the dataset format.");
     progress("Recalculating tables and checking charts…");
     await execute({ kind: "check", items: tables }, signal);
+  }
+  const books = p.items.filter((i) => i.book);
+  if (books.length) {
+    if (schema !== 4) throw Error("Missing notebook manifest.");
+    const { fingerprint } = await import("./notebookRunner");
+    const tablesById = new Map(tables.map((s) => [s.id, s.sheet]));
+    const seen = new Map<string, string>();
+    progress("Checking notebook inputs without running code…");
+    for (const i of books) {
+      signal.throwIfAborted();
+      const b = i.book!;
+      if (!b.run) continue;
+      const input =
+        seen.get(b.source) ??
+        (await fingerprint(JSON.stringify(tablesById.get(b.source))));
+      seen.set(b.source, input);
+      if (
+        b.run.input !== input ||
+        b.run.code !== (await fingerprint(JSON.stringify([b.seed, b.cells])))
+      )
+        throw Error("Notebook inputs or code changed.");
+    }
   }
   const pending = new Map(
     p.items.filter((i) => i.edition).map((i) => [i.id, i]),

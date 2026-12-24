@@ -1,3 +1,4 @@
+import { useDecision } from "./interaction";
 import { useLayoutEffect, useState, useRef, type KeyboardEvent } from "react";
 import { Copy, Download, Table2, Plus, Check } from "lucide-react";
 import type { GridData } from "./analysis";
@@ -31,6 +32,7 @@ export default function DataGrid({
   ready: boolean;
   toast: (s: string) => void;
 }) {
+  const { ask, panel } = useDecision();
   const draft = edit ? drafts.get(d) : undefined;
   const [changes, apply] = useState(draft?.changes ?? d),
     [data, show] = useState(draft?.data ?? grid);
@@ -462,21 +464,24 @@ export default function DataGrid({
         </p>
         <button
           className="secondary"
-          onClick={() => {
-            if (
-              window.confirm(
-                "The raw file may contain active formulas. Download the original for text inspection?",
-              )
-            )
-              download(
-                "original-r" + d.rev + ".csv",
-                d.raw,
-                "text/csv;charset=utf-8",
-              );
-          }}
+          onClick={() =>
+            ask({
+              title: "Download the original CSV?",
+              description:
+                "This file may contain active formulas. Open it in a text editor or choose Safe CSV for spreadsheets.",
+              confirm: "Download original",
+              proceed: () =>
+                download(
+                  "original-r" + d.rev + ".csv",
+                  d.raw,
+                  "text/csv;charset=utf-8",
+                ),
+            })
+          }
         >
           Download raw CSV
         </button>
+        {panel}
       </details>
     </section>
   );

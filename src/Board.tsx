@@ -1,3 +1,4 @@
+import { summary } from "./notebookModel";
 import { Bars } from "./ChartView";
 import { stale, origin } from "./domain";
 import { measureUnit } from "./tableModel";
@@ -206,6 +207,23 @@ function TileBody({ i, p }: { i: Item; p: Project }) {
         </>
       );
     case "data": {
+      if (i.book)
+        return (
+          <>
+            <div className="kind">
+              <FileText />
+              Notebook · {stale(i, p) || "r" + i.book.rev}
+              {more}
+            </div>
+            <strong>{i.title}</strong>
+            <span className="dataLine">
+              {summary(i.book)}
+              <br />
+              {i.book.cells.length} cells ·{" "}
+              {i.book.run ? "Saved output" : "Draft"}
+            </span>
+          </>
+        );
       const d = i.sheet ?? (i.figure && origin(i, p)?.sheet);
       if (d) {
         const old = stale(i, p);

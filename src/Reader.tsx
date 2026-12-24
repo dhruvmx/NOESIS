@@ -38,6 +38,7 @@ import { PdfPage } from "./PdfPage";
 export function Reader({
   position,
   data,
+  notebook,
   graph,
   readOnly,
   p,
@@ -57,6 +58,7 @@ export function Reader({
   close: () => void;
   put: (i: Item, again?: boolean) => void;
   add: (i: Item, p: Project) => void;
+  notebook: (id: string) => void;
   data: (id: string) => void;
   cite: (i: Item, n?: number) => void;
 }) {
@@ -141,7 +143,7 @@ export function Reader({
                   })
                 }
               />
-              {!i.figure && !i.sheet && (
+              {!i.figure && !i.sheet && !i.book && (
                 <IconButton
                   I={PenLine}
                   name="Edit item"
@@ -208,6 +210,17 @@ export function Reader({
             <ArrowUpRight />
           </a>
         )}
+        {i.book && (
+          <>
+            <button className="primary" onClick={() => notebook(i.id)}>
+              Open notebook
+            </button>
+            <p>
+              Input revision {i.book.rev} ·{" "}
+              {i.book.run ? "Saved output" : "Unrun draft"}
+            </p>
+          </>
+        )}
         {(i.sheet || i.figure) && (
           <FigureDetails
             i={i}
@@ -218,9 +231,11 @@ export function Reader({
           />
         )}
         {i.chart && <Chart i={i} />}
-        {!i.figure && !i.sheet && i.body && (!isSource || i.pages) && (
-          <Prose text={i.body} />
-        )}
+        {!i.figure &&
+          !i.sheet &&
+          !i.book &&
+          i.body &&
+          (!isSource || i.pages) && <Prose text={i.body} />}
         {isSource && original !== undefined && (
           <section>
             {(i.pdf || i.file?.toLowerCase().endsWith(".pdf")) && (

@@ -1,3 +1,4 @@
+import { Button } from "./interaction";
 import {
   createContext,
   useContext,
@@ -144,9 +145,9 @@ export function IconButton({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      className={"ic" + (active ? " active" : "")}
+    <Button
+      variant="icon"
+      className={active ? "active" : ""}
       title={name}
       aria-label={name}
       aria-pressed={active}
@@ -154,7 +155,7 @@ export function IconButton({
       disabled={disabled}
     >
       <I />
-    </button>
+    </Button>
   );
 }
 export function Sheet({
@@ -171,6 +172,17 @@ export function Sheet({
   wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const exitTimer = useRef<number>(0);
+  function dismiss() {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      close();
+      return;
+    }
+    if (exitTimer.current) return;
+    el.classList.add("dismissing");
+    exitTimer.current = window.setTimeout(close, 140);
+  }
   useLayoutEffect(() => {
     const el = ref.current!;
     const trigger = document.activeElement;
@@ -180,6 +192,7 @@ export function Sheet({
       el.querySelector("button")
     )?.focus();
     return () => {
+      clearTimeout(exitTimer.current);
       el.close();
       if (trigger instanceof HTMLElement && trigger.isConnected)
         trigger.focus({ preventScroll: true });
@@ -192,16 +205,25 @@ export function Sheet({
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        dismiss();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (e.target === ref.current) {
+          const bounds = ref.current.getBoundingClientRect();
+          if (
+            e.clientX < bounds.left ||
+            e.clientX > bounds.right ||
+            e.clientY < bounds.top ||
+            e.clientY > bounds.bottom
+          )
+            dismiss();
+        }
       }}
     >
       <section className="dialogbody">
         <div className="sheethead">
           <h2>{title}</h2>
-          <IconButton I={X} name="Close" action={close} />
+          <IconButton I={X} name="Close" action={dismiss} />
         </div>
         {children}
       </section>

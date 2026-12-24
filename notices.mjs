@@ -32,4 +32,8 @@ writeFileSync(
     inventory.join("\n") +
     "\n",
 );
+notices.push(
+  "shadcn/ui · adapted Button and Alert components\n" +
+    readFileSync("docs/shadcn-license.txt", "utf8"),
+);
 writeFileSync("THIRD-PARTY-NOTICES.txt", notices.join("\n\n"));

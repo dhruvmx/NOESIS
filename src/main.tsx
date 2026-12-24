@@ -1,3 +1,4 @@
+import { Button, Segments, useDecision, discardDraft } from "./interaction";
 import { createRoot } from "react-dom/client";
 import type { Remote } from "./remote";
 import {
@@ -11,6 +12,7 @@ import {
 } from "react";
 import {
   Table2,
+  NotebookPen,
   Network,
   Compass,
   MessageSquareQuote,
@@ -84,7 +86,9 @@ import { Compare } from "./Compare";
 import { useWorkspace } from "./storage";
 import "./style.css";
 import "./reader.css";
+import "./motion.css";
 
+const Notebook = lazy(() => import("./Notebook"));
 const DataLab = lazy(() => import("./DataLab"));
 const Graph = lazy(() => import("./Graph"));
 const GraphExample = lazy(() => import("./GraphExample"));
@@ -158,27 +162,51 @@ import {
 
 function App({ remote }: { remote?: Remote }) {
   const readOnly = remote?.space.role === "viewer";
+  const notebookDirty = useRef(false);
+  const addTrigger = useRef<HTMLButtonElement>(null);
+  const [notebookStatus, setNotebookStatus] = useState("");
+  const { ask, dismiss, panel } = useDecision();
+  const leavingPage = useRef(false);
+  function canLeaveNotebook(proceed: () => void) {
+    if (!notebookDirty.current) return true;
+    drop(false);
+    if (window.innerWidth < 1050) sidebar(false);
+    ask(
+      discardDraft(() => {
+        notebookDirty.current = false;
+        proceed();
+      }),
+    );
+    return false;
+  }
   const accountLabel = remote ? "Workspaces" : "Private accounts";
   function accounts() {
-    if (remote) {
-      if (status === "Saving…") {
-        toast("Wait for the save to finish.");
-        return;
+    if (remote && status === "Saving…") {
+      toast("Wait for the save to finish.");
+      return;
+    }
+    const leave = () => {
+      if (remote) remote.leave();
+      else {
+        leavingPage.current = true;
+        location.assign(
+          ["5183", "5184"].includes(location.port)
+            ? "http://127.0.0.1:5185/?account"
+            : "/?account",
+        );
       }
-      if (
-        error &&
-        !window.confirm(
-          "Leave and discard unsaved changes? Export this draft first to keep it.",
-        )
-      )
-        return;
-      remote.leave();
-    } else
-      location.assign(
-        ["5183", "5184"].includes(location.port)
-          ? "http://127.0.0.1:5185/?account"
-          : "/?account",
-      );
+    };
+    if (remote && error) {
+      ask({
+        title: "Leave without saving?",
+        description:
+          "The last save failed. Export a backup to keep your changes before leaving this workspace.",
+        confirm: "Discard and leave",
+        cancel: "Stay here",
+        destructive: true,
+        proceed: leave,
+      });
+    } else if (canLeaveNotebook(leave)) leave();
   }
   const {
     data,
@@ -198,15 +226,17 @@ function App({ remote }: { remote?: Remote }) {
   } = useWorkspace(remote);
   const [entry, focusEntry] = useState("");
   const [view, go] = useState<View>(() =>
-      !remote && new URLSearchParams(location.search).has("data")
-        ? "Data"
-        : !remote && new URLSearchParams(location.search).has("graph")
-          ? "Graph"
-          : !remote && new URLSearchParams(location.search).has("ask")
-            ? "Ask"
-            : !remote && new URLSearchParams(location.search).has("discover")
-              ? "Discover"
-              : startView(),
+      !remote && new URLSearchParams(location.search).has("notebook")
+        ? "Notebook"
+        : !remote && new URLSearchParams(location.search).has("data")
+          ? "Data"
+          : !remote && new URLSearchParams(location.search).has("graph")
+            ? "Graph"
+            : !remote && new URLSearchParams(location.search).has("ask")
+              ? "Ask"
+              : !remote && new URLSearchParams(location.search).has("discover")
+                ? "Discover"
+                : startView(),
     ),
     [group, choose] = useState(""),
     [nav, sidebar] = useState(window.innerWidth >= 1050),
@@ -239,6 +269,7 @@ function App({ remote }: { remote?: Remote }) {
   const p = data?.projects.find((v) => v.id === data.current);
   const current = p?.items.find((i) => i.id === modal?.id) ?? modal?.temporary;
   const close = () => {
+    dismiss();
     setModal(undefined);
     drop(false);
   };
@@ -254,6 +285,7 @@ function App({ remote }: { remote?: Remote }) {
       toast("Viewers have read-only access.");
       return;
     }
+    if (menu) addTrigger.current?.focus({ preventScroll: true });
     setModal({
       name,
       id: i?.id,
@@ -275,6 +307,11 @@ function App({ remote }: { remote?: Remote }) {
     timer.current = window.setTimeout(() => tell(""), 3300);
   }
   function viewPage(v: View, g = "", itemId = "") {
+    if (
+      (v !== view || entry !== itemId) &&
+      !canLeaveNotebook(() => viewPage(v, g, itemId))
+    )
+      return;
     focusEntry(itemId);
     choose(g);
     go(v);
@@ -306,6 +343,7 @@ function App({ remote }: { remote?: Remote }) {
         return;
       }
       if (e.key === "Escape") {
+        if (menu) addTrigger.current?.focus();
         drop(false);
         if (window.innerWidth < 1050) sidebar(false);
       }
@@ -365,6 +403,7 @@ function App({ remote }: { remote?: Remote }) {
   const shared = { p, show, update, toast, readOnly, privateMode: !!remote };
   function visit(x: Project, i?: Item) {
     if (x.id !== project.id) {
+      if (!canLeaveNotebook(() => visit(x, i))) return;
       navigate({ ...store, current: x.id });
       viewPage(startView());
     }
@@ -376,11 +415,14 @@ function App({ remote }: { remote?: Remote }) {
       );
     else viewPage(startView());
   }
-  function create(x: Project) {
+  function create(x: Project, destination: View = startView()) {
+    if (!canLeaveNotebook(() => create(x, destination))) return;
     change({ current: x.id, projects: [...store.projects, x] });
-    viewPage(startView());
+    if (destination === "Brief") preview(x.id);
+    viewPage(destination);
   }
   function put(i: Item, again = false) {
+    if (!canLeaveNotebook(() => put(i, again))) return;
     const b = !again && project.boxes.find((b) => b.item === i.id);
     if (!b && project.boxes.length >= 10000) {
       toast("Remove an unused placement before adding another.");
@@ -392,6 +434,7 @@ function App({ remote }: { remote?: Remote }) {
     viewPage("Canvas");
   }
   function add(i: Item, base = project) {
+    if (!canLeaveNotebook(() => add(i, base))) return;
     if (
       base.items.length >= 10000 ||
       base.boxes.length >= 10000 ||
@@ -414,6 +457,7 @@ function App({ remote }: { remote?: Remote }) {
     toast("Added to project and canvas");
   }
   function cite(i: Item, n = 0) {
+    if (!canLeaveNotebook(() => cite(i, n))) return;
     const text = i.figure ? "\n\n" + claim(i, project, n) : "";
     const brief =
       project.brief +
@@ -445,7 +489,7 @@ function App({ remote }: { remote?: Remote }) {
   const active = store.projects.filter((x) => !x.archived);
   function archive() {
     const other = active.find((x) => x.id !== project.id);
-    if (other) {
+    if (other && canLeaveNotebook(archive)) {
       change({
         current: other.id,
         projects: store.projects.map((x) =>
@@ -468,8 +512,7 @@ function App({ remote }: { remote?: Remote }) {
           <Suspense fallback={<p>Opening example…</p>}>
             <GraphExample
               open={(x) => {
-                create(x);
-                viewPage("Graph");
+                create(x, "Graph");
               }}
             />
           </Suspense>
@@ -478,9 +521,7 @@ function App({ remote }: { remote?: Remote }) {
         return (
           <Example
             open={(x) => {
-              create(x);
-              preview(x.id);
-              viewPage("Brief");
+              create(x, "Brief");
             }}
           />
         );
@@ -542,7 +583,7 @@ function App({ remote }: { remote?: Remote }) {
           <RestoreForm
             destination={remote?.space}
             close={close}
-            commit={create}
+            commit={(x) => create(x)}
           />
         );
       case "collection":
@@ -592,6 +633,7 @@ function App({ remote }: { remote?: Remote }) {
               add={add}
               put={put}
               position={modal?.position}
+              notebook={(id) => viewPage("Notebook", "", id)}
               data={(id) => viewPage("Data", "", id)}
               cite={cite}
               close={close}
@@ -612,6 +654,7 @@ function App({ remote }: { remote?: Remote }) {
               i.anchor?.source === current.id ||
               i.family === current.id ||
               i.figure?.source === current.id ||
+              i.book?.source === current.id ||
               (current.sheet &&
                 i.sheet?.root === current.sheet.root &&
                 i.sheet.rev > current.sheet.rev),
@@ -620,9 +663,9 @@ function App({ remote }: { remote?: Remote }) {
           project.brief.includes("[[cite:" + current.id + ":");
         return linked ? (
           <p>
-            “{current.title}” is used in another edition, chart, dataset
-            revision, highlight or brief. Remove those references first to keep
-            your evidence intact.
+            “{current.title}” is used in another edition, chart, notebook,
+            dataset revision, highlight or brief. Remove those references first
+            to keep your evidence intact.
           </p>
         ) : (
           <>
@@ -774,7 +817,7 @@ function App({ remote }: { remote?: Remote }) {
               <span>
                 Private project backup
                 <small>
-                  JSON · text, notes, images, datasets and original PDFs
+                  JSON · notes, notebooks, datasets, images and original PDFs
                 </small>
               </span>
               <Download className="push" />
@@ -821,6 +864,15 @@ function App({ remote }: { remote?: Remote }) {
                 <button className="row" onClick={() => viewPage("Graph")}>
                   <Network />
                   Graph view
+                </button>
+              )}
+            {global &&
+              "notebook calculations run code".includes(
+                query.trim().toLowerCase(),
+              ) && (
+                <button className="row" onClick={() => viewPage("Notebook")}>
+                  <NotebookPen />
+                  Notebook
                 </button>
               )}
             {global &&
@@ -880,6 +932,8 @@ function App({ remote }: { remote?: Remote }) {
       }
     }
   }
+  const saveLabel =
+    status === "Saved" && notebookStatus ? notebookStatus : status;
   const currentView = view === "Collection" && !selectedGroup ? "List" : view;
   return (
     <div className="app">
@@ -934,6 +988,13 @@ function App({ remote }: { remote?: Remote }) {
               >
                 <Table2 />
                 Data lab
+              </button>
+              <button
+                className={view === "Notebook" ? "on" : ""}
+                onClick={() => viewPage("Notebook")}
+              >
+                <NotebookPen />
+                Notebook
               </button>
               <button
                 className={view === "Starred" ? "on" : ""}
@@ -1042,7 +1103,7 @@ function App({ remote }: { remote?: Remote }) {
           </aside>
         </>
       )}
-      <main>
+      <main data-view={currentView}>
         {currentView !== "Brief" && (
           <h1 className="sr">
             {p.title} · {currentView}
@@ -1062,20 +1123,22 @@ function App({ remote }: { remote?: Remote }) {
             </button>
             <span
               className="save"
+              data-pending={saveLabel !== "Saved" || undefined}
               title={
                 remote
                   ? remote.space.name + " · " + remote.space.role
-                  : status + " in this browser"
+                  : saveLabel + " in this browser"
               }
             >
-              {error ? <CloudOff /> : <CheckCheck />}
-              <span>{readOnly ? "Viewer" : status}</span>
+              {error || saveLabel === "Unsaved" ? <CloudOff /> : <CheckCheck />}
+              <span>{readOnly ? "Viewer" : saveLabel}</span>
             </span>
           </div>
-          <div className="switch">
+          <Segments value={currentView} label="Project views">
             {choices.map(([k, I]) => (
               <button
                 key={k}
+                data-value={k}
                 aria-pressed={currentView === k}
                 className={currentView === k ? "chosen" : ""}
                 onClick={() => viewPage(k)}
@@ -1084,33 +1147,65 @@ function App({ remote }: { remote?: Remote }) {
                 {k}
               </button>
             ))}
-          </div>
+          </Segments>
           <div className="right">
-            <button
-              className="secondary"
+            <Button
+              variant="outline"
               aria-label="Export"
               onClick={() => show("export")}
             >
               <Share />
               <span>Export</span>
-            </button>
+            </Button>
             {!readOnly && (
-              <button
-                className="primary"
+              <Button
                 aria-label="Add"
+                ref={addTrigger}
+                aria-controls="add-actions"
                 aria-expanded={menu}
                 onClick={() => drop(!menu)}
               >
                 <Plus />
                 Add
                 <ChevronDown size={14} />
-              </button>
+              </Button>
             )}
           </div>
-          {menu && (
-            <>
-              <div className="outside" onClick={() => drop(false)} />
-              <div className="menu">
+        </header>
+        {!readOnly && (
+          <div
+            className="actionTray"
+            inert={!menu}
+            data-open={menu}
+            id="add-actions"
+          >
+            <div className="trayClip">
+              <div
+                className="actionList"
+                role="group"
+                aria-label="Add to project"
+                onKeyDown={(e) => {
+                  if (
+                    !["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)
+                  )
+                    return;
+                  const buttons = Array.from(
+                    e.currentTarget.querySelectorAll("button"),
+                  );
+                  const index = buttons.indexOf(e.target as HTMLButtonElement);
+                  e.preventDefault();
+                  buttons[
+                    e.key === "Home"
+                      ? 0
+                      : e.key === "End"
+                        ? buttons.length - 1
+                        : (index +
+                            (e.key === "ArrowLeft" ? -1 : 1) +
+                            buttons.length) %
+                          buttons.length
+                  ]?.focus();
+                }}
+              >
                 {commands.slice(0, 3).map(([key, I, label]) => (
                   <button key={key} onClick={() => show(key)}>
                     <I />
@@ -1134,15 +1229,23 @@ function App({ remote }: { remote?: Remote }) {
                   <SquareDashedMousePointer />
                   From project library
                 </button>
-                <div className="rule" />
                 <button onClick={() => show("project")}>
                   <FolderPlus />
                   New project
                 </button>
               </div>
-            </>
-          )}
-        </header>
+            </div>
+          </div>
+        )}
+        {!name && panel}
+        <div
+          role="status"
+          className={"statusLine " + (message && !name ? "visible" : "")}
+        >
+          <div>
+            <span>{!name && message}</span>
+          </div>
+        </div>
         {error && (
           <div className="error" role="alert">
             {error}
@@ -1169,7 +1272,27 @@ function App({ remote }: { remote?: Remote }) {
             </button>
           </div>
         )}
-        {currentView === "Data" ? (
+        {currentView === "Notebook" ? (
+          <Suspense
+            fallback={
+              <div className="loading" role="status">
+                Opening notebook…
+              </div>
+            }
+          >
+            <Notebook
+              {...shared}
+              dirty={notebookDirty}
+              leavingPage={leavingPage}
+              setNotebookStatus={setNotebookStatus}
+              key={p.id + ":" + entry}
+              initial={entry}
+              verify={verify}
+              ready={status === "Saved" && !error}
+              lab={(id) => viewPage("Data", "", id)}
+            />
+          </Suspense>
+        ) : currentView === "Data" ? (
           <Suspense
             fallback={
               <div role="status" className="loading">
@@ -1178,6 +1301,7 @@ function App({ remote }: { remote?: Remote }) {
             }
           >
             <DataLab
+              notebook={(id) => viewPage("Notebook", "", id)}
               {...shared}
               key={p.id + ":" + entry}
               initial={entry}
@@ -1316,12 +1440,10 @@ function App({ remote }: { remote?: Remote }) {
           side={name === "details" && !pdfView}
           wide={pdfView || name === "compare"}
         >
+          {panel}
           {content()}
         </Sheet>
       )}
-      <div role="status" className={"toast " + (message ? "visible" : "")}>
-        {message}
-      </div>
     </div>
   );
 }

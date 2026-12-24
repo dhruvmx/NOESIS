@@ -1,3 +1,4 @@
+import { Segments } from "./interaction";
 import { chartQuery } from "./chartQuery";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -39,6 +40,7 @@ import { Bars, ResultTable } from "./ChartView";
 import "./lab.css";
 
 type Props = Shared & {
+  notebook: (id: string) => void;
   verify: () => Promise<void>;
   ready: boolean;
   initial: string;
@@ -279,9 +281,10 @@ function Workspace({
   return (
     <>
       <div className="labHead labTools">
-        <div className="switch">
+        <Segments value={tab} label="Dataset views">
           {(["Chart", "Table"] as const).map((k) => (
             <button
+              data-value={k}
               aria-pressed={tab === k}
               className={tab === k ? "chosen" : ""}
               key={k}
@@ -296,10 +299,16 @@ function Workspace({
               {k}
             </button>
           ))}
-        </div>
+        </Segments>
         <small>
           Revision {d.rev} · {d.file}
         </small>
+        {!readOnly && (
+          <button className="bare" onClick={() => props.notebook(src.id)}>
+            New notebook
+            <ArrowUpRight />
+          </button>
+        )}
         <button className="bare" onClick={() => show("details", src)}>
           Dataset details
           <ArrowUpRight />

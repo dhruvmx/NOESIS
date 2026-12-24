@@ -30,7 +30,7 @@ async function shot(p, file) {
     await p.screenshot({
       path: process.env.NOESIS_EVIDENCE + "/" + file + ".png",
       animations: "disabled",
-      style: ".toast{visibility:hidden}",
+      style: ".statusLine{visibility:hidden}",
     });
   }
 }
@@ -279,8 +279,8 @@ test("CSV file import handles malformed rows, decimal comma, signed bars, litera
   expect(safe).toContain('"\'=2+3","-1.5"');
   expect(safe).toContain("南");
   await p.getByText("Original file and steps").click();
-  p.once("dialog", (dlg) => dlg.accept());
-  expect((await file(p, () => hit(p, "Download raw CSV"))).toString()).toBe(
+  await hit(p, "Download raw CSV");
+  expect((await file(p, () => hit(p, "Download original"))).toString()).toBe(
     csv,
   );
 });

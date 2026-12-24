@@ -40,6 +40,7 @@ export type View =
   | "Discover"
   | "Ask"
   | "Data"
+  | "Notebook"
   | "Library"
   | "Starred"
   | "Archive"
@@ -217,11 +218,13 @@ export function Library({
                 <strong>{i.title}</strong>
                 <small>
                   {[
-                    i.sheet
-                      ? "Dataset · revision " + i.sheet.rev
-                      : i.figure
-                        ? "Chart · revision " + i.figure.rev
-                        : i.record?.provider || labels[i.kind],
+                    i.book
+                      ? "Notebook · revision " + i.book.rev
+                      : i.sheet
+                        ? "Dataset · revision " + i.sheet.rev
+                        : i.figure
+                          ? "Chart · revision " + i.figure.rev
+                          : i.record?.provider || labels[i.kind],
                     stale(i, x) ? "Stale" : undefined,
                     global
                       ? x.title

@@ -1,3 +1,4 @@
+import { notebook, staleNotebook } from "./notebookModel.ts";
 import {
   tableSchema,
   resultSchema,
@@ -92,6 +93,7 @@ const itemSchema = z
         quote: text.min(1),
       })
       .optional(),
+    book: notebook.optional(),
     sheet: tableSchema.optional(),
     figure: resultSchema.optional(),
     chart: z
@@ -106,8 +108,8 @@ const itemSchema = z
   .refine((v) => v.kind !== "passage" || !!v.anchor)
   .refine((v) =>
     v.kind !== "data"
-      ? !v.figure && !v.sheet
-      : [v.figure, v.sheet, v.chart].filter(Boolean).length === 1 &&
+      ? !v.figure && !v.sheet && !v.book
+      : [v.figure, v.sheet, v.chart, v.book].filter(Boolean).length === 1 &&
         (!v.chart || v.chart.values.length === v.chart.labels.length) &&
         !v.anchor &&
         !v.pages &&
@@ -150,7 +152,9 @@ const projectSchema = z
     );
     return (
       p.items.every(
-        (i) => !i.figure || sheets.get(i.figure.source)?.rev === i.figure.rev,
+        (i) =>
+          (!i.figure || sheets.get(i.figure.source)?.rev === i.figure.rev) &&
+          (!i.book || sheets.get(i.book.source)?.rev === i.book.rev),
       ) &&
       [p.items, p.boxes, p.groups, p.links].every(
         (a) => new Set(a.map((i) => i.id)).size === a.length,
@@ -251,6 +255,12 @@ export function origin(i: Item, p: Project) {
     : undefined;
 }
 export function stale(i: Item, p: Project) {
+  if (i.book) {
+    const d = p.items.find((s) => s.id === i.book!.source)?.sheet;
+    if (!d) return "Missing input";
+    const status = staleNotebook(i.book, d, latest(p.items, d));
+    return status.startsWith("Stale") ? status : "";
+  }
   const sheet = i.sheet ?? (i.figure ? origin(i, p)?.sheet : undefined);
   return sheet && latest(p.items, sheet) > sheet.rev
     ? "Stale · revision " + sheet.rev

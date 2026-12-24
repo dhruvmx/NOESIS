@@ -2,8 +2,11 @@
 
 Package | Version | Declared license | Scope
 --- | --- | --- | ---
+@animate-ui/react | 2.5.2 | SEE LICENSE IN LICENSE.md | Application or optional runtime
 @axe-core/playwright | 4.14.1 | MPL-2.0 | Development
 @fontsource-variable/dm-sans | 5.3.1 | OFL-1.1 | Application or optional runtime
+@jitl/quickjs-ffi-types | 0.32.0 | MIT | Application or optional runtime
+@jitl/quickjs-singlefile-browser-release-sync | 0.32.0 | MIT | Application or optional runtime
 @napi-rs/canvas | 1.2.1 | MIT | Application or optional runtime
 @napi-rs/canvas-android-arm64 | 1.2.1 | MIT | Application or optional runtime
 @napi-rs/canvas-darwin-arm64 | 1.2.1 | MIT | Application or optional runtime
@@ -73,6 +76,8 @@ character-entities | 2.0.2 | MIT | Application or optional runtime
 character-entities-html4 | 2.1.0 | MIT | Application or optional runtime
 character-entities-legacy | 3.0.0 | MIT | Application or optional runtime
 character-reference-invalid | 2.0.1 | MIT | Application or optional runtime
+class-variance-authority | 0.7.1 | Apache-2.0 | Application or optional runtime
+clsx | 2.1.1 | MIT | Application or optional runtime
 comma-separated-tokens | 2.0.3 | MIT | Application or optional runtime
 csstype | 3.2.4 | MIT | Application or optional runtime
 debug | 4.4.3 | MIT | Application or optional runtime
@@ -83,6 +88,7 @@ devlop | 1.1.0 | MIT | Application or optional runtime
 estree-util-is-identifier-name | 3.0.0 | MIT | Application or optional runtime
 extend | 3.0.2 | MIT | Application or optional runtime
 fdir | 6.5.0 | MIT | Development
+framer-motion | 15.0.3 | MIT | Application or optional runtime
 fsevents | 2.3.3 | MIT | Development
 hast-util-to-jsx-runtime | 2.3.7 | MIT | Application or optional runtime
 hast-util-whitespace | 3.0.0 | MIT | Application or optional runtime
@@ -137,6 +143,9 @@ micromark-util-sanitize-uri | 2.0.1 | MIT | Application or optional runtime
 micromark-util-subtokenize | 2.1.0 | MIT | Application or optional runtime
 micromark-util-symbol | 2.0.1 | MIT | Application or optional runtime
 micromark-util-types | 2.0.3 | MIT | Application or optional runtime
+motion | 15.0.3 | MIT | Application or optional runtime
+motion-dom | 15.0.3 | MIT | Application or optional runtime
+motion-utils | 15.0.0 | MIT | Application or optional runtime
 ms | 2.1.3 | MIT | Application or optional runtime
 nanoid | 3.3.20 | MIT | Development
 napi-windows-process-start-time | 0.1.0 | MIT | Development
@@ -150,6 +159,7 @@ playwright-core | 1.66.1 | Apache-2.0 | Development
 postcss | 8.5.35 | MIT | Development
 prettier | 3.10.3 | MIT | Development
 property-information | 7.2.0 | MIT | Application or optional runtime
+quickjs-emscripten-core | 0.32.0 | MIT | Application or optional runtime
 react | 19.3.1 | MIT | Application or optional runtime
 react-dom | 19.3.1 | MIT | Application or optional runtime
 react-markdown | 10.1.0 | MIT | Application or optional runtime

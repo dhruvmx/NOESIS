@@ -1,6 +1,6 @@
 {
   "name": "noesis",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,14 +14,19 @@
     "lint": "prettier --check src tests server *.ts index.html serve.mjs",
     "typecheck": "tsc --noEmit",
     "integration": "node --test tests/accounts.integration.mjs",
-    "test": "node --test tests/domain.test.mjs tests/blocks.test.mjs tests/discovery.test.mjs tests/evidence.test.mjs tests/network.test.mjs tests/data.test.mjs",
+    "test": "node --test tests/domain.test.mjs tests/blocks.test.mjs tests/discovery.test.mjs tests/evidence.test.mjs tests/network.test.mjs tests/data.test.mjs tests/notebook.test.mjs",
     "e2e": "playwright test",
     "format": "prettier --write src tests server *.ts index.html serve.mjs"
   },
   "dependencies": {
+    "@animate-ui/react": "2.5.2",
     "@fontsource-variable/dm-sans": "5.3.1",
+    "@jitl/quickjs-singlefile-browser-release-sync": "0.32.0",
+    "class-variance-authority": "0.7.1",
     "lucide-react": "1.96.0",
+    "motion": "15.0.3",
     "pdfjs-dist": "6.5.438",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
