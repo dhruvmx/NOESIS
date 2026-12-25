@@ -158,9 +158,23 @@ export function IconButton({
     </Button>
   );
 }
+export function WorkspaceHome({ home }: { home: () => void }) {
+  return (
+    <Button
+      variant="ghost"
+      className="homeBrand"
+      aria-label="NOESIS workspace home"
+      onClick={home}
+    >
+      <img src="/mark.svg" alt="" />
+      NOESIS
+    </Button>
+  );
+}
 // Keep the workspace mounted so a visit preserves unsaved input and scroll.
 // The task occupies the document flow. Only its contents change between steps.
 export function TaskPage({
+  home,
   title,
   close,
   children,
@@ -172,6 +186,7 @@ export function TaskPage({
   children: ReactNode;
   wide?: boolean;
   step: string;
+  home?: () => void;
 }) {
   const root = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -230,8 +245,7 @@ export function TaskPage({
         </Button>
         {wide && <h1 id="task-title">{title}</h1>}
         <div className="taskBrand">
-          <img src="/mark.svg" alt="" />
-          NOESIS
+          <WorkspaceHome home={home ?? close} />
         </div>
       </div>
       <div key={step} className="taskBody">

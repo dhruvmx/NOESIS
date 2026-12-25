@@ -18,7 +18,7 @@ const icon =
 const link = (path, label, cls = "") =>
   '<a class="go ' + cls + '" href="' + path + '">' + esc(label) + icon + "</a>";
 const brand =
-  '<a href="/preview/" class="brand"><img alt="" src="/mark.svg" width="30" height="30">NOESIS</a>';
+  '<a href="/" aria-label="NOESIS workspace home" class="brand"><img alt="" src="/mark.svg" width="30" height="30">NOESIS</a>';
 const ref = (code) => ({
   kind: "Atlas",
   label: siteCitation(observation(code, 42, "F")),

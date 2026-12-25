@@ -255,3 +255,31 @@ test("The connection guide takes a row and focus mode returns to the same worksp
   await expect(guide).toHaveCount(0);
   await expect(p.locator("main > header")).toBeVisible();
 });
+
+test("The mark and name return to the active project home, including unsaved notebook protection", async ({
+  page: p,
+}) => {
+  await p.goto("/?notebook");
+  const home = button(p, "NOESIS workspace home");
+  const project = await p.locator(".project").innerText();
+  await hit(p, "Run all");
+  await expect(p.locator(".nbMeter")).toContainText("Run complete");
+  await home.locator("img").click();
+  await hit(p, "Keep editing");
+  await expect(p.locator(".nbMeter")).toContainText("Run complete");
+  await home.click();
+  await hit(p, "Discard changes");
+  await expect(button(p, "Canvas")).toHaveAttribute("aria-pressed", "true");
+  await hit(p, "Graph");
+  await home.press("Enter");
+  await expect(button(p, "Canvas")).toHaveAttribute("aria-pressed", "true");
+  await hit(p, "Settings");
+  await home.click();
+  await expect(p.locator(".taskPage")).toHaveCount(0);
+  await p.setViewportSize({ width: 390, height: 800 });
+  await hit(p, "Graph");
+  await hit(p, "Open sidebar");
+  await home.click();
+  await expect(button(p, "List")).toHaveAttribute("aria-pressed", "true");
+  await expect(p.locator(".project")).toHaveText(project);
+});

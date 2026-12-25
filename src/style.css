@@ -1638,3 +1638,49 @@ textarea {
     padding-bottom: 20px;
   }
 }
+
+button.homeBrand {
+  padding: 4px 6px;
+  margin-inline: -6px;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: 1.2;
+  color: var(--ink);
+  min-height: 42px;
+  gap: 9px;
+}
+.homeBrand img {
+  width: 26px;
+  height: 26px;
+}
+a.wordmark {
+  color: var(--ink);
+  min-height: 42px;
+}
+a.wordmark:hover,
+button.homeBrand:hover:not(:disabled) {
+  color: var(--purple);
+  background: transparent;
+  text-decoration: none;
+}
+@media (max-width: 540px) {
+  .wide .taskBrand {
+    display: flex;
+    margin-left: auto;
+    font-size: 12px;
+  }
+  .wide .taskBrand img {
+    width: 19px;
+    height: 19px;
+  }
+  .wide .taskHead {
+    gap: 6px;
+  }
+  .wide .taskBack {
+    padding-inline: 4px;
+  }
+  .wide .taskHead h1 {
+    font-size: 14px;
+  }
+}

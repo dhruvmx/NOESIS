@@ -2,13 +2,21 @@
 
 NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Explore five years of county temperatures in Atlas and test the shadow of a hypothetical building. Cite either result in your brief. You can use the browser workspace without signing in.
 
-## Open Stage 11
+## Open Stage 12
 
 **Ready-to-run ZIP** · Extract into a private folder on a trusted machine with Node.js 24. On Windows, double-click **Start NOESIS.cmd**. On other systems run `node serve.mjs` from this folder. Leave the terminal open. Ctrl+C stops the service. The ZIP includes the client and service builds.
 
-**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [Street shadow study](http://127.0.0.1:5185/?shadows), [Atlas](http://127.0.0.1:5185/?atlas), [Notebook](http://127.0.0.1:5185/?notebook), [Data lab](http://127.0.0.1:5185/?data), [Ask sources](http://127.0.0.1:5185/?ask), [Graph](http://127.0.0.1:5185/?graph), [Discover](http://127.0.0.1:5185/?discover) or [Accounts](http://127.0.0.1:5185/?account). Stages 4–11 share port 5185. Run just one service there at a time.
+**GitHub checkout** · From the project folder, run `npm ci --ignore-scripts`, `npm run build`, then `node serve.mjs`. The review build uses Node 24.22.0. Open [NOESIS](http://127.0.0.1:5185/preview/), [Workspace](http://127.0.0.1:5185/), [Street shadow study](http://127.0.0.1:5185/?shadows), [Atlas](http://127.0.0.1:5185/?atlas), [Notebook](http://127.0.0.1:5185/?notebook), [Data lab](http://127.0.0.1:5185/?data), [Ask sources](http://127.0.0.1:5185/?ask), [Graph](http://127.0.0.1:5185/?graph), [Discover](http://127.0.0.1:5185/?discover) or [Accounts](http://127.0.0.1:5185/?account). Stages 4–12 share port 5185. Run just one service there at a time.
 
-![A July noon shadow on an illustrative Bay Area street](docs/stage9-study.png)
+![The NOESIS introduction and a linked Alameda temperature observation](docs/stage11-overview-1440.png)
+
+## Review the release
+
+[Stage 12 checks, limits and rollback](docs/STAGE-12-REVIEW.md) · [Phone navigation](docs/stage12-navigation.png) · [Graph details](docs/stage12-graph.png) · [Settings](docs/stage12-settings-phone.png)
+
+Select the **NOESIS** name or icon to return to this project’s home view. That is Canvas on larger screens and List below 768 CSS pixels. Open **Settings** to switch themes. **Back** or **Esc** returns you to the workspace. Try **Ctrl K** or **⌘ K** for search. On phones, navigation and graph details use the full available width. The graph and PDF reader keep their split layouts on wide screens. Confirmations appear beside the work. The browser can still warn about unsaved work when you leave.
+
+This release is for local review. Keep a verified backup before upgrading an existing account database. Schema 3 changes how local reader pages are stored. [Check the upgrade steps](docs/04-local-accounts.md).
 
 ## Review a reader page
 
@@ -60,7 +68,7 @@ A private project backup includes all raw dataset revisions. Keep it private. Pr
 2. Try **Import file** with the [Zotero example](tests/fixtures/zotero-canopy.json) in a new project. Inspect the contributors, apply the import and choose **Export → Source library** to compare the result. Repeat the import to see how NOESIS handles a match.
 3. Optional online checks include **Search Crossref** with publication filters and **Zotero** with a public collection. The [Stage 4 review guide](docs/STAGE-4-REVIEW.md) covers private access, field comparisons, provider limits, local edits and rollback.
 
-**Earlier work** · Your browser projects stay at their original address, [Stage 3](http://127.0.0.1:5184/) or [Stage 2](http://127.0.0.1:5183/). Using the same browser profile, choose **Export → Private project backup** there. Open Stage 10 and choose **Settings → Restore project** or use **Copy from browser** in an account. Account workspaces use the database in the current service folder. Back it up before changing builds. See [local storage and recovery](docs/04-local-accounts.md) and the [account walkthrough](docs/STAGE-3-REVIEW.md).
+**Earlier work** · Your browser projects stay at their original address, [Stage 3](http://127.0.0.1:5184/) or [Stage 2](http://127.0.0.1:5183/). Using the same browser profile, choose **Export → Private project backup** there. Open Stage 12 and choose **Settings → Restore project** or use **Copy from browser** in an account. Account workspaces use the database in the current service folder. Back it up before changing builds. See [local storage and recovery](docs/04-local-accounts.md) and the [account walkthrough](docs/STAGE-3-REVIEW.md).
 
 **Privacy** · The loopback service stores accounts in `.noesis/workspace.sqlite` by default. Keep unencrypted databases and exports private. People sharing the browser profile have access to its browser projects. All workspace members can read and export saved references and local comments. Opening an original, submitting a DOI or Crossref query, listing Zotero collections and checking selected collections contact external services. The offline list and file preview work locally. Zotero keys stay in memory in the connector view.
 
@@ -95,9 +103,11 @@ npx playwright install chromium
 npm run e2e
 ```
 
-For a cross-version rollback check, extract the previous release separately and run `node tests/rollback.mjs <stage-9-dist-directory>` with its actual dist path.
+For a cross-version rollback check, extract the previous release separately and run `node tests/rollback.mjs <stage-11-dist-directory>` with its actual dist path.
 
 To run the optional live metadata checks, review [the public queries](tests/public-providers.mjs), then run `node tests/public-providers.mjs --public`. This sends public test terms and requests to Crossref and Zotero. The regular suite uses fixtures.
+
+With the local service running, use `node tests/release-benchmark.mjs` to measure the introduction, example, canvas and an isolated 10,000-item search. Run `node tests/recovery.integration.mjs <prior-release-folder>` against a trusted earlier build to verify migration and recovery in a temporary directory.
 
 The browser suite starts an isolated in-memory instance on port 5193. The integration suite uses a temporary on-disk database. Keep port 5193 free while testing. The Vite dev and preview commands on port 5183 serve the client only. Use the built service on port 5185 to test accounts and notebook isolation. With a running review service, `node tests/data-benchmark.mjs` measures an import, grid navigation, heap usage and cancellation in a temporary browser. Run `npm run format` after source edits and `node notices.mjs` after dependency changes.
 

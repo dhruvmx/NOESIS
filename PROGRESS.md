@@ -1,3 +1,11 @@
+# Stage 12 · Release review
+
+Version 0.12.0 · 25 December 2026 · [Open the workspace](http://127.0.0.1:5185/) · [Acceptance checks and rollback](docs/STAGE-12-REVIEW.md)
+
+Local review is ready. Hosting, commercial trials and expansion require owner decisions. The mark and NOESIS name return to the current project’s default view. Task pages replace dialogs, mobile navigation and graph details fill the available space, and the connection guide lives above the canvas. Inline choices protect pending notebook work. No new runtime dependencies.
+
+The clean release exercise at af5bdbc passed 49 unit tests, 13 integration checks, 86 Chromium tests, migrations from schemas 1 and 2, a previous-client restore and the dependency audit. A follow-up adds home navigation, an additional interaction test and a repeatable performance check. GitHub Actions records the exact result for each pushed revision.
+
 # Stage 11 · Reader pages
 
 Build 0.11.0 · 25 December 2026 · [Review guide, evidence and rollback](docs/STAGE-11-REVIEW.md)

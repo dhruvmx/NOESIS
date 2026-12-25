@@ -57,6 +57,7 @@ import {
   IconButton as Tool,
   Row,
   TaskPage,
+  WorkspaceHome,
   type TaskName,
   type Show,
   labels,
@@ -82,7 +83,6 @@ import {
   evidenceManifest,
   matches,
   newBox,
-  brand,
 } from "./domain";
 import { Example } from "./Example";
 import { Compare } from "./Compare";
@@ -339,6 +339,9 @@ function App({ remote }: { remote?: Remote }) {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => tell(""), 3300);
   }
+  function home() {
+    viewPage(startView());
+  }
   function viewPage(v: View, g = "", itemId = "") {
     if (
       (v !== view || entry !== itemId) &&
@@ -384,7 +387,7 @@ function App({ remote }: { remote?: Remote }) {
   useLayoutEffect(() => {
     const open = nav && window.innerWidth < 1050;
     if (open && !mobileNav.current)
-      navRef.current?.querySelector("button")?.focus();
+      navRef.current?.querySelector<HTMLButtonElement>(".brand .ic")?.focus();
     if (!open && mobileNav.current && !task)
       document
         .querySelector<HTMLElement>(".headerleft button")
@@ -1034,8 +1037,7 @@ function App({ remote }: { remote?: Remote }) {
       {nav && (
         <aside ref={navRef} aria-label="Workspace navigation">
           <div className="brand">
-            <img src="/mark.svg" alt="" />
-            {brand}
+            <WorkspaceHome home={home} />
             <Tool
               I={PanelLeft}
               name="Collapse sidebar"
@@ -1569,6 +1571,7 @@ function App({ remote }: { remote?: Remote }) {
       </main>
       {name && (
         <TaskPage
+          home={home}
           step={name + (task?.id || "")}
           title={
             name === "details" && current

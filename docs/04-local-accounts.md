@@ -1,6 +1,6 @@
 # Decision 04 · Keep account workspaces on this machine
 
-**Status** · Implemented for Stage 3 review. The product owner still chooses whether to host it. No provider, remote database, hosted identity service, outbound invitation or public sharing link has been configured.
+**Status** · Stage 12 runs locally. Reader links are available without signing in to anyone using this service. There is no remote hosting, third-party identity or outbound invitation.
 
 ## Operating decisions
 
@@ -27,12 +27,15 @@ HTTP is restricted to loopback. A hosted version would require HTTPS, Secure coo
 | --- | --- | --- | --- |
 | Read, search, follow citations, download and export | Yes | Yes | Yes |
 | Create, copy, edit, archive and unarchive | Yes | Yes | No |
+| Release or withdraw a local reader page | Yes | No | No |
 | Grant, change or revoke membership | Yes | No | No |
 | View trash, trash a project, recover or purge | Yes | No | No |
 
 Workspace membership covers the entire workspace, including future projects. From Stage 10, [individual project grants](STAGE-10-REVIEW.md) offer narrower access for other accounts. An archive hides a project from normal search. It remains available to members through workspace data. Trash removes its contents from ordinary reads, search and file access. Only the owner sees trash titles. Files still used by another project remain available through that project. Permanent deletion removes project rows, objects, relations and unreferenced original PDFs in one transaction. The database uses SQLite secure deletion. Prior backups, OS copies and exports remain until separately removed. Projects, usernames, memberships and trash have no automatic expiry in this build.
 
-Schema version 1 uses composite foreign keys for workspace, project, objects, edge endpoints and PDF references. Files are stored by digest within each workspace, outside static routes. Each workspace has one revision. The service rechecks access after receiving request bodies and rejects stale revisions, including revisions changed by membership edits. Multi-project saves and role changes are transactional. A failed change rolls back its revision. The project editor sends changed projects and missing originals. Switching projects is a local navigation action. Opening a workspace currently loads all non-trashed projects and verifies their original PDF bytes. The local UI searches that authorized snapshot. The separate search API scopes candidates before matching.
+These columns describe workspace membership. A direct project grant never permits managing the workspace, creating sibling projects or archiving the shared one. Project history keeps at most 100 event summaries. Released snapshots remain readable independently of edits and guest roles until withdrawal, archive or trash. A copied file can outlive revocation. See [sharing](STAGE-10-REVIEW.md) and [reader rights](STAGE-11-REVIEW.md).
+
+Schema 3 adds reader snapshots to the schema 2 grants and event log. The original schema uses composite foreign keys for workspace, project, objects, edge endpoints and PDF references. Files are stored by digest within each workspace, outside static routes. Each workspace has one revision. The service rechecks access after receiving request bodies and rejects stale revisions, including revisions changed by membership edits. Multi-project saves and role changes are transactional. A failed change rolls back its revision. The project editor sends changed projects and missing originals. Switching projects is a local navigation action. Opening a workspace currently loads all non-trashed projects and verifies their original PDF bytes. The local UI searches that authorized snapshot. The separate search API scopes candidates before matching.
 
 | Limit | Value |
 | --- | --- |
@@ -50,7 +53,7 @@ The app validates schema, file signatures, byte counts, links, digest and source
 
 Use **Export → Private project backup** for individual projects. The JSON contains private material. A database snapshot covers **every account**, password verifier, permission, trashed project and original PDF. Only the machine operator should handle it.
 
-1. From the application folder, run `node server/snapshot.mjs`. The script uses [SQLite online backup](https://nodejs.org/api/sqlite.html#sqlitebackupsource-path-options), removes sessions from the copy and checks integrity and foreign keys. It prints a new folder under `.noesis/backups`. If using a custom data directory, use the same `NOESIS_DATA` value as the service.
+1. From the application folder, run `node server/snapshot.mjs`. The script uses [SQLite online backup](https://nodejs.org/api/sqlite.html#sqlitebackupsource-path-options), removes sessions and local reader releases from the copy and checks integrity and foreign keys. It prints a new folder under `.noesis/backups`. If using a custom data directory, use the same `NOESIS_DATA` value as the service.
 2. Protect a separate copy on encrypted storage. A same-disk snapshot cannot cover device loss. The app does not rotate snapshots. Remove obsolete copies under the approved retention policy.
 3. For recovery, **copy** the snapshot folder to a fresh private working directory. Keep the original backup unchanged. Run the commands below in a new PowerShell window from the app folder. Substitute the folder containing the restored `workspace.sqlite`. The file check prevents accidentally creating an empty database.
 4. At [the recovery address](http://127.0.0.1:5194/?account), sign in again. Confirm two roles, a known project, its connections and a PDF citation. Check memberships and old deletions before using a past snapshot with other users. Stop this instance with Ctrl+C. Keep the original store until the owner confirms recovery.
@@ -64,4 +67,4 @@ $env:NOESIS_PORT = '5194'
 node serve.mjs
 ```
 
-Close the recovery terminal to discard these environment overrides. The original service and its default folder are unchanged. For an application rollback, follow the [review guide](STAGE-3-REVIEW.md).
+Close the recovery terminal to discard these environment overrides. The original service and its default folder are unchanged. For an application rollback, follow the [Stage 12 review guide](STAGE-12-REVIEW.md).

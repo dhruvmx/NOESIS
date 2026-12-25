@@ -30,6 +30,8 @@ test("Keyboard only from a new project to a checked PDF citation and downloaded 
     expect.soft(d.type()).toBe("beforeunload");
     void d.dismiss();
   });
+  // Enable native chooser interception before the file control receives focus.
+  page.on("filechooser", () => {});
   await page.goto("/");
   await activate("New project");
   await write("Project name", "Route study");
@@ -45,7 +47,7 @@ test("Keyboard only from a new project to a checked PDF citation and downloaded 
   await reach(upload);
   const [picker] = await Promise.all([
     page.waitForEvent("filechooser"),
-    key("Enter"),
+    key("Space"),
   ]);
   await picker.setFiles({
     name: "walk.pdf",

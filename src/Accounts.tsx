@@ -32,7 +32,7 @@ import {
   type Summary,
   type Role,
 } from "./remote";
-import { TaskPage, IconButton } from "./ui";
+import { WorkspaceHome, TaskPage, IconButton } from "./ui";
 import { readLocal } from "./storage";
 import { project, type Project } from "./domain";
 import { pdfBytes, readBackup } from "./backups";
@@ -40,10 +40,10 @@ import "./accounts.css";
 
 function Brand() {
   return (
-    <div className="wordmark">
+    <a href="/" className="wordmark" aria-label="NOESIS workspace home">
       <img src="/mark.svg" width="30" height="30" alt="" />
       NOESIS
-    </div>
+    </a>
   );
 }
 function Local() {
@@ -546,7 +546,9 @@ function Desk({
     <div className="directory">
       <main className="directoryContent">
         <header>
-          <Brand />
+          <div className="wordmark">
+            <WorkspaceHome home={() => changeSpace(space.id)} />
+          </div>
           <button className="secondary" onClick={() => accountTask("logout")}>
             <LogOut />
             Sign out
