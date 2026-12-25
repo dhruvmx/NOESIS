@@ -490,3 +490,50 @@
     stroke: Canvas;
   }
 }
+
+.countyTable thead button {
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.countyTable thead th:last-child button {
+  justify-content: end;
+}
+.atlasTransfer {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 14px;
+}
+.atlasTransfer summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 620;
+  color: var(--purple);
+  cursor: pointer;
+  min-height: 40px;
+}
+.atlasTransfer summary svg:last-child {
+  margin-left: auto;
+  transition: transform 0.16s;
+}
+.atlasTransfer[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.atlasTransfer button {
+  width: 100%;
+  justify-content: space-between;
+  min-height: 42px;
+  text-align: left;
+  margin-top: 6px;
+  white-space: normal;
+}
+.atlasTransfer p {
+  font-size: 13px;
+  margin: 6px 0;
+  color: var(--dim);
+}
+.atlasTransfer [role="alert"] {
+  color: var(--pink);
+}

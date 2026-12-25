@@ -404,6 +404,12 @@ export function compile(p: Project, interactive = false) {
     "\n";
   return { markdown, body, refs, keys, positions, warnings };
 }
+export function citationRights(i: Item, p: Project) {
+  const s = origin(i, p);
+  return i.site
+    ? atlasSource.rights
+    : s?.sheet?.license.trim() || s?.rights?.trim() || "No rights recorded";
+}
 export function evidenceManifest(p: Project) {
   const { refs, positions, warnings } = compile(p);
   const citations = refs.map((i, n) => {
@@ -441,6 +447,14 @@ export function evidenceManifest(p: Project) {
         : {}),
       ...(i.figure && s.sheet
         ? {
+            ...(s.sheet.atlas
+              ? {
+                  atlas: s.sheet.atlas,
+                  climate: atlasSource.climate,
+                  boundaries: atlasSource.map,
+                  pack: atlasSource.pack,
+                }
+              : {}),
             chart: i.id,
             row: positions[n] === undefined ? undefined : positions[n] + 1,
             revision: i.figure.rev,
@@ -454,9 +468,7 @@ export function evidenceManifest(p: Project) {
       edition: s.edition,
       sha256: s.digest,
       locator: locator(i),
-      rights: i.site
-        ? atlasSource.rights
-        : s.sheet?.license || s.rights || "No rights recorded",
+      rights: citationRights(i, p),
     };
   });
   return {

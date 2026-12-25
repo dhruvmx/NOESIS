@@ -8,6 +8,7 @@ import { siteTitle, siteClaim, type Site } from "./atlasModel";
 export type GeoProps = Shared & {
   ready: boolean;
   initial: string;
+  lab: (id: string) => void;
   verify: () => Promise<void>;
   reveal: (box?: string) => void;
 };

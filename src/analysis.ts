@@ -1,3 +1,4 @@
+import { verifyAtlasTable } from "./atlasTable.ts";
 import { calculate } from "./formulas.ts";
 import { numeric, inspect, type Value } from "./csv.ts";
 import {
@@ -134,8 +135,10 @@ export function verifyTables(items: TableItem[], budget = { left: 1000000 }) {
     if (!d) continue;
     if ((d.rev === 1) !== (d.root === id)) throw Error("Invalid dataset root.");
     const root = roots.get(d.root);
+    if (d.atlas) verifyAtlasTable(d);
     if (
       !root ||
+      JSON.stringify(root.atlas) !== JSON.stringify(d.atlas) ||
       root.raw !== d.raw ||
       root.file !== d.file ||
       root.credit !== d.credit ||

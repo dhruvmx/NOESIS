@@ -40,6 +40,7 @@ import { Bars, ResultTable } from "./ChartView";
 import "./lab.css";
 
 type Props = Shared & {
+  atlas: (id: string) => void;
   notebook: (id: string) => void;
   verify: () => Promise<void>;
   ready: boolean;
@@ -303,6 +304,12 @@ function Workspace({
         <small>
           Revision {d.rev} · {d.file}
         </small>
+        {d.atlas && (
+          <button className="bare" onClick={() => props.atlas(src.id)}>
+            <MapPin />
+            Original in Atlas
+          </button>
+        )}
         {!readOnly && (
           <button className="bare" onClick={() => props.notebook(src.id)}>
             New notebook

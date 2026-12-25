@@ -1,3 +1,4 @@
+import { NoteEditor } from "./NoteEditor";
 import { useRef, useState, useEffect, type ReactNode } from "react";
 import { Upload, BookOpen, RotateCcw } from "lucide-react";
 import {
@@ -638,15 +639,14 @@ export function ItemForm({
               </small>
             </>
           )}
-          {i?.kind !== "question" && !locked && (
+          {isNote && !locked && <NoteEditor body={body} write={write} />}
+          {i?.kind !== "question" && !locked && !isNote && (
             <label>
-              {isNote
-                ? "Note (Markdown)"
-                : isRef
-                  ? "Source excerpt (optional)"
-                  : "Description or interpretation"}
+              {isRef
+                ? "Source excerpt (optional)"
+                : "Description or interpretation"}
               <textarea
-                rows={isNote ? 6 : 3}
+                rows={3}
                 value={body}
                 maxLength={2_500_000}
                 onChange={(e) => write(e.target.value)}

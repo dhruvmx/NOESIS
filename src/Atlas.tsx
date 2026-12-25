@@ -1,3 +1,4 @@
+import { AtlasTransfer } from "./AtlasTransfer";
 import { useEffect, useState } from "react";
 import {
   Box,
@@ -331,17 +332,27 @@ function CountyMap({
 
 export default function Atlas(ctx: GeoProps) {
   const record = ctx.p.items.find((i) => i.id === ctx.initial);
-  const start = record?.site;
+  const slice = record?.sheet?.atlas;
+  const start = record?.site ?? slice;
   const [studying, study] = useState(
     !!record?.study || ctx.initial === "shadows",
   );
   const [code, pick] = useState(start?.code ?? "06001"),
     [index, choose] = useState(start?.index ?? 42);
   const [unit, units] = useState<Site["unit"]>(start?.unit ?? "F"),
-    [minimum, limit] = useState(-500);
+    [minimum, limit] = useState<number>(slice?.minimum ?? -500);
+  const [sort, sortBy] = useState<"high" | "low" | "az" | "za">("high");
   const rows = counties
     .filter((c) => (c.tenths[index] ?? -1000) >= minimum)
     .sort((a, b) => b.tenths[index]! - a.tenths[index]!);
+  const displayRows =
+    sort === "high"
+      ? rows
+      : [...rows].sort((a, b) =>
+          sort === "low"
+            ? a.tenths[index]! - b.tenths[index]!
+            : (sort === "az" ? 1 : -1) * a.name.localeCompare(b.name),
+        );
   const selected = rows.find((c) => c.code === code) ?? rows[0];
   const site = observation(selected?.code ?? code, index, unit);
   if (studying)
@@ -485,12 +496,39 @@ export default function Atlas(ctx: GeoProps) {
               <caption className="sr">Mean daily high in {when(index)}</caption>
               <thead>
                 <tr>
-                  <th>County</th>
-                  <th>High (°{unit})</th>
+                  <th
+                    aria-sort={
+                      sort === "az"
+                        ? "ascending"
+                        : sort === "za"
+                          ? "descending"
+                          : undefined
+                    }
+                  >
+                    <button onClick={() => sortBy(sort === "az" ? "za" : "az")}>
+                      County {sort === "az" ? "↑" : sort === "za" ? "↓" : "↕"}
+                    </button>
+                  </th>
+                  <th
+                    aria-sort={
+                      sort === "high"
+                        ? "descending"
+                        : sort === "low"
+                          ? "ascending"
+                          : undefined
+                    }
+                  >
+                    <button
+                      onClick={() => sortBy(sort === "high" ? "low" : "high")}
+                    >
+                      High (°{unit}){" "}
+                      {sort === "high" ? "↓" : sort === "low" ? "↑" : "↕"}
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((c) => (
+                {displayRows.map((c) => (
                   <tr key={c.code} data-picked={selected === c}>
                     <th scope="row">
                       <button
@@ -506,6 +544,14 @@ export default function Atlas(ctx: GeoProps) {
                 ))}
               </tbody>
             </table>
+            {selected && !ctx.readOnly && (
+              <AtlasTransfer
+                ctx={ctx}
+                site={site}
+                minimum={minimum}
+                count={rows.length}
+              />
+            )}
           </section>
         </div>
         <details className="geoMethod" open={!!start}>

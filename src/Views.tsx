@@ -19,6 +19,7 @@ import {
   compile,
   matches,
   citation,
+  citationRights,
   stale,
   origin,
 } from "./domain";
@@ -429,7 +430,9 @@ export function Brief({
             {!candidates.length && <p>No matching sources or highlights.</p>}
           </div>
         )}
-        {warnings.length > 0 && <p role="alert">{warnings[0]}</p>}
+        {warnings.length > 0 && (
+          <p role="alert">{[...new Set(warnings)].join(" ")}</p>
+        )}
         <article>
           <h1>{p.title}</h1>
           {preview ? (
@@ -532,6 +535,23 @@ export function Brief({
           {!!refs.length && (
             <>
               <h2 className="referenceTitle">References</h2>
+              <details className="rightsReview">
+                <summary>Review source rights</summary>
+                <p>
+                  Check permissions before sharing excerpts. A recorded license
+                  doesn’t confirm permission for every use.
+                </p>
+                <ol>
+                  {refs.map((i, j) => (
+                    <li key={keys[j]}>
+                      <b>{origin(i, p)?.title}</b>
+                      {positions[j] !== undefined &&
+                        " · Row " + (positions[j]! + 1)}
+                      <div>{citationRights(i, p)}</div>
+                    </li>
+                  ))}
+                </ol>
+              </details>
               {refs.map((i, j) => (
                 <button
                   className="cite"

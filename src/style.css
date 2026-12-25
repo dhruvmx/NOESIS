@@ -1684,3 +1684,39 @@ button.homeBrand:hover:not(:disabled) {
     font-size: 14px;
   }
 }
+
+.noteEditor [role="group"] {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.noteEditor summary,
+.rightsReview summary {
+  color: var(--purple);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.noteEditor .prose,
+.rightsReview {
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 4px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rightsReview ol {
+  padding-left: 22px;
+}
+.rightsReview li {
+  margin: 8px 0;
+}
+.rightsReview li div {
+  color: var(--dim);
+}
+.noteEditor pre {
+  white-space: pre-wrap;
+}

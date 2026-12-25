@@ -132,6 +132,9 @@ test("charts on canvas, exact result citation, Markdown, restore and independent
   await expect(p.locator("article")).toContainText(
     "Canal path — mean Shade = 14 min",
   );
+  await p.locator(".rightsReview summary").click();
+  await expect(p.locator(".rightsReview li")).toHaveCount(3);
+  await expect(p.locator(".rightsReview li").last()).toContainText("Row 2");
   await hit(p, "[3]");
   await expect(input(p, "Result to cite")).toHaveValue("1");
   await p.keyboard.press("Escape");
@@ -411,4 +414,60 @@ test("viewer can inspect a shared chart but cannot import, revise or save", asyn
   } finally {
     await viewer.close();
   }
+});
+
+test("A filtered Atlas chart cites the archived release, filter and exact row", async ({
+  page: p,
+}) => {
+  await p.goto("/?atlas");
+  await input(p, "Minimum temperature").selectOption("900");
+  await p.locator(".atlasTransfer summary").click();
+  await p.locator(".atlasTransfer button").first().click();
+  await hit(p, "Save to canvas");
+  await p.getByTitle("Open Mean daily high by County", { exact: true }).click();
+  await hit(p, "Show data table");
+  await input(p, "Result to cite").selectOption("0");
+  await hit(p, "Cite result in brief");
+  await saved(p);
+  const manifest = JSON.parse(await out(p, /Evidence manifest/));
+  expect(manifest.citations.at(-1)).toMatchObject({
+    row: 1,
+    atlas: { minimum: 900, index: 42, mode: "month", unit: "F" },
+    unit: "°F",
+    revision: 1,
+    climate: "climdiv-tmaxcy-v1.0.0-20261207",
+    boundaries: "cb_2025_us_county_5m",
+  });
+});
+
+test("Account Atlas transfers require current edit access and retain source on reload", async ({
+  page: p,
+}) => {
+  await p.goto("/?account");
+  await hit(p, "Create a local account");
+  await value(p, "Username", "atlasowner");
+  await value(p, "Password", randomUUID());
+  await hit(p, "Create account");
+  await hit(p, "New project");
+  await value(p, "Project name", "Climate");
+  await value(p, "Research question", "Which month?");
+  await hit(p, "Create project");
+  await hit(p, "Climate");
+  await hit(p, "Atlas");
+  await hit(p, "San Francisco");
+  await p.locator(".atlasTransfer summary").click();
+  await p.route("**/status", (r) =>
+    r.fulfill({ status: 403, json: { message: "Access denied" } }),
+  );
+  await hit(p, "July 2024 · 9 counties");
+  await expect(p.getByRole("alert")).toContainText("confirm edit access");
+  await p.unroute("**/status");
+  await hit(p, "July 2024 · 9 counties");
+  await expect(rows(p)).toHaveCount(9);
+  await saved(p);
+  await p.reload();
+  await hit(p, "Climate");
+  await hit(p, "Data lab");
+  await hit(p, "Original in Atlas");
+  await expect(btn(p, "San Francisco")).toHaveAttribute("aria-pressed", "true");
 });

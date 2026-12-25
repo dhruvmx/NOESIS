@@ -224,3 +224,30 @@ test("fixed widths, legible sample and mobile controls", async ({
     expect.soft(bb.x).toBeGreaterThanOrEqual(0);
   }
 });
+
+test("Inline note formatting preserves selections and previews safe Markdown", async ({
+  page: p,
+}) => {
+  await open(p);
+  await p.keyboard.press("n");
+  await input(p, "Title", "Route plan");
+  const note = p.getByRole("textbox", { name: "Note (Markdown)", exact: true });
+  await note.fill("Survey");
+  await note.selectText();
+  await p.keyboard.press("Control+b");
+  await expect(note).toHaveValue("**Survey**");
+  await click(p, "Bold");
+  await expect(note).toHaveValue("Survey");
+  await click(p, "Italic");
+  await expect(note).toHaveValue("_Survey_");
+  await note.press("End");
+  await p.keyboard.insertText(" <img src=x onerror=alert(1)>");
+  await p.locator(".noteEditor summary").click();
+  await expect(p.locator(".noteEditor em")).toHaveText("Survey");
+  await expect(p.locator(".noteEditor img")).toHaveCount(0);
+  await click(p, "Save note");
+  await expect(p.locator(".save")).toHaveText("Saved");
+  await p.reload();
+  await click(p, "Open Route plan");
+  await expect(p.locator(".prose em")).toHaveText("Survey");
+});

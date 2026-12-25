@@ -1,3 +1,7 @@
+# Follow-up · [Review across all 12 stages](docs/POST-STAGE-AUDIT.md)
+
+Atlas now feeds Data lab and Notebook. The review covers repeat imports, provenance, chart citations, permissions, Markdown formatting and rights review. No new dependencies. See the linked audit for checks and limitations.
+
 # Stage 12 · Release review
 
 Version 0.12.0 · 25 December 2026 · [Open the workspace](http://127.0.0.1:5185/) · [Acceptance checks and rollback](docs/STAGE-12-REVIEW.md)

@@ -99,3 +99,45 @@ test("Historical dates and retry timing support delta seconds and UTC headers", 
   assert.equal(retryDelay(null), 60);
   assert.equal(retryDelay("Thu, 01 Jan 1970 00:00:30 GMT", 1020), 29);
 });
+
+import { atlasTable } from "../src/atlasTable.ts";
+import { verifyTables } from "../src/analysis.ts";
+test("Atlas imports preserve FIPS, units, filters and original observations", () => {
+  const a = {
+    code: "06075",
+    index: 42,
+    minimum: -500,
+    mode: "month",
+    unit: "C",
+  };
+  const sheet = atlasTable(a, "root");
+  const check = () => verifyTables([{ id: "root", sheet }]);
+  check();
+  const edited = {
+    ...sheet,
+    rev: 2,
+    fields: [...sheet.fields, { name: "Double", unit: "°C", type: "Number" }],
+    edits: { E1: "=B1*2" },
+  };
+  const revisions = [
+    { id: "root", sheet },
+    { id: "new", sheet: edited },
+  ];
+  verifyTables(revisions);
+  edited.atlas = { ...a, code: "06095" };
+  assert.throws(() => verifyTables(revisions), /mapping changed/);
+  assert.match(sheet.raw, /San Francisco,23.7,06075,2024-07/);
+  assert.equal(sheet.raw.trim().split("\n").length, 10);
+  const trend = atlasTable({ ...a, mode: "trend" }, "root");
+  assert.equal(trend.raw.trim().split("\n").length, 61);
+  assert.match(trend.raw, /2024-07,23.7,06075,San Francisco/);
+  const hot = atlasTable(
+    { ...a, unit: "F", code: "06095", minimum: 900 },
+    "root",
+  );
+  assert.match(hot.raw, /Solano,96.7/);
+  assert.doesNotMatch(hot.raw, /San Francisco/);
+  assert.throws(() => atlasTable({ ...a, minimum: 900 }, "root"), /filtered/);
+  sheet.raw = sheet.raw.replace("23.7", "23.8");
+  assert.throws(check, /Atlas source changed/);
+});

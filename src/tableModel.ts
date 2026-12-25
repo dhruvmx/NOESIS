@@ -17,7 +17,24 @@ export const formatSchema = z.object({
   decimal: z.enum([".", ","]),
   missing: line(24).trim(),
 });
+const atlasSlice = z
+  .object({
+    code: z.string().regex(/^06\d{3}$/),
+    index: z.int().min(0).max(59),
+    unit: z.enum(["C", "F"]),
+    minimum: z.union([
+      z.literal(-500),
+      z.literal(700),
+      z.literal(800),
+      z.literal(900),
+      z.literal(950),
+    ]),
+    mode: z.enum(["month", "trend"]),
+  })
+  .strict();
+export type AtlasSlice = z.infer<typeof atlasSlice>;
 export const tableSchema = z.object({
+  atlas: atlasSlice.optional(),
   root: key,
   rev: z.int().min(1).max(100),
   raw: z.string().max(524288),
@@ -69,7 +86,11 @@ export const fieldName = (f: Field) =>
   f.name + (f.unit ? " (" + f.unit + ")" : "");
 export function titleOf(d: Dataset, q: Query) {
   return (
-    q.metric + " " + d.fields[q.measure].name + " by " + d.fields[q.group].name
+    (d.atlas && q.measure === 1 && q.metric === "Mean"
+      ? "Mean daily high"
+      : q.metric + " " + d.fields[q.measure].name) +
+    " by " +
+    d.fields[q.group].name
   );
 }
 export const measureUnit = (d: Dataset, q: Query) =>

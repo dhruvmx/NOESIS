@@ -850,7 +850,7 @@ function App({ remote }: { remote?: Remote }) {
               </p>
             )}
             {result.warnings.length > 0 && (
-              <p role="alert">{result.warnings[0]}</p>
+              <p role="alert">{[...new Set(result.warnings)].join(" ")}</p>
             )}
             <button className="row" onClick={() => out(".md", result.markdown)}>
               <FileText />
@@ -1401,6 +1401,7 @@ function App({ remote }: { remote?: Remote }) {
             }
           >
             <Atlas
+              lab={(id) => viewPage("Data", "", id)}
               {...shared}
               key={p.id + ":" + entry + ":" + atlasOpen}
               initial={entry}
@@ -1446,6 +1447,7 @@ function App({ remote }: { remote?: Remote }) {
             }
           >
             <DataLab
+              atlas={(id) => viewPage("Atlas", "", id)}
               notebook={(id) => viewPage("Notebook", "", id)}
               {...shared}
               key={p.id + ":" + entry}

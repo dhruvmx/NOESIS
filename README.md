@@ -1,6 +1,6 @@
 # NOESIS
 
-NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Explore five years of county temperatures in Atlas and test the shadow of a hypothetical building. Cite either result in your brief. You can use the browser workspace without signing in.
+NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Explore five years of county temperatures in Atlas and test the shadow of a hypothetical building. Send a filtered month or a county’s full series to Data lab, run a notebook and cite a chart row in your brief. See the [12-stage audit](docs/POST-STAGE-AUDIT.md). You can use the browser workspace without signing in.
 
 ## Open Stage 12
 

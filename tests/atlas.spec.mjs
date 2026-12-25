@@ -126,3 +126,52 @@ test("Phone atlas reflows to 320px with reduced motion and keyboard support", as
   await fits(p);
   await expect(p.locator(".geoReadout")).toContainText("Marin");
 });
+
+test("Atlas selection round-trips through Data lab, Notebook and backup", async ({
+  page: p,
+  browser,
+}) => {
+  await p.goto("/?atlas");
+  await hit(p, "°C");
+  await hit(p, "San Francisco");
+  await hit(p, "County ↕");
+  await expect(p.locator(".countyTable tbody tr").first()).toContainText(
+    "Alameda",
+  );
+  await p.setViewportSize({ width: 360, height: 820 });
+  const transfer = p.locator(".atlasTransfer summary");
+  await transfer.click();
+  await fits(p);
+  await shot(p, "audit-transfer");
+  await inspect(p);
+  await hit(p, "July 2024 · 9 counties");
+  const options = p.getByLabel("Dataset revision").locator("option");
+  await expect(options).toHaveCount(1);
+  await hit(p, "Original in Atlas");
+  await expect(btn(p, "San Francisco")).toHaveAttribute("aria-pressed", "true");
+  await transfer.click();
+  await hit(p, "July 2024 · 9 counties");
+  await expect(options).toHaveCount(1);
+  await hit(p, "Original in Atlas");
+  await transfer.click();
+  await hit(p, "San Francisco · 2021–2025");
+  await expect(options).toHaveCount(2);
+  await p.setViewportSize({ width: 1360, height: 900 });
+  await hit(p, "New notebook");
+  await hit(p, "Run all");
+  await expect(p.locator(".nbMeter")).toContainText("Run complete", {
+    timeout: 8000,
+  });
+  await hit(p, "Save run");
+  const obj = await backup(p);
+  const trend = obj.project.items.find((i) => i.sheet?.atlas?.mode === "trend");
+  expect(trend.sheet.raw).toContain("2024-07,23.7,06075,San Francisco");
+  const q = await browser.newPage();
+  try {
+    await restore(q, obj);
+    await hit(q, "Restore as new project");
+    await expect(q.locator(".save")).toHaveText("Saved");
+  } finally {
+    await q.close();
+  }
+});
