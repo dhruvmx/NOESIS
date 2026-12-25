@@ -1,3 +1,7 @@
+# Expansion · [Five follow-up stages](docs/EXPANSION.md)
+
+The catalogue, import, analysis, terrain and landing-page work is tracked in separate commits. See the guide for runtime configuration and external validations. Local accounts continue to use SQLite.
+
 # Follow-up · [Review across all 12 stages](docs/POST-STAGE-AUDIT.md)
 
 Atlas now feeds Data lab and Notebook. The review covers repeat imports, provenance, chart citations, permissions, Markdown formatting and rights review. No new dependencies. See the linked audit for checks and limitations.
