@@ -399,6 +399,11 @@ test("viewer can inspect a shared chart but cannot import, revise or save", asyn
     await hit(viewer, "Refresh workspaces");
     await viewer.getByRole("button", { name: /Route team/ }).click();
     await hit(viewer, "At noon");
+    await hit(viewer, "Shortcuts");
+    await expect(btn(viewer, "Run New note")).toHaveCount(0);
+    await expect(btn(viewer, "Run Import a file")).toHaveCount(0);
+    await expect(btn(viewer, "Run Open graph")).toBeVisible();
+    await hit(viewer, "Back");
     await tile(viewer).click();
     await expect(btn(viewer, "Cite result in brief")).toHaveCount(0);
     await hit(viewer, "Rebuild in Data lab");

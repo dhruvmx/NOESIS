@@ -1,3 +1,9 @@
+# Follow-up · Customizable command center
+
+Shortcuts now searches and runs 16 workspace actions. Assign Alt + Shift plus a letter key (Option + Shift on Mac), remove a binding, or clear all custom bindings. Choices stay in this browser on this device. Conflicting keys are disabled. Custom bindings do not run inside text fields or while a task page is open. Browser and operating-system shortcuts can take priority. Viewer permissions apply to command actions.
+
+Build, formatting and type checks passed. The complete browser suite passed 101 tests before the final physical-key compatibility adjustment. All three shortcut tests passed again after that adjustment. Fresh unit and integration checks passed 53 and 14 tests respectively. No new dependencies.
+
 # Follow-up · Landing navigation and catalogue reliability
 
 The [expansion guide](docs/EXPANSION.md) covers the runtime and release checks. Landing branding now returns to the page top in preview and static exports. Discover searches in a worker and preserves Zotero selections across filters. The MongoDB projection limits public metadata and the read-only connection check reports whether the live source works independently of the snapshot.

@@ -1,4 +1,11 @@
 import { Button, Segments, useDecision, discardDraft } from "./interaction";
+import { ShortcutCenter } from "./ShortcutCenter";
+import {
+  bindingKey,
+  readBindings,
+  shortcutActions,
+  type ShortcutId,
+} from "./shortcutModel";
 import { createRoot } from "react-dom/client";
 import type { Remote } from "./remote";
 import {
@@ -130,17 +137,6 @@ const headings: Record<TaskName, string> = {
   details: "Item",
   shortcuts: "Keyboard shortcuts",
 };
-const hints = [
-  ["Search & commands", "Ctrl / ⌘ K"],
-  ["Create a note", "N"],
-  ["Select or pan", "V / H"],
-  ["Fit canvas", "0"],
-  ["Zoom", "Scroll"],
-  ["Move focused item", "Arrow keys"],
-  ["Resize focused item", "Alt + arrows"],
-  ["Undo / redo", "Ctrl / ⌘ Z / Shift Z"],
-  ["Close or exit", "Escape"],
-];
 const startView = (): View => (window.innerWidth < 768 ? "List" : "Canvas");
 const choices = [
   ["Canvas", LayoutDashboard],
@@ -281,6 +277,27 @@ function App({ remote }: { remote?: Remote }) {
       return "Light";
     }
   });
+  const [bindings, setBindings] = useState(readBindings);
+  function assignShortcut(id: ShortcutId, key: string) {
+    const next = { ...bindings };
+    if (
+      key &&
+      /^[a-z]$/.test(key) &&
+      !Object.entries(next).some(
+        ([other, value]) => other !== id && value === key,
+      )
+    )
+      next[id] = key;
+    else if (!key) delete next[id];
+    else return;
+    try {
+      localStorage.setItem(bindingKey, JSON.stringify(next));
+    } catch {
+      toast("Could not save shortcuts on this device.");
+      return;
+    }
+    setBindings(next);
+  }
   const timer = useRef<number>(0),
     navRef = useRef<HTMLElement>(null);
   const p = data?.projects.find((v) => v.id === data.current);
@@ -341,6 +358,24 @@ function App({ remote }: { remote?: Remote }) {
   }
   function home() {
     viewPage(startView());
+  }
+  function runShortcut(id: ShortcutId) {
+    const action = shortcutActions.find((x) => x.id === id);
+    if (!action || ("edit" in action && readOnly)) return;
+    const views = {
+      canvas: "Canvas",
+      list: "List",
+      graph: "Graph",
+      brief: "Brief",
+      library: "Library",
+      discover: "Discover",
+      ask: "Ask",
+      data: "Data",
+      notebook: "Notebook",
+      atlas: "Atlas",
+    } as const;
+    if (id in views) viewPage(views[id as keyof typeof views]);
+    else show(id as TaskName);
   }
   function viewPage(v: View, g = "", itemId = "") {
     if (
@@ -414,6 +449,23 @@ function App({ remote }: { remote?: Remote }) {
         )
       )
         return;
+      if (
+        e.altKey &&
+        e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.repeat &&
+        !e.isComposing
+      ) {
+        const entry = Object.entries(bindings).find(
+          ([, key]) => e.code === "Key" + key?.toUpperCase(),
+        );
+        if (entry) {
+          e.preventDefault();
+          runShortcut(entry[0] as ShortcutId);
+          return;
+        }
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         history(e.shiftKey);
@@ -813,18 +865,20 @@ function App({ remote }: { remote?: Remote }) {
         );
       case "shortcuts":
         return (
-          <>
-            {hints.map(([a, b]) => (
-              <div key={a} className="hrow shortcut">
-                {a}
-                <kbd className="push">{b}</kbd>
-              </div>
-            ))}
-            <p>
-              Drag empty space to pan. Open any item for its source and
-              connections. On a phone, use List to read and edit.
-            </p>
-          </>
+          <ShortcutCenter
+            bindings={bindings}
+            assign={assignShortcut}
+            run={runShortcut}
+            readOnly={!!readOnly}
+            reset={() => {
+              try {
+                localStorage.removeItem(bindingKey);
+                setBindings({});
+              } catch {
+                toast("Could not clear shortcuts on this device.");
+              }
+            }}
+          />
         );
       case "export": {
         const result = compile(project);
