@@ -1,79 +1,68 @@
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ArrowRight, ArrowLeft } from "lucide-react";
-import { names, sourceRecord, type RecordInfo } from "./bibliography";
+import type { CatalogPage, CatalogQuery } from "./catalog.worker";
 import { Result, type Props } from "./Review";
 import catalogURL from "../data/catalog.json?url";
 
-type Row = { info: RecordInfo; topic: string; year: number; search: string };
 const limit = 12;
-const normalize = (v: string) =>
-  v.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
-function parse(rows: unknown): Row[] {
-  if (!Array.isArray(rows) || !rows.length) throw Error();
-  return rows.map((r) => {
-    const info = sourceRecord.parse(r);
-    const topic = String(r.subject || "Uncategorized");
-    const e = info.entry;
-    return {
-      info,
-      topic,
-      year: Number(e.issued?.["date-parts"]?.[0]?.[0]) || 0,
-      search: normalize(
-        [e.title, names(e.author), e.DOI, e["container-title"], topic].join(
-          " ",
-        ),
-      ),
-    };
-  });
-}
 export function Catalog({ ctx }: { ctx: Props }) {
-  const [rows, fill] = useState<Row[]>([]),
+  const [result, fill] = useState<CatalogPage>(),
     [text, search] = useState(""),
     [topic, pick] = useState(""),
     [order, sort] = useState("Source order"),
     [page, jump] = useState(0),
     [attempt, retry] = useState(0),
     [error, fail] = useState(false),
-    [source, label] = useState("");
+    [pending, wait] = useState(true);
   const top = useRef<HTMLHeadingElement>(null);
+  const worker = useRef<Worker | null>(null);
+  const sequence = useRef(0);
   useEffect(() => {
-    const request = new AbortController();
     fail(false);
-    fetch(catalogURL, { signal: request.signal })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const data = parse(await r.json());
-        if (!request.signal.aborted) {
-          label(r.headers.get("X-Catalog") || "Crossref snapshot");
-          fill(data);
-        }
-      })
-      .catch(() => {
-        if (!request.signal.aborted) fail(true);
-      });
-    return () => request.abort();
+    const engine = new Worker(new URL("./catalog.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    worker.current = engine;
+    engine.onerror = () => fail(true);
+    engine.onmessage = ({ data }) => {
+      if (data.id !== sequence.current) return;
+      if (data.error) fail(true);
+      else fill(data);
+      wait(false);
+    };
+    return () => {
+      engine.terminate();
+      worker.current = null;
+    };
   }, [attempt]);
-  const topics = useMemo(
-    () => [...new Set(rows.map((r) => r.topic))].sort(),
-    [rows],
-  );
-  const matches = useMemo(() => {
-    const terms = normalize(text.trim()).split(/\s+/);
-    const result = rows.filter(
-      (r) =>
-        (!topic || r.topic === topic) &&
-        terms.every((t) => r.search.includes(t)),
+  const started = useRef<Worker | null>(null);
+  useEffect(() => {
+    const engine = worker.current;
+    if (!engine) return;
+    const msg: CatalogQuery = {
+      id: ++sequence.current,
+      text,
+      topic,
+      order,
+      page,
+      limit,
+    };
+    wait(true);
+    engine.postMessage(
+      started.current === engine
+        ? msg
+        : { ...msg, url: new URL(catalogURL, location.href).href },
     );
-    if (order === "Topic")
-      result.sort((a, b) => a.topic.localeCompare(b.topic));
-    if (order === "Newest") result.sort((a, b) => b.year - a.year);
-    if (order === "Title")
-      result.sort((a, b) =>
-        a.info.entry.title.localeCompare(b.info.entry.title),
-      );
-    return result;
-  }, [rows, text, topic, order]);
-  const pages = Math.ceil(matches.length / limit);
+    started.current = engine;
+  }, [text, topic, order, page, attempt]);
+  const {
+    topics = [],
+    source = "",
+    total = 0,
+    count = 0,
+    papers = [],
+  } = result ?? {};
+  const pages = Math.ceil(count / limit);
   function go(n: number) {
     jump(n);
     top.current?.focus({ preventScroll: true });
@@ -88,7 +77,7 @@ export function Catalog({ ctx }: { ctx: Props }) {
         </button>
       </p>
     );
-  if (!rows.length) return <p role="status">Loading research catalogue…</p>;
+  if (!result) return <p role="status">Loading research catalogue…</p>;
   return (
     <>
       <div className="reviewTop">
@@ -96,15 +85,35 @@ export function Catalog({ ctx }: { ctx: Props }) {
           Research catalogue
         </h3>
         <small>
-          {source} · {rows.length.toLocaleString()} papers
+          {source} · {total.toLocaleString()} papers
         </small>
       </div>
+      {source.includes("unavailable") && (
+        <div className="reviewTop">
+          <small>
+            Showing saved Crossref data. Connection retries are limited to once
+            every 15 seconds.
+          </small>
+          <button
+            className="bare"
+            disabled={pending}
+            onClick={() => {
+              jump(0);
+              pick("");
+              retry(attempt + 1);
+            }}
+          >
+            Retry database
+          </button>
+        </div>
+      )}
       <div className="browseFields">
         <label>
           Filter papers
           <input
             type="search"
-            placeholder="Title, author, journal or DOI"
+            maxLength={240}
+            placeholder="Title, author, year or DOI"
             value={text}
             onChange={(e) => {
               jump(0);
@@ -144,14 +153,16 @@ export function Catalog({ ctx }: { ctx: Props }) {
       </div>
       <div className="reviewTop">
         <small role="status">
-          {matches.length
-            ? page * limit +
-              1 +
-              "–" +
-              Math.min(matches.length, (page + 1) * limit) +
-              " of " +
-              matches.length.toLocaleString()
-            : "No matches. Try another title or topic."}
+          {pending
+            ? "Filtering…"
+            : count
+              ? page * limit +
+                1 +
+                "–" +
+                Math.min(count, (page + 1) * limit) +
+                " of " +
+                count.toLocaleString()
+              : "No matches. Try another title or topic."}
         </small>
         {(text || topic) && (
           <button
@@ -166,19 +177,21 @@ export function Catalog({ ctx }: { ctx: Props }) {
           </button>
         )}
       </div>
-      {matches.slice(page * limit, (page + 1) * limit).map(({ info }, n) => (
-        <Result
-          key={info.entry.id}
-          ctx={ctx}
-          info={info}
-          index={page * limit + n}
-        />
-      ))}
+      <div aria-busy={pending} inert={pending}>
+        {papers.map((info, n) => (
+          <Result
+            key={info.entry.DOI}
+            ctx={ctx}
+            info={info}
+            index={page * limit + n}
+          />
+        ))}
+      </div>
       {pages > 1 && (
         <div className="reviewTop pager">
           <button
             className="secondary"
-            disabled={!page}
+            disabled={pending || !page}
             onClick={() => go(page - 1)}
           >
             <ArrowLeft />
@@ -188,6 +201,7 @@ export function Catalog({ ctx }: { ctx: Props }) {
             Page{" "}
             <select
               aria-label="Catalogue page"
+              disabled={pending}
               value={page}
               onChange={(e) => go(+e.target.value)}
             >
@@ -201,7 +215,7 @@ export function Catalog({ ctx }: { ctx: Props }) {
           </label>
           <button
             className="secondary"
-            disabled={page + 1 >= pages}
+            disabled={pending || page + 1 >= pages}
             onClick={() => go(page + 1)}
           >
             Next papers

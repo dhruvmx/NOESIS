@@ -1,4 +1,4 @@
-export { mongoCatalog } from "./catalog.mjs";
+export { mongoCatalog, catalogueCache } from "./catalog.mjs";
 import { publications } from "./publications.mjs";
 import { sharing } from "./sharing.mjs";
 import { randomUUID, randomBytes, scrypt, timingSafeEqual } from "node:crypto";

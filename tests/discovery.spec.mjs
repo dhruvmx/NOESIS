@@ -341,6 +341,11 @@ test("private read-only Zotero contract, incremental refresh, comparison, remova
     await hit(p, "List collections");
     const selected = p.getByRole("checkbox", { name: /Trees/ });
     await selected.check();
+    await fill(p, "Filter collections", "BBBBBBBB");
+    await expect(selected).toHaveCount(0);
+    await expect(p.getByText("Selected for review · Trees")).toBeVisible();
+    await hit(p, "Show all collections");
+    await expect(selected).toBeChecked();
     await hit(p, "Check collections");
   };
   await connect();
@@ -461,4 +466,32 @@ test("accessible phone and desktop discovery with dark theme, 320 CSS pixel refl
   await axe(p);
   await p.setViewportSize({ width: 390, height: 844 });
   await shot(p, "stage4-phone");
+});
+
+test("Discover recovers from unavailable MongoDB data and filters the replacement catalogue", async ({
+  page: p,
+}) => {
+  let calls = 0;
+  await p.route(/\/assets\/catalog-[\w-]+\.json$/, (r) =>
+    r.fulfill({
+      headers: {
+        "X-Catalog":
+          ++calls === 1
+            ? "Crossref snapshot (database unavailable)"
+            : "MongoDB",
+      },
+      json: calls === 1 ? catalog.slice(0, 30) : catalog.slice(-3),
+    }),
+  );
+  await p.goto("/?discover");
+  await hit(p, "Next papers");
+  await hit(p, "Retry database");
+  await expect(p.getByText("MongoDB · 3 papers")).toBeVisible();
+  await expect(p.locator(".citationResult")).toHaveCount(3);
+  await fill(p, "Filter papers", catalog.at(-1).entry.DOI);
+  await expect(p.locator(".citationResult")).toHaveCount(1);
+  await expect(p.locator(".citationResult")).toContainText(
+    catalog.at(-1).entry.title,
+  );
+  await expect(button(p, "Retry database")).toHaveCount(0);
 });

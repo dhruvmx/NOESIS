@@ -16,7 +16,8 @@ const address = "127.0.0.1";
 const port = Number(process.env.NOESIS_PORT || 5185);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw Error("Choose a local port between 1024 and 65535.");
-const { createApi, mongoCatalog } = await import("./server-build/api.mjs");
+const { createApi, mongoCatalog, catalogueCache } =
+  await import("./server-build/api.mjs");
 const api = createApi({
   directory: process.env.NOESIS_DATA || ".noesis",
   origin: "http://" + address + ":" + port,
@@ -25,8 +26,7 @@ const fonts = await readdir(new URL("./dist/assets/", import.meta.url));
 const font = fonts.find((f) =>
   /^dm-sans-latin-wght-normal-[\w-]+\.woff2$/.test(f),
 );
-let catalogRequest,
-  expires = 0;
+const readCatalogue = catalogueCache(mongoCatalog);
 const server = createServer(async (req, res) => {
   if (req.url.startsWith("/api/")) return api.handle(req, res);
   const path = req.url.split("?")[0];
@@ -70,23 +70,16 @@ const server = createServer(async (req, res) => {
     let data;
     let provider;
     if (catalog && process.env.NOESIS_MONGODB_URI) {
-      try {
-        if (!catalogRequest || Date.now() > expires) {
-          expires = Date.now() + 300000;
-          catalogRequest = mongoCatalog();
-        }
-        data = await catalogRequest;
-        provider = "MongoDB";
-      } catch {
-        provider = "Crossref snapshot (database unavailable)";
-      }
+      data = await readCatalogue();
+      provider = data ? "MongoDB" : "Crossref snapshot (database unavailable)";
     }
     const body =
       data ?? (await readFile(new URL("./dist" + asset, import.meta.url)));
     res.writeHead(200, {
       "content-type": type,
       ...(provider ? { "X-Catalog": provider } : {}),
-      "cache-control": asset === "/bay.json" ? "no-store" : "no-cache",
+      "cache-control":
+        catalog || asset === "/bay.json" ? "no-store" : "no-cache",
       "x-content-type-options": "nosniff",
       "x-frame-options":
         asset === "/notebook-frame.html" ? "SAMEORIGIN" : "DENY",

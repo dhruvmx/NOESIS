@@ -1,3 +1,7 @@
+# Follow-up · Landing navigation and catalogue reliability
+
+The [expansion guide](docs/EXPANSION.md) covers the runtime and release checks. Landing branding now returns to the page top in preview and static exports. Discover searches in a worker and preserves Zotero selections across filters. The MongoDB projection limits public metadata and the read-only connection check reports whether the live source works independently of the snapshot.
+
 # Expansion · [Five follow-up stages](docs/EXPANSION.md)
 
 The catalogue, import, analysis, terrain and landing-page work is tracked in separate commits. See the guide for runtime configuration and external validations. Local accounts continue to use SQLite.

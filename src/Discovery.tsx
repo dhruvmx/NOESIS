@@ -373,6 +373,7 @@ function Zotero({ ctx }: { ctx: Props }) {
     seconds = useDelay("Zotero");
   const [scope, kind] = useState("users"),
     [id, identify] = useState("");
+  const [filter, filterCollections] = useState("");
   const [list, loaded] = useState<Collection[]>(),
     [selection, pick] = useState<string[]>([]);
   const [batch, preview] = useState<Batch>(),
@@ -384,6 +385,7 @@ function Zotero({ ctx }: { ctx: Props }) {
   function clear() {
     stop();
     loaded(undefined);
+    filterCollections("");
     pick([]);
     preview(undefined);
     token.current = "";
@@ -407,6 +409,12 @@ function Zotero({ ctx }: { ctx: Props }) {
   const existing = new Set(
     imported.flatMap((i) => i.record!.zotero!.collections),
   );
+  const visible =
+    list?.filter((c) =>
+      (c.name + " " + c.key)
+        .toLowerCase()
+        .includes(filter.trim().toLowerCase()),
+    ) ?? [];
   function compare() {
     tell("");
     preview(undefined);
@@ -540,33 +548,61 @@ function Zotero({ ctx }: { ctx: Props }) {
             </p>
           )}
           {!!list.length && (
-            <fieldset className="collectionList" disabled={!!busy}>
-              <legend>Choose up to 10 collections</legend>
-              {list.map((c) => (
-                <label className="tick" key={c.key}>
-                  <input
-                    type="checkbox"
-                    checked={selection.includes(c.key)}
-                    disabled={
-                      selection.length === 10 && !selection.includes(c.key)
-                    }
-                    onChange={(e) => {
-                      stop();
-                      tell("");
-                      preview(undefined);
-                      pick(
-                        e.target.checked
-                          ? [...selection, c.key]
-                          : selection.filter((k) => k !== c.key),
-                      );
-                    }}
-                  />
-                  <Folder />
-                  {c.name}
-                  <small>{c.key}</small>
-                </label>
-              ))}
-            </fieldset>
+            <>
+              <label>
+                Filter collections
+                <input
+                  type="search"
+                  value={filter}
+                  onChange={(e) => filterCollections(e.target.value)}
+                  placeholder="Name or collection key"
+                />
+              </label>
+              <p role="status">
+                {visible.length} shown · {selection.length} selected
+              </p>
+              {filter && (
+                <button className="bare" onClick={() => filterCollections("")}>
+                  Show all collections
+                </button>
+              )}
+              {filter && selection.length > 0 && (
+                <p>
+                  Selected for review ·{" "}
+                  {list
+                    .filter((c) => selection.includes(c.key))
+                    .map((c) => c.name)
+                    .join(", ")}
+                </p>
+              )}
+              <fieldset className="collectionList" disabled={!!busy}>
+                <legend>Choose up to 10 collections</legend>
+                {visible.map((c) => (
+                  <label className="tick" key={c.key}>
+                    <input
+                      type="checkbox"
+                      checked={selection.includes(c.key)}
+                      disabled={
+                        selection.length === 10 && !selection.includes(c.key)
+                      }
+                      onChange={(e) => {
+                        stop();
+                        tell("");
+                        preview(undefined);
+                        pick(
+                          e.target.checked
+                            ? [...selection, c.key]
+                            : selection.filter((k) => k !== c.key),
+                        );
+                      }}
+                    />
+                    <Folder />
+                    {c.name}
+                    <small>{c.key}</small>
+                  </label>
+                ))}
+              </fieldset>
+            </>
           )}
           <p className="scope">
             Checks item keys and versions in the selected collections, then

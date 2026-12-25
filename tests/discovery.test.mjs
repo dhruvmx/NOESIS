@@ -285,11 +285,39 @@ test("provider cooldowns stop subsequent requests including successful Zotero Ba
   assert.equal(calls.mock.callCount(), 2);
 });
 
-import { publicCatalog } from "../server/catalog.mjs";
+import { publicCatalog, catalogueCache } from "../server/catalog.mjs";
 import { readFileSync as readCatalog } from "node:fs";
 test("MongoDB catalogue allows only public metadata and deduplicates DOI", () => {
   const [a, b] = JSON.parse(readCatalog("data/catalog.json", "utf8"));
-  const row = { ...a, public: true, secret: "private" };
+  const row = {
+    ...a,
+    entry: { ...a.entry, archive: "internal", archive_location: "shelf" },
+    public: true,
+    secret: "private",
+  };
   assert.deepEqual(publicCatalog([b, row, row]), [a]);
   assert.throws(() => publicCatalog([b, { ...row, public: false }]));
+});
+
+test("Concurrent catalogue loads share the request, retry failures and refresh good data", async () => {
+  let clock = 0,
+    calls = 0;
+  const read = catalogueCache(
+    async () => {
+      calls++;
+      if (calls === 1) throw Error("private reason");
+      return String(calls);
+    },
+    () => clock,
+  );
+  assert.deepEqual(await Promise.all([read(), read()]), [null, null]);
+  clock = 14999;
+  assert.equal(await read(), null);
+  assert.equal(calls, 1);
+  clock++;
+  assert.equal(await read(), "2");
+  clock += 299999;
+  assert.equal(await read(), "2");
+  clock++;
+  assert.equal(await read(), "3");
 });

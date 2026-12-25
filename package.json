@@ -8,6 +8,7 @@
   },
   "scripts": {
     "site": "node scripts/site.mjs",
+    "catalog:check": "node scripts/check-catalog.mjs",
     "catalog": "node scripts/catalog.mjs",
     "dev": "vite --host 127.0.0.1 --port 5183 --strictPort",
     "build": "tsc --noEmit && vite build && vite build --config vite.server.ts",
