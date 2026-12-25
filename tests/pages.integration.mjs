@@ -166,3 +166,31 @@ test("Anonymous discovery returns scriptless, canonical, self-contained HTML", a
     404,
   );
 });
+
+import { exportSite } from "../scripts/site.mjs";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+test("Static export allowlists the landing page and example with configured origins", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "noesis-site-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, "export");
+  await assert.rejects(
+    exportSite(dir, "http://test.example", "https://app.example"),
+  );
+  await exportSite(dir, "https://site.example", "https://app.example");
+  assert.deepEqual((await readdir(dir)).sort(), [
+    "example",
+    "index.html",
+    "mark.svg",
+    "promenade.jpg",
+    "reader.woff2",
+    "robots.txt",
+    "sitemap.xml",
+  ]);
+  const body = await readFile(join(dir, "index.html"), "utf8");
+  assert.ok(body.includes('href="https://app.example/?discover"'));
+  assert.ok(body.includes('href="/example/#source-3"'));
+  assert.ok(body.includes('rel="canonical" href="https://site.example/"'));
+  assert.doesNotMatch(body, /127\.0\.0\.1|\/api\/|noindex|<script|\/preview\//);
+});

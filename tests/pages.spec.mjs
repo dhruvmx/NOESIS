@@ -175,3 +175,26 @@ test("Reader accessibility, phone layout, keyboard and load measurements", async
     await expect(p).toHaveURL(/#content$/);
   }
 });
+
+test("Landing demo shows the cited data and brief without scripts at phone width", async ({
+  browser,
+}) => {
+  const p = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 820 },
+  });
+  try {
+    await p.goto("/preview/");
+    await p.locator('label[for="numbers"]').click();
+    await expect(p.locator(".chart tbody tr")).toHaveCount(9);
+    await expect(p.locator(".chart")).toBeVisible();
+    expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      320,
+    );
+    await p.locator('label[for="brief"]').click();
+    await p.locator(".excerpt .cite").first().click();
+    await expect(p.locator(":target")).toContainText("Solano");
+  } finally {
+    await p.close();
+  }
+});

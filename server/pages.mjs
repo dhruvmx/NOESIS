@@ -3,6 +3,7 @@ import {
   observation,
   siteCitation,
   counties,
+  when,
 } from "../src/atlasModel.ts";
 import { readerStyle } from "./readerStyle.mjs";
 const esc = (s) =>
@@ -19,23 +20,29 @@ const link = (path, label, cls = "") =>
   '<a class="go ' + cls + '" href="' + path + '">' + esc(label) + icon + "</a>";
 const brand =
   '<a href="/" aria-label="NOESIS workspace home" class="brand"><img alt="" src="/mark.svg" width="30" height="30">NOESIS</a>';
+const month = 42;
+const period = when(month);
 const ref = (code) => ({
   kind: "Atlas",
-  label: siteCitation(observation(code, 42, "F")),
+  label: siteCitation(observation(code, month, "F")),
 });
 const ranked = counties
-  .map((c) => ({ name: c.name, value: c.tenths[42] / 10 }))
+  .filter((c) => c.tenths[month] != null)
+  .map((c) => ({ code: c.code, name: c.name, value: c.tenths[month] / 10 }))
   .sort((a, b) => b.value - a.value);
+const hottest = ranked[0],
+  coolest = ranked.at(-1),
+  focus = ranked.find((c) => c.code === "06001") ?? hottest;
 export const example = {
-  title: "Where was the Bay Area hottest in July 2024?",
+  title: `Where was the Bay Area hottest in ${period}?`,
   paragraphs: [
     {
-      text: "Solano County had the highest mean daily high at 96.7 °F [source 1]. San Francisco had the lowest at 74.6 °F [source 2]. That puts the two counties 22.1 °F apart.",
-      refs: [ref("06095"), ref("06075")],
+      text: `${hottest.name} County had the highest mean daily high at ${hottest.value.toFixed(1)} °F [source 1]. ${coolest.name} had the lowest at ${coolest.value.toFixed(1)} °F [source 2]. That puts the two counties ${(hottest.value - coolest.value).toFixed(1)} °F apart.`,
+      refs: [ref(hottest.code), ref(coolest.code)],
     },
     {
-      text: "Alameda County averaged 90.2 °F [source 1]. That makes it a useful place to start a shade study, but the county figure cannot tell us which sidewalk was hottest.",
-      refs: [ref("06001")],
+      text: `${focus.name} County averaged ${focus.value.toFixed(1)} °F [source 1]. That makes it a useful place to start a shade study, but the county figure cannot tell us which sidewalk was hottest.`,
+      refs: [ref(focus.code)],
     },
     {
       text: "Before choosing a street, compare shade at different hours and measure heat along the actual routes. Include a second site with similar foot traffic to help separate the effects of shade from those of location.",
@@ -62,24 +69,32 @@ function page(
  <meta property="og:image:alt" content="Concept illustration of a tree-lined promenade"><meta name="twitter:card" content="summary_large_image">
  <link rel="icon" href="/mark.svg"><style>${readerStyle}</style></head><body${review ? ' class="proof"' : ""}>
  <a class="skip" href="#content">Skip to content</a>
- <header>${brand}<nav aria-label="Reader">${article ? '<a href="/preview/">Overview</a>' : '<a href="/preview/bay-area-heat">Example brief</a>'}${link("/", "Open workspace", "outline")}</nav></header>
+ <header>${brand}<nav aria-label="Reader">${article ? '<a href="/preview/">Overview</a>' : '<a href="#demo">Demo</a><a href="/?discover">Discover</a><a href="#faq">FAQ</a>'}${link("/", "Open workspace", "outline")}</nav></header>
  <main id="content">${main}</main><footer>${brand}<span>Local preview · Search indexing disabled</span>${link("/?account", "Local accounts")}</footer></body></html>`;
 }
 export function renderHome(origin) {
-  const main = `<section class="hero"><div class="pitch">
- <h1>Write a brief your readers can check.</h1>
- <p>Connect papers, notes and data on a research canvas. Cite a finding in your brief and follow it back to the exact passage or observation.</p>
- ${link("/preview/bay-area-heat", "Read the example brief", "primary")}
- </div>
- <figure class="canvas" aria-label="How research becomes a brief">
+  const main = `<section class="intro"><div class="pitch">
+ <h1>Write a brief <em>worth checking.</em></h1>
+ <p>Bring papers, notes and data together on one canvas. Follow each claim back to the passage or measurement behind it.</p>
+ <div class="actions">${link("/", "Start researching", "primary")} ${link("#demo", "Try the demo", "outline")}</div>
+ </div></section>
+ <fieldset id="demo" class="demo"><legend>Explore a research project</legend>
+ <input type="radio" name="scene" id="board" checked><label for="board">Canvas</label>
+ <input type="radio" name="scene" id="numbers"><label for="numbers">Data</label>
+ <input type="radio" name="scene" id="brief"><label for="brief">Brief</label>
+ <div class="stage">
+ <div class="boardPane"><figure class="canvas" aria-label="How research becomes a brief">
  <svg viewBox="0 0 560 490" preserveAspectRatio="none" class="threads" aria-hidden="true"><path d="M176 132C245 132 223 242 309 242M152 149C152 235 100 215 100 322M423 264C423 344 348 396 272 396"/></svg>
  <div class="question"><small>Research question</small>Where should we study street shade?</div>
  <div class="photo"><img src="/promenade.jpg" alt="Afternoon light through trees along a pedestrian route"><small>AI illustration</small></div>
- <a href="/preview/bay-area-heat#source-3" class="sample"><small>Alameda · July 2024</small><strong>90.2 °F</strong><span>Mean daily high</span><small>NOAA NCEI ${icon}</small></a>
- </figure></section>
- <section class="walk"><div><p class="tag">Inside the example</p><h2>Nine counties, one question</h2></div>
- <div><p>Start with July temperatures in the Bay Area. Compare the counties in Atlas, then trace a number from the brief to its source and see what the data leaves open.</p><div class="links">${link("/?atlas", "Explore Atlas")} ${link("/preview/bay-area-heat#evidence", "Check a citation")}</div></div></section>
- <section class="walk"><div><p class="tag">Sharing a brief</p><h2>Decide what leaves the project</h2></div><div><p>Open a project in a local account. Under Share, choose Reader page to select paragraphs, check usage rights and see the reader’s view. Files, notes and account details stay in the workspace.</p>${link("/?account", "Open local accounts")}</div></section>`;
+ <a href="/preview/bay-area-heat#source-3" class="sample"><small>${focus.name} · ${period}</small><strong>${focus.value.toFixed(1)} °F</strong><span>Mean daily high</span><small>NOAA NCEI ${icon}</small></a>
+ </figure><div class="demoCopy"><small>01 / Research canvas</small><h2>Start with a question.</h2><p>Choose the temperature card to see the underlying source, or switch to Data to compare the counties.</p>${link("/?discover", "Find papers")}</div></div>
+ <div class="dataPane">${chart()}<div class="demoCopy"><small>02 / Data lab</small><h2>Test the comparison.</h2><p>${hottest.name} and ${coolest.name} were ${(hottest.value - coolest.value).toFixed(1)} °F apart. Does a county average tell us where a pedestrian needs shade?</p>${link("/?atlas", "Inspect the map")}</div></div>
+ <div class="briefPane"><div class="excerpt"><h2>${esc(example.title)}</h2>${content(example).paragraphs.slice(0, 2).join("").replaceAll('href="#source-', 'href="/preview/bay-area-heat#source-')}</div><div class="demoCopy"><small>03 / Cited brief</small><h2>Show your evidence.</h2><p>Follow a numbered citation to inspect the measurement and its limitations.</p>${link("/preview/bay-area-heat", "Read the example brief")}</div></div>
+ </div></fieldset>
+ <section class="walk"><div><p class="tag">Inside the example</p><h2>${ranked.length} counties, one question</h2></div>
+ <div><p>Start with ${period} temperatures in the Bay Area. Compare the counties in Atlas, then trace a number from the brief to its source and see what the data leaves open.</p><div class="links">${link("/?atlas", "Explore Atlas")} ${link("/preview/bay-area-heat#evidence", "Check a citation")}</div></div></section>
+ <section class="walk"><div><p class="tag">Sharing a brief</p><h2>Decide what leaves the project</h2></div><div><p>Open a project in a local account. Under Share, choose Reader page to select paragraphs, check usage rights and see the reader’s view. Files, notes and account details stay in the workspace.</p>${link("/?account", "Open local accounts")}</div></section><section id="faq" class="questions"><h2>Common questions</h2><details><summary>Do I need an account?</summary><p>You can start in your browser. Create a local account to share a project with other accounts on the same service.</p></details><details><summary>Can I take my research with me?</summary><p>Export your brief as Markdown, save your bibliography as CSL-JSON or download a private project backup including the originals.</p></details></section>`;
   return page(
     origin,
     "/preview/",
@@ -138,7 +153,7 @@ export function asMarkdown(snapshot) {
   );
 }
 function chart() {
-  return `<figure class="chart"><figcaption>Mean daily high <span>July 2024 · °F</span></figcaption>
+  return `<figure class="chart"><figcaption>Mean daily high <span>${period} · °F</span></figcaption>
  <table><thead><tr><th>County</th><th>Temperature (°F)</th></tr></thead><tbody>${ranked.map((r) => `<tr><th scope="row">${r.name}</th><td><i aria-hidden="true" style="--size:${((r.value - 70) / 30) * 100}%"></i>${r.value.toFixed(1)}</td></tr>`).join("")}</tbody></table>
  <small>Bars start at 70 °F. Source · NOAA NCEI nClimDiv, December 2026 release.</small></figure>`;
 }
