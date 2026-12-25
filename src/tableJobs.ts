@@ -1,18 +1,29 @@
 import type { Task, GridData } from "./analysis.ts";
 import type { inspect } from "./csv.ts";
 export function execute<T extends Task>(task: T, signal: AbortSignal) {
-  return new Promise<
+  return runWorker<
     T extends { kind: "inspect" }
       ? ReturnType<typeof inspect>
       : T extends { kind: "check" }
         ? boolean
         : GridData
-  >((resolve, reject) => {
+  >(
+    () =>
+      new Worker(new URL("./analysis.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    task,
+    signal,
+  );
+}
+export function runWorker<R>(
+  create: () => Worker,
+  task: unknown,
+  signal: AbortSignal,
+) {
+  return new Promise<R>((resolve, reject) => {
     signal.throwIfAborted();
-    const worker = new Worker(
-      new URL("./analysis.worker.ts", import.meta.url),
-      { type: "module" },
-    );
+    const worker = create();
     function stop() {
       worker.terminate();
       clearTimeout(timer);

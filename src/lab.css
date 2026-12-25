@@ -661,3 +661,38 @@
     padding-inline: 8px;
   }
 }
+
+.sqlView {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.sqlView textarea {
+  font-family: Consolas, monospace;
+  margin-top: 6px;
+}
+.sqlView button {
+  justify-self: start;
+}
+.sqlOutput {
+  max-height: 48vh;
+  overflow: auto;
+}
+.sqlOutput table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.sqlOutput th,
+.sqlOutput td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  min-width: 100px;
+}
+.sqlOutput th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}

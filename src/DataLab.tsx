@@ -1,3 +1,4 @@
+import { SqlView } from "./SqlView";
 import { Segments } from "./interaction";
 import { chartQuery } from "./chartQuery";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -215,7 +216,7 @@ function Workspace({
 }) {
   const { p, toast, readOnly, ready, show } = props,
     d = src.sheet;
-  const [tab, view] = useState<"Chart" | "Table">("Chart");
+  const [tab, view] = useState<"Chart" | "Table" | "SQL">("Chart");
   const [q, choose] = useState(() => initialFigure?.query ?? initialQuery(d));
   const [grid, load] = useState<GridData>();
   const [version, retry] = useState(0);
@@ -283,7 +284,7 @@ function Workspace({
     <>
       <div className="labHead labTools">
         <Segments value={tab} label="Dataset views">
-          {(["Chart", "Table"] as const).map((k) => (
+          {(["Chart", "Table", "SQL"] as const).map((k) => (
             <button
               data-value={k}
               aria-pressed={tab === k}
@@ -427,6 +428,8 @@ function Workspace({
             )}
           </section>
         </div>
+      ) : tab === "SQL" ? (
+        grid && <SqlView sheet={d} rows={grid.values} />
       ) : (
         grid && (
           <DataGrid

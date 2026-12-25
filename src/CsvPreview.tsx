@@ -1,3 +1,4 @@
+import { runWorker } from "./tableJobs";
 import { useState, useRef, useEffect } from "react";
 import {
   FileSpreadsheet,
@@ -77,29 +78,44 @@ export default function CsvPreview({
     report(undefined);
     void start("Opening CSV…", async (signal) => {
       if (file.size > maxBytes || !file.size)
-        throw Error("Choose a nonempty CSV up to 512 KiB.");
+        throw Error("Choose a nonempty CSV or Parquet up to 512 KiB.");
       const bytes = await file.arrayBuffer();
       signal.throwIfAborted();
+      const parquet = /\.parquet$/i.test(file.name);
       let raw: string;
       try {
-        raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
-          bytes,
-        );
-      } catch {
+        raw = parquet
+          ? await runWorker<string>(
+              () =>
+                new Worker(new URL("./parquet.worker.ts", import.meta.url), {
+                  type: "module",
+                }),
+              bytes,
+              signal,
+            )
+          : new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+              bytes,
+            );
+      } catch (e) {
+        if (parquet) throw e;
         throw Error("Save the CSV as UTF-8 and choose it again.");
       }
       const first = raw.split(/[\n\r]/, 1)[0];
-      const separator = first.includes("\t")
-        ? "\t"
-        : first.includes(";") && !first.includes(",")
-          ? ";"
-          : ",";
+      const separator = parquet
+        ? ","
+        : first.includes("\t")
+          ? "\t"
+          : first.includes(";") && !first.includes(",")
+            ? ";"
+            : ",";
       prepare(
         {
           raw,
-          title: file.name.replace(/\.csv$/i, "").slice(0, 90) || "Dataset",
-          file: file.name,
-          credit: file.name,
+          title:
+            file.name.replace(/\.(csv|parquet)$/i, "").slice(0, 90) ||
+            "Dataset",
+          file: parquet ? file.name + ".csv" : file.name,
+          credit: parquet ? file.name + " · converted from Parquet" : file.name,
           license: "Rights unconfirmed · private use only",
         },
         { ...standard, separator },
@@ -155,7 +171,7 @@ export default function CsvPreview({
             ref={pick}
             aria-label="CSV file"
             type="file"
-            accept=".csv,.tsv,text/csv,text/tab-separated-values"
+            accept=".csv,.parquet,.tsv,text/csv,text/tab-separated-values"
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
@@ -164,15 +180,19 @@ export default function CsvPreview({
           />
           <button className="secondary" onClick={() => pick.current?.click()}>
             <Upload />
-            Choose CSV
+            Choose CSV or Parquet
           </button>
         </div>
       </div>
+      <small>
+        Flat Parquet files convert to CSV locally. Keep the original separately.
+        Up to 2,000 rows and 20 columns.
+      </small>
       {status}
       {!source ? (
         <section className="labEmpty">
           <FileSpreadsheet />
-          <h3>Start with a CSV</h3>
+          <h3>Start with CSV or Parquet</h3>
           <p>
             Choose a UTF-8 file with headers. Use up to 2,000 rows and 20
             columns, within 512 KiB. You can also try the fictional shade

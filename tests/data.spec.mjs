@@ -471,3 +471,29 @@ test("Account Atlas transfers require current edit access and retain source on r
   await hit(p, "Original in Atlas");
   await expect(btn(p, "San Francisco")).toHaveAttribute("aria-pressed", "true");
 });
+
+test("Parquet preview and bounded read-only SQL execute on the imported revision", async ({
+  page: p,
+}) => {
+  await inspect(p);
+  await attach(p, "broken", "bad.parquet");
+  await expect(p.getByRole("alert")).toContainText("Parquet");
+  await p
+    .locator(".dataLab input[type=file]")
+    .setInputFiles("tests/fixtures/walk.parquet");
+  await hit(p, "Import dataset");
+  await hit(p, "SQL");
+  const field = p.getByRole("textbox", { name: "SQL query" });
+  await field.fill(
+    "SELECT Route, SUM(Minutes) FROM observations GROUP BY Route ORDER BY Route",
+  );
+  await hit(p, "Run query");
+  await expect(p.locator(".sqlOutput tbody tr").last()).toHaveText("Park20");
+  await field.fill("DELETE FROM observations");
+  await hit(p, "Run query");
+  await expect(p.getByRole("alert")).toContainText("single SELECT");
+  await field.fill("SELECT * FROM observations");
+  await hit(p, "Run query");
+  await expect(p.locator(".sqlOutput tbody tr")).toHaveCount(3);
+  await axe(p);
+});
