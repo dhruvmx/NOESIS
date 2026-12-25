@@ -4,7 +4,13 @@
 
 NOESIS is a visual research workspace for turning papers, notes and a question into a cited Markdown brief. Explore five years of county temperatures in Atlas and test the shadow of a hypothetical building. Send a filtered month or a county’s full series to Data lab, run a notebook and cite a chart row in your brief. See the [12-stage audit](docs/POST-STAGE-AUDIT.md). You can use the browser workspace without signing in.
 
-## Open Stage 12
+## Get started
+
+Install Node.js 24 or newer, then run `npm ci --ignore-scripts`, `npm run build` and `npm start` from this folder. Open [the landing page](http://127.0.0.1:5185/preview/) or [the workspace](http://127.0.0.1:5185/). Run `npm run doctor` to check your local setup. Stop the service with Ctrl+C.
+
+The service is designed for a trusted local machine. The example project and geographic data are starting examples. You can create your own project and import your own sources.
+
+## Run the review package
 
 **Ready-to-run ZIP** · Extract into a private folder on a trusted machine with Node.js 24. On Windows, double-click **Start NOESIS.cmd**. On other systems run `node serve.mjs` from this folder. Leave the terminal open. Ctrl+C stops the service. The ZIP includes the client and service builds.
 
