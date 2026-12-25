@@ -38,7 +38,7 @@ export async function mongoCatalog() {
   const { MongoClient } = await import("mongodb");
   const client = new MongoClient(uri, {
     serverSelectionTimeoutMS: 5000,
-    timeoutMS: 12000,
+    socketTimeoutMS: 12000,
   });
   try {
     const cursor = client
@@ -47,6 +47,8 @@ export async function mongoCatalog() {
       .find(
         { public: true, provider: "Crossref" },
         {
+          signal: AbortSignal.timeout(12000),
+          maxTimeMS: 10000,
           projection: {
             _id: 0,
             public: 1,

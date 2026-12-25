@@ -1,3 +1,4 @@
+import studySettings from "../data/study.json" with { type: "json" };
 import { z } from "zod";
 
 // Local East, North, Up coordinates, in metres. Version all constants with the model.
@@ -36,9 +37,12 @@ export const solarMethod =
   "NOAA GML fractional-year declination at noon on day 15, held constant for the day. Local apparent solar time. Projected shadow clipped to the path.";
 const rad = Math.PI / 180;
 export function midmonth(index: number) {
-  const jan = Date.UTC(2021 + Math.floor(index / 12), 0, 1);
-  const days = (Date.UTC(2022 + Math.floor(index / 12), 0, 1) - jan) / 86400000;
-  const day = Date.UTC(2021, index, 15);
+  const jan = Date.UTC(studySettings.firstYear + Math.floor(index / 12), 0, 1);
+  const days =
+    (Date.UTC(studySettings.firstYear + 1 + Math.floor(index / 12), 0, 1) -
+      jan) /
+    86400000;
+  const day = Date.UTC(studySettings.firstYear, index, 15);
   const g = (Math.PI * 2 * ((day - jan) / 86400000)) / days;
   const declination =
     (0.006918 -

@@ -7,6 +7,7 @@ import {
   type Scenario,
 } from "./shadowModel.ts";
 import { z } from "zod";
+import studySettings from "../data/study.json" with { type: "json" };
 import bay from "../data/bay.json" with { type: "json" };
 
 export const atlasSource = {
@@ -28,6 +29,34 @@ export type County = {
   y: number;
   tenths: (number | null)[];
 };
+export const firstYear = studySettings.firstYear;
+export const monthCount = counties[0].tenths.length;
+export const years = Array.from(
+  { length: Math.ceil(monthCount / 12) },
+  (_, i) => firstYear + i,
+);
+export const periodLabel = firstYear + "–" + years.at(-1);
+const stamp = atlasSource.climate.slice(-8);
+export const releaseDate = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "long",
+  timeZone: "UTC",
+}).format(
+  Date.UTC(+stamp.slice(0, 4), +stamp.slice(4, 6) - 1, +stamp.slice(6)),
+);
+export const initialCounty = studySettings.county;
+export const initialMonth =
+  (studySettings.year - firstYear) * 12 + studySettings.month - 1;
+if (
+  !counties.some((c) => c.code === initialCounty) ||
+  !Number.isInteger(initialMonth) ||
+  studySettings.month < 1 ||
+  studySettings.month > 12 ||
+  monthCount % 12 !== 0 ||
+  initialMonth < 0 ||
+  initialMonth >= monthCount ||
+  counties.some((c) => c.tenths.length !== monthCount)
+)
+  throw Error("Check the Atlas date range.");
 export const months = [
   "January",
   "February",
@@ -43,7 +72,7 @@ export const months = [
   "December",
 ];
 export const when = (index: number) =>
-  months[index % 12] + " " + (2021 + Math.floor(index / 12));
+  months[index % 12] + " " + (firstYear + Math.floor(index / 12));
 export const area = (code: string) => counties.find((c) => c.code === code);
 export const toUnit = (tenths: number, unit: "F" | "C") =>
   unit === "F" ? tenths / 10 : (tenths - 320) / 18;
@@ -52,7 +81,10 @@ export const formatTemp = (tenths: number, unit: "F" | "C") =>
 export const siteSchema = z
   .object({
     code: z.string().regex(/^06\d{3}$/),
-    index: z.int().min(0).max(59),
+    index: z
+      .int()
+      .min(0)
+      .max(monthCount - 1),
     unit: z.enum(["F", "C"]),
     tenths: z.int(),
     climate: z.literal(atlasSource.climate),
@@ -130,7 +162,7 @@ export const siteCitation = (s: Site, study?: Scenario) =>
     atlasSource.rights,
   ].join(" · ");
 export function historic(index: number, now = new Date()) {
-  return now.getTime() >= Date.UTC(2021, index + 2, 1);
+  return now.getTime() >= Date.UTC(firstYear, index + 2, 1);
 }
 export type Shapes = [string, string][];
 export function joinLayer(

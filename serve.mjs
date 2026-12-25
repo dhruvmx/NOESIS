@@ -76,7 +76,7 @@ const server = createServer(async (req, res) => {
           catalogRequest = mongoCatalog();
         }
         data = await catalogRequest;
-        provider = "MongoDB Atlas";
+        provider = "MongoDB";
       } catch {
         provider = "Crossref snapshot (database unavailable)";
       }

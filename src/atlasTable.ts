@@ -1,5 +1,7 @@
 import {
   area,
+  firstYear,
+  periodLabel,
   atlasSource,
   counties,
   toUnit,
@@ -25,7 +27,7 @@ export function atlasTable(slice: AtlasSlice, root: string): Dataset {
     { name: trend ? "County" : "Month", unit: "", type: "Text" },
   ];
   const date = (n: number) =>
-    String(2021 + Math.floor(n / 12)) +
+    String(firstYear + Math.floor(n / 12)) +
     "-" +
     String((n % 12) + 1).padStart(2, "0");
   const value = (v: number | null) =>
@@ -37,7 +39,7 @@ export function atlasTable(slice: AtlasSlice, root: string): Dataset {
         .sort((a, b) => b.tenths[index]! - a.tenths[index]!)
         .map((c) => [c.name, value(c.tenths[index]), c.code, date(index)]);
   const scope = trend
-    ? county.name + " · 2021–2025"
+    ? county.name + " · " + periodLabel
     : when(index) +
       (minimum === -500 ? "" : " · ≥ " + formatTemp(minimum, unit));
   return {
@@ -48,7 +50,7 @@ export function atlasTable(slice: AtlasSlice, root: string): Dataset {
     edits: {},
     file:
       "bay-highs-" +
-      (trend ? code + "-2021-2025" : date(index)) +
+      (trend ? code + "-" + periodLabel.replace("–", "-") : date(index)) +
       "-" +
       unit +
       ".csv",

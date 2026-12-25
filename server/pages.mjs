@@ -1,5 +1,8 @@
 import {
   atlasSource,
+  initialCounty,
+  initialMonth,
+  releaseDate,
   observation,
   siteCitation,
   counties,
@@ -20,7 +23,7 @@ const link = (path, label, cls = "") =>
   '<a class="go ' + cls + '" href="' + path + '">' + esc(label) + icon + "</a>";
 const brand =
   '<a href="/" aria-label="NOESIS workspace home" class="brand"><img alt="" src="/mark.svg" width="30" height="30">NOESIS</a>';
-const month = 42;
+const month = initialMonth;
 const period = when(month);
 const ref = (code) => ({
   kind: "Atlas",
@@ -32,7 +35,7 @@ const ranked = counties
   .sort((a, b) => b.value - a.value);
 const hottest = ranked[0],
   coolest = ranked.at(-1),
-  focus = ranked.find((c) => c.code === "06001") ?? hottest;
+  focus = ranked.find((c) => c.code === initialCounty) ?? hottest;
 export const example = {
   title: `Where was the Bay Area hottest in ${period}?`,
   paragraphs: [
@@ -153,9 +156,11 @@ export function asMarkdown(snapshot) {
   );
 }
 function chart() {
+  const floor = Math.floor(coolest.value / 10) * 10;
+  const ceiling = Math.max(floor + 10, Math.ceil(hottest.value / 10) * 10);
   return `<figure class="chart"><figcaption>Mean daily high <span>${period} · °F</span></figcaption>
- <table><thead><tr><th>County</th><th>Temperature (°F)</th></tr></thead><tbody>${ranked.map((r) => `<tr><th scope="row">${r.name}</th><td><i aria-hidden="true" style="--size:${((r.value - 70) / 30) * 100}%"></i>${r.value.toFixed(1)}</td></tr>`).join("")}</tbody></table>
- <small>Bars start at 70 °F. Source · NOAA NCEI nClimDiv, December 2026 release.</small></figure>`;
+ <table><thead><tr><th>County</th><th>Temperature (°F)</th></tr></thead><tbody>${ranked.map((r) => `<tr><th scope="row">${r.name}</th><td><i aria-hidden="true" style="--size:${((r.value - floor) / (ceiling - floor)) * 100}%"></i>${r.value.toFixed(1)}</td></tr>`).join("")}</tbody></table>
+ <small>Bars start at ${floor} °F. Source · NOAA NCEI nClimDiv, ${releaseDate} release.</small></figure>`;
 }
 export function renderReport(origin, snapshot, slug) {
   const demo = slug === "bay-area-heat",

@@ -14,7 +14,7 @@ Refresh or extend the sample with `npm run catalog -- "industrial design" "open 
 
 The optional application adapter reads only a dedicated public catalogue. It never copies the private SQLite workspace into MongoDB. A chat plugin session cannot supply permanent runtime credentials to a deployed app.
 
-Use a read-only database identity limited to one reviewed collection. Set `NOESIS_MONGODB_URI`, `NOESIS_MONGODB_DATABASE` and `NOESIS_MONGODB_COLLECTION` in the server environment. Install the locked dependencies before enabling this option. Keep credentials out of the client, repository and screenshots. Documents must use the same public metadata structure as data/catalog.json with an additional Boolean `public` set to true. Only Crossref records are accepted. The service checks metadata, removes duplicate DOIs and limits the response to 10,000 input documents and 16 MB before serialization. It caches the request for five minutes. A failed connection shows a labelled snapshot fallback. Validate live access against the intended cluster before relying on this setting.
+Use a read-only database identity limited to one reviewed collection. Set `NOESIS_MONGODB_URI`, `NOESIS_MONGODB_DATABASE` and `NOESIS_MONGODB_COLLECTION` in the server environment. Install the locked dependencies before enabling this option. Keep credentials out of the client, repository and screenshots. Documents must use the same public metadata structure as data/catalog.json with an additional Boolean `public` set to true. Only Crossref records are accepted. The service checks metadata, removes duplicate DOIs and limits the response to 10,000 input documents and 16 MB before serialization. It caches the request for five minutes. A failed connection shows a labelled snapshot fallback. The driver was checked against a simulated MongoDB endpoint with the full catalogue. Validate live access against the intended cluster before relying on this setting.
 
 ## 2. Import and recovery
 
@@ -36,7 +36,7 @@ Rebuild with `python tools/prepare_terrain.py` and Pillow. [Mapzen terrain tiles
 
 ## 5. Landing and public release
 
-The [CloakGPT reference](https://www.cloakgpt.ca/) informed the short introduction, paired calls to action and hands-on demo. NOESIS uses its own existing typography, colours, research examples and script-free controls. The data and citations come from the same source as the worked example. Local preview pages remain excluded from indexing.
+The [CloakGPT reference](https://www.cloakgpt.ca/) informed the short introduction, paired calls to action and hands-on demo. NOESIS uses its own existing typography, colours, research examples and script-free controls. The data and citations come from the same source as the worked example. Set the starting county and calendar month in data/study.json. The first year describes the source dataset and must stay synchronized with it. Release labels, year options, temperature comparisons and chart bounds derive from the data. Local preview pages remain excluded from indexing.
 
 To stage a static site, configure distinct bare HTTPS origins in `NOESIS_SITE_ORIGIN` and `NOESIS_WORKSPACE_ORIGIN`. Run `npm run site` after building. It creates a new public-site directory and refuses to overwrite an existing directory. The allowlist contains two HTML pages, sitemap, robots file, font, illustration and mark. It never opens an account database. Confirm that the workspace origin actually offers the linked features, review the example rights and decide on hosting before publishing.
 

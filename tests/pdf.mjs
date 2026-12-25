@@ -1,13 +1,17 @@
 // Minimal original test PDFs. Text and image-only pages exercise different parser paths.
-export function pdf(readable = true) {
+export function pdf(readable = true, scan) {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>",
   ];
   for (const n of [1, 2]) {
-    const data = readable
-      ? "BT /F1 14 Tf 10 90 Td (Evidence on page " + n + ".) Tj ET"
-      : "10 10 100 100 re f";
+    const data = scan
+      ? "q 300 0 0 100 0 50 cm BI /W 900 /H 300 /CS /DeviceGray /BPC 8 /F /ASCIIHexDecode ID\n" +
+        scan +
+        ">\nEI Q"
+      : readable
+        ? "BT /F1 14 Tf 10 90 Td (Evidence on page " + n + ".) Tj ET"
+        : "10 10 100 100 re f";
     objects.push(
       "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents " +
         (n * 2 + 2) +

@@ -26,6 +26,7 @@ for (const subject of subjects) {
       signal: AbortSignal.timeout(50000),
     });
     if (!response.ok) {
+      process.exitCode = 1;
       console.error(subject, response.status);
       if (response.status === 429) break;
       continue;
@@ -54,6 +55,7 @@ for (const subject of subjects) {
     if (n)
       await writeFile(target, JSON.stringify([...records.values()]) + "\n");
   } catch (e) {
+    process.exitCode = 1;
     console.error(subject, e.message);
   }
   await delay(1200);

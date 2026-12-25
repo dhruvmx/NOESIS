@@ -260,7 +260,24 @@ test("Local OCR produces an editable transcript without contacting a third party
   p.on("request", (r) => {
     if (r.url().startsWith("https:")) requests.push(r.url());
   });
-  await file(p, "survey.pdf", pdf(), "application/pdf");
+  const pixels = await p.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 300;
+    const g = canvas.getContext("2d");
+    g.fillStyle = "white";
+    g.fillRect(0, 0, 900, 300);
+    g.fillStyle = "black";
+    g.font = "64px sans-serif";
+    g.fillText("Evidence on paper", 80, 165);
+    const bytes = g.getImageData(0, 0, 900, 300).data;
+    let hex = "";
+    for (let i = 0; i < bytes.length; i += 4)
+      hex += bytes[i].toString(16).padStart(2, "0");
+    return hex;
+  });
+  await file(p, "survey.pdf", pdf(false, pixels), "application/pdf");
+  await expect(p.getByRole("alert")).toContainText("No selectable text");
   await click(p, "Recognize scanned PDF");
   const text = p.getByRole("textbox", { name: "Transcript page 1" });
   await expect(text).toHaveValue(/Evidence/i, { timeout: 20000 });
@@ -269,9 +286,23 @@ test("Local OCR produces an editable transcript without contacting a third party
   await expect(p.locator(".save")).toHaveText("Saved");
   await click(p, "Open survey · OCR transcript");
   await expect(p.locator(".sourceText")).toHaveText("Reviewed evidence");
+  await p.getByRole("combobox", { name: "Transcript page" }).selectOption("2");
+  await expect(p.locator(".sourceText")).toContainText("Evidence");
+  await click(p, "Select whole passage");
+  await click(p, "Save highlight");
+  await expect(p.locator(".save")).toHaveText("Saved");
+  const restored = JSON.parse(await saveProject(p));
+  expect(
+    restored.project.items.some(
+      (i) => i.anchor?.page === 2 && i.anchor.quote.includes("Evidence"),
+    ),
+  ).toBe(true);
   expect(requests).toEqual([]);
 });
-
+async function saveProject(p) {
+  await click(p, "Export");
+  return save(p, /Private project backup/);
+}
 test("Local batch survives reload, skips duplicates and imports both sources together", async ({
   page: p,
 }) => {

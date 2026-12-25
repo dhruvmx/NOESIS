@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Table2, ChevronDown } from "lucide-react";
 import { Button } from "./interaction";
-import { area, when, type Site } from "./atlasModel";
+import { area, when, periodLabel, monthCount, type Site } from "./atlasModel";
 import { atlasTable } from "./atlasTable";
 import { type AtlasSlice } from "./tableModel";
 import { item, uid } from "./domain";
@@ -60,7 +60,7 @@ export function AtlasTransfer({
         throw Error("Make room in the project before saving.");
       const title =
         (mode === "trend"
-          ? area(code)!.name + " · 2021–2025"
+          ? area(code)!.name + " · " + periodLabel
           : when(index) +
             " · " +
             count +
@@ -107,9 +107,9 @@ export function AtlasTransfer({
         <ChevronDown />
       </summary>
       <p>
-        Save the filtered month or all 60 months for one county. Values use the
-        displayed precision in °{unit}. Repeating a selection reopens the saved
-        original.
+        Save the filtered month or all {monthCount} months for one county.
+        Values use the displayed precision in °{unit}. Repeating a selection
+        reopens the saved original.
       </p>
       <Button
         variant="outline"
@@ -124,7 +124,7 @@ export function AtlasTransfer({
         disabled={busy || !ready}
         onClick={() => send("trend")}
       >
-        {area(code)!.name} · 2021–2025
+        {area(code)!.name} · {periodLabel}
         <ArrowRight />
       </Button>
       {busy && <p role="status">Checking the table and workspace…</p>}

@@ -252,6 +252,26 @@ export function Reader({
           (!isSource || i.pages) && <Prose text={i.body} />}
         {isSource && original !== undefined && (
           <section>
+            {!i.pdf && i.pages && i.pages.length > 1 && (
+              <label>
+                Transcript page
+                <select
+                  value={page}
+                  onChange={(e) => {
+                    setPage(+e.target.value);
+                    setQuote(undefined);
+                    note("");
+                    warn("");
+                  }}
+                >
+                  {i.pages.map((_, n) => (
+                    <option key={n} value={n + 1}>
+                      Page {n + 1} of {i.pages!.length}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {(i.pdf || i.file?.toLowerCase().endsWith(".pdf")) && (
               <div className="editions">
                 {editions.length > 1 && (
@@ -283,7 +303,8 @@ export function Reader({
                 )}
                 {!i.pdf && (
                   <small>
-                    Stage 1 saved text only. The original PDF is unavailable.
+                    This source contains text only. The original PDF is
+                    unavailable.
                   </small>
                 )}
               </div>

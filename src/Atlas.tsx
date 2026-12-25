@@ -13,6 +13,12 @@ import {
 import {
   area,
   atlasSource as src,
+  firstYear,
+  years,
+  monthCount,
+  initialCounty,
+  initialMonth,
+  releaseDate,
   band,
   counties,
   formatTemp,
@@ -105,7 +111,7 @@ const palette = [
   "#d9604f",
 ];
 const paint = (value: number) => palette[band(value)];
-const years = [2021, 2022, 2023, 2024, 2025];
+
 function CountyMap({
   site,
   select,
@@ -338,8 +344,8 @@ export default function Atlas(ctx: GeoProps) {
   const [studying, study] = useState(
     !!record?.study || ctx.initial === "shadows",
   );
-  const [code, pick] = useState(start?.code ?? "06001"),
-    [index, choose] = useState(start?.index ?? 42);
+  const [code, pick] = useState(start?.code ?? initialCounty),
+    [index, choose] = useState(start?.index ?? initialMonth);
   const [unit, units] = useState<Site["unit"]>(start?.unit ?? "F"),
     [minimum, limit] = useState<number>(slice?.minimum ?? -500);
   const [sort, sortBy] = useState<"high" | "low" | "az" | "za">("high");
@@ -365,7 +371,7 @@ export default function Atlas(ctx: GeoProps) {
         back={() => study(false)}
       />
     );
-  const year = 2021 + Math.floor(index / 12);
+  const year = firstYear + Math.floor(index / 12);
   const value = (v: number) => formatTemp(v, unit);
   return (
     <div className="geoPage">
@@ -373,7 +379,7 @@ export default function Atlas(ctx: GeoProps) {
         <div className="geoHeading">
           <div>
             <h2>Bay Area heat</h2>
-            <p>Mean daily high across nine counties</p>
+            <p>Mean daily high across {counties.length} counties</p>
           </div>
           <div className="geoTools">
             <select
@@ -412,7 +418,7 @@ export default function Atlas(ctx: GeoProps) {
                   aria-label="Observation year"
                   value={year}
                   onChange={(e) =>
-                    choose((+e.target.value - 2021) * 12 + (index % 12))
+                    choose((+e.target.value - firstYear) * 12 + (index % 12))
                   }
                 >
                   {years.map((y) => (
@@ -450,7 +456,7 @@ export default function Atlas(ctx: GeoProps) {
                   key={m}
                   title={m}
                   aria-pressed={index % 12 === k}
-                  onClick={() => choose((year - 2021) * 12 + k)}
+                  onClick={() => choose((year - firstYear) * 12 + k)}
                 >
                   {m.slice(0, 3)}
                 </button>
@@ -566,8 +572,8 @@ export default function Atlas(ctx: GeoProps) {
             in Fahrenheit. Values in Celsius are rounded after conversion.
           </p>
           <p>
-            <strong>Temperature</strong> · NOAA NCEI nClimDiv, January 2021
-            through December 2025. Release 7 December 2026.{" "}
+            <strong>Temperature</strong> · NOAA NCEI nClimDiv, {when(0)} through{" "}
+            {when(monthCount - 1)}. Release {releaseDate}.{" "}
             <a href={src.url} target="_blank" rel="noreferrer">
               {src.climate}
             </a>
@@ -595,8 +601,8 @@ export default function Atlas(ctx: GeoProps) {
           </p>
         </details>
         <small className="sourceLine">
-          {historic(index) ? "Historical snapshot · " : ""}NOAA NCEI · 7 Dec
-          2026 release · Public domain · Values may be revised
+          {historic(index) ? "Historical snapshot · " : ""}NOAA NCEI ·{" "}
+          {releaseDate} release · Public domain · Values may be revised
         </small>
       </div>
     </div>

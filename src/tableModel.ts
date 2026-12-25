@@ -1,3 +1,4 @@
+import { monthCount } from "./atlasModel.ts";
 import { z } from "zod";
 const line = (n: number) =>
   z
@@ -20,7 +21,10 @@ export const formatSchema = z.object({
 const atlasSlice = z
   .object({
     code: z.string().regex(/^06\d{3}$/),
-    index: z.int().min(0).max(59),
+    index: z
+      .int()
+      .min(0)
+      .max(monthCount - 1),
     unit: z.enum(["C", "F"]),
     minimum: z.union([
       z.literal(-500),
