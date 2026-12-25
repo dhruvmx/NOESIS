@@ -1,3 +1,4 @@
+import { ImportQueue } from "./ImportQueue";
 import { NoteEditor } from "./NoteEditor";
 import { useRef, useState, useEffect, type ReactNode } from "react";
 import { Upload, BookOpen, RotateCcw } from "lucide-react";
@@ -287,6 +288,8 @@ export function LinkForm({
   );
 }
 export function ItemForm({
+  update,
+  toast,
   csv,
   privateMode,
   p,
@@ -303,6 +306,10 @@ export function ItemForm({
   type: TaskName;
   group: string;
 }) {
+  const [batch, queue] = useState<File[]>([]);
+  const [selectionVersion, bump] = useState(0);
+  const [scan, scanFile] = useState<File>();
+  const [ocr, reviewScan] = useState(false);
   const draftKey = "noesis:note:" + p.id + ":" + (i?.id || "new");
   const [draft, restoreNote] = useState(() =>
     privateMode ? undefined : getDraft(draftKey),
@@ -431,13 +438,36 @@ export function ItemForm({
           Choose a PDF, Markdown, TXT or image
           <input
             type="file"
+            multiple={!privateMode}
             data-first
             disabled={!!busy}
             accept=".pdf,.txt,.md,.markdown,.jpeg,.jpg,.webp,.png"
             onChange={(e) => {
-              const f = e.target.files?.[0];
+              const files = Array.from(e.target.files ?? []);
+              const f = files[0];
               if (!f) return;
+              e.target.value = "";
               loaded(undefined);
+              fail("");
+              warn("");
+              queue([]);
+              if (!privateMode && files.length > 1) {
+                scanFile(undefined);
+                reviewScan(false);
+                name("");
+                if (
+                  files.length > 20 ||
+                  files.reduce((a, b) => a + b.size, 0) > 60 * 1024 * 1024
+                ) {
+                  fail("Choose up to 20 files totalling at most 60 MiB.");
+                  return;
+                }
+                bump((v) => v + 1);
+                queue(files);
+                return;
+              }
+              scanFile(/\.pdf$/i.test(f.name) ? f : undefined);
+              reviewScan(false);
               name("");
               void run(async (signal) => {
                 const entry = await parseFile(f, signal, progress);
@@ -456,6 +486,68 @@ export function ItemForm({
           Up to 25 MiB and 200 pages per PDF, 60 MiB per project. Other files up
           to 5 MiB.
         </small>
+        {!privateMode && !busy && !file && !scan && (
+          <>
+            <small>Choose multiple files to review a batch of up to 20.</small>
+            <ImportQueue
+              key={selectionVersion}
+              files={batch}
+              p={p}
+              update={update}
+              toast={toast}
+              group={collection}
+              clear={() => queue([])}
+              close={close}
+            />
+          </>
+        )}
+        {scan && !busy && !ocr && (
+          <div>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() =>
+                run(async (signal) => {
+                  const { transcribe } = await import("./ocr");
+                  signal.throwIfAborted();
+                  const result = await transcribe(scan, signal, progress);
+                  signal.throwIfAborted();
+                  loaded(result);
+                  name(result.title);
+                  reviewScan(true);
+                })
+              }
+            >
+              Recognize scanned PDF
+            </button>
+            <small>
+              English · up to 20 pages. Processed locally. Save a reviewed
+              transcript only. Keep the original separately.
+            </small>
+          </div>
+        )}
+        {ocr && file?.pages && (
+          <div>
+            <p>
+              Check each page against the original before adding the transcript.
+            </p>
+            {file.pages.map((value, n) => (
+              <label key={n}>
+                Transcript page {n + 1}
+                <textarea
+                  rows={5}
+                  value={value}
+                  maxLength={100000}
+                  onChange={(e) => {
+                    const pages = file.pages!.slice();
+                    pages[n] = e.target.value;
+                    loaded({ ...file, pages });
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+        )}
         <button className="row" type="button" onClick={csv}>
           Import CSV in Data lab
         </button>
@@ -697,7 +789,11 @@ export function ItemForm({
       <Footer
         close={close}
         disabled={
-          !!(isNote && draft) || !!busy || !title.trim() || (isFile && !file)
+          (ocr && !file?.pages?.some((v) => v.trim())) ||
+          !!(isNote && draft) ||
+          !!busy ||
+          !title.trim() ||
+          (isFile && !file)
         }
         label={
           dup

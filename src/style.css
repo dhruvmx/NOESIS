@@ -1720,3 +1720,19 @@ button.homeBrand:hover:not(:disabled) {
 .noteEditor pre {
   white-space: pre-wrap;
 }
+
+.fileQueue {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.fileQueue ol {
+  margin: 0;
+  padding-left: 22px;
+  max-height: 260px;
+  overflow: auto;
+}
+.fileQueue li {
+  padding: 6px 0;
+  font-size: 14px;
+}

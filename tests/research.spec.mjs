@@ -251,3 +251,48 @@ test("Inline note formatting preserves selections and previews safe Markdown", a
   await click(p, "Open Route plan");
   await expect(p.locator(".prose em")).toHaveText("Survey");
 });
+
+test("Local OCR produces an editable transcript without contacting a third party", async ({
+  page: p,
+}) => {
+  await open(p);
+  const requests = [];
+  p.on("request", (r) => {
+    if (r.url().startsWith("https:")) requests.push(r.url());
+  });
+  await file(p, "survey.pdf", pdf(), "application/pdf");
+  await click(p, "Recognize scanned PDF");
+  const text = p.getByRole("textbox", { name: "Transcript page 1" });
+  await expect(text).toHaveValue(/Evidence/i, { timeout: 20000 });
+  await text.fill("Reviewed evidence");
+  await click(p, "Add to project");
+  await expect(p.locator(".save")).toHaveText("Saved");
+  await click(p, "Open survey · OCR transcript");
+  await expect(p.locator(".sourceText")).toHaveText("Reviewed evidence");
+  expect(requests).toEqual([]);
+});
+
+test("Local batch survives reload, skips duplicates and imports both sources together", async ({
+  page: p,
+}) => {
+  await open(p);
+  await click(p, "Import image or document");
+  await p.locator("input[type=file]").setInputFiles(
+    ["first", "second", "first"].map((v, i) => ({
+      name: "field" + i + ".txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(v),
+    })),
+  );
+  await click(p, "Save queue locally");
+  await expect(button(p, "Clear saved queue")).toBeVisible();
+  await p.reload();
+  await click(p, "Import image or document");
+  await click(p, "Resume queue");
+  await expect(p.locator(".fileQueue")).toContainText("Already included");
+  await click(p, "Clear saved queue");
+  await click(p, "Import 2 files");
+  await expect(p.locator(".save")).toHaveText("Saved");
+  await expect(button(p, "Open field0")).toHaveCount(1);
+  await expect(button(p, "Open field1")).toHaveCount(1);
+});

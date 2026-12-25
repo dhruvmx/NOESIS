@@ -41,7 +41,9 @@ export async function extract(
       page.cleanup();
     }
     if (!pages.some((s) => s.trim()))
-      throw Error("No selectable text found. Run OCR on this document first.");
+      throw Error(
+        "No selectable text found. Use Recognize scanned PDF below for OCR.",
+      );
     return pages;
   } finally {
     clearTimeout(timer);
