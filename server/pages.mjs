@@ -21,7 +21,7 @@ const icon =
   '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>';
 const link = (path, label, cls = "") =>
   '<a class="go ' + cls + '" href="' + path + '">' + esc(label) + icon + "</a>";
-const brand =
+const workspaceBrand =
   '<a href="/" aria-label="NOESIS workspace home" class="brand"><img alt="" src="/mark.svg" width="30" height="30">NOESIS</a>';
 const month = initialMonth;
 const period = when(month);
@@ -62,6 +62,9 @@ function page(
   article = false,
   review = false,
 ) {
+  const brand = article
+    ? workspaceBrand
+    : '<a href="/preview/" aria-label="NOESIS home" class="brand"><img alt="" src="/mark.svg" width="30" height="30">NOESIS</a>';
   const url = esc(origin + path);
   const clean = esc(title);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${clean}</title>

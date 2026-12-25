@@ -189,6 +189,7 @@ test("Static export allowlists the landing page and example with configured orig
     "sitemap.xml",
   ]);
   const body = await readFile(join(dir, "index.html"), "utf8");
+  assert.equal(body.match(/href="\/" aria-label="NOESIS home"/g)?.length, 2);
   assert.ok(body.includes('href="https://app.example/?discover"'));
   assert.ok(body.includes('href="/example/#source-3"'));
   assert.ok(body.includes('rel="canonical" href="https://site.example/"'));

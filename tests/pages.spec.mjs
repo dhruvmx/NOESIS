@@ -198,3 +198,16 @@ test("Landing demo shows the cited data and brief without scripts at phone width
     await p.close();
   }
 });
+
+test("Landing brand returns home and workspace action stays separate", async ({
+  page: p,
+}) => {
+  await p.goto("/preview/#demo");
+  await p.locator("header .brand img").click();
+  await expect(p).toHaveURL(/\/preview\/$/);
+  await p.goto("/preview/#faq");
+  await p.locator("footer .brand").press("Enter");
+  await expect(p).toHaveURL(/\/preview\/$/);
+  await p.getByRole("link", { name: "Open workspace" }).click();
+  await expect(button(p, "Canvas")).toBeVisible();
+});
