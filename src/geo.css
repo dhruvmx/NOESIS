@@ -28,7 +28,7 @@
 .geoButtons,
 .geoReadout h3,
 .geoReadout > div,
-.geoMethod summary,
+:is(.geoMethod, .relief) summary,
 .geoMonths {
   display: flex;
   align-items: center;
@@ -372,11 +372,11 @@
   border-radius: 3px;
   box-shadow: inset 0 0 0 1px #0001;
 }
-.geoMethod {
+:is(.geoMethod, .relief) {
   margin-top: 12px;
   max-width: 800px;
 }
-.geoMethod summary {
+:is(.geoMethod, .relief) summary {
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
@@ -384,21 +384,21 @@
   width: max-content;
   max-width: 100%;
 }
-.geoMethod svg {
+:is(.geoMethod, .relief) summary svg {
   width: 16px;
   color: var(--purple);
   transition: rotate 160ms ease;
 }
-.geoMethod[open] svg:last-child {
+:is(.geoMethod, .relief)[open] summary svg:last-child {
   rotate: 180deg;
 }
-.geoMethod p,
+:is(.geoMethod, .relief) p,
 .sourceLine {
   color: var(--dim);
   font-size: 13px;
   margin: 4px 0 10px;
 }
-.geoMethod a {
+:is(.geoMethod, .relief) a {
   color: var(--purple);
 }
 .geoRecord small {
@@ -536,4 +536,34 @@
 }
 .atlasTransfer [role="alert"] {
   color: var(--pink);
+}
+
+.relief .terrainBody > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--panel);
+  border-radius: 16px;
+}
+.terrainBody label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.terrainBody input {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--action);
+}
+.terrainBody table {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+.terrainBody td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
 }

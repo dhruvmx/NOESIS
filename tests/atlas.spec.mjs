@@ -175,3 +175,19 @@ test("Atlas selection round-trips through Data lab, Notebook and backup", async 
     await q.close();
   }
 });
+
+test("Terrain follows county selection and exposes the same cross section as a table", async ({
+  page: p,
+}) => {
+  await p.goto("/?atlas");
+  await p.locator(".relief > summary").click();
+  await p.getByRole("slider", { name: /Cross section/ }).press("Home");
+  await expect(p.locator(".terrainBody")).toContainText("north");
+  await p.locator(".terrainBody summary").click();
+  await expect(p.locator(".terrainBody tbody tr")).toHaveCount(33);
+  await hit(p, "San Francisco");
+  await expect(p.locator(".relief > summary")).toContainText("San Francisco");
+  await p.setViewportSize({ width: 320, height: 840 });
+  await fits(p);
+  await inspect(p);
+});

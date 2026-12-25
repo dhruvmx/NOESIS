@@ -141,3 +141,18 @@ test("Atlas imports preserve FIPS, units, filters and original observations", ()
   sheet.raw = sheet.raw.replace("23.7", "23.8");
   assert.throws(check, /Atlas source changed/);
 });
+
+test("Every terrain grid joins exactly one county and contains finite elevation samples", () => {
+  const tiles = JSON.parse(readFileSync("data/terrain.json", "utf8"));
+  assert.deepEqual(
+    tiles.map((t) => t.code),
+    counties.map((c) => c.code),
+  );
+  for (const t of tiles) {
+    assert.ok(Math.abs(t.lat - area(t.code).latitude) < 0.01);
+    assert.equal(t.values.length, 33);
+    assert.ok(
+      t.values.every((row) => row.length === 33 && row.every(Number.isFinite)),
+    );
+  }
+});

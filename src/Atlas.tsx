@@ -1,3 +1,4 @@
+import { Terrain } from "./Terrain";
 import { AtlasTransfer } from "./AtlasTransfer";
 import { useEffect, useState } from "react";
 import {
@@ -554,6 +555,7 @@ export default function Atlas(ctx: GeoProps) {
             )}
           </section>
         </div>
+        {selected && <Terrain code={site.code} />}
         <details className="geoMethod" open={!!start}>
           <summary>
             <Database /> Sources and method <ChevronDown />
