@@ -6,6 +6,9 @@ export default defineConfig({
     ssr: "server/api.mjs",
     outDir: "server-build",
     emptyOutDir: true,
-    rolldownOptions: { output: { entryFileNames: "api.mjs" } },
+    rolldownOptions: {
+      external: ["mongodb"],
+      output: { entryFileNames: "api.mjs" },
+    },
   },
 });

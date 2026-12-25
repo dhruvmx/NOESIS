@@ -25,12 +25,11 @@ import {
   type Collection,
 } from "./providers";
 import { parseFile, type Batch } from "./library";
-import { sourceRecord } from "./bibliography";
+import { Catalog } from "./Catalog";
 import { Result, ReviewList, Shelf, when, type Props } from "./Review";
-import examples from "./reading-list.json";
+
 import "./discovery.css";
 
-const sample = examples.map((e) => sourceRecord.parse(e));
 function useRequest() {
   const ref = useRef<AbortController | null>(null);
   const [busy, working] = useState(""),
@@ -121,7 +120,7 @@ function Crossref({ ctx }: { ctx: Props }) {
     retry(undefined);
   };
   const filtered = !!(query.from || query.to || query.kind);
-  const list = results?.rows ?? sample;
+  const list = results?.rows ?? [];
   return (
     <>
       <form
@@ -225,29 +224,28 @@ function Crossref({ ctx }: { ctx: Props }) {
       )}
       <div className="discoveryColumns">
         <section className="resultSection">
-          <div className="reviewTop">
-            <h3 ref={heading} tabIndex={-1}>
-              {results ? "Crossref results" : "Reading list"}
-            </h3>
-            {results ? (
-              <button
-                className="bare"
-                onClick={() => {
-                  stop();
-                  display(undefined);
-                  retry(undefined);
-                  set(fresh);
-                }}
-              >
-                Clear results
-              </button>
-            ) : (
-              <small>4 references · Offline</small>
-            )}
-          </div>
-          <p className="resultCaption" role="status">
-            {results
-              ? [
+          {!results ? (
+            <Catalog ctx={ctx} />
+          ) : (
+            <>
+              <div className="reviewTop">
+                <h3 ref={heading} tabIndex={-1}>
+                  Crossref results
+                </h3>
+                <button
+                  className="bare"
+                  onClick={() => {
+                    stop();
+                    display(undefined);
+                    retry(undefined);
+                    set(fresh);
+                  }}
+                >
+                  Clear results
+                </button>
+              </div>
+              <p className="resultCaption" role="status">
+                {[
                   "“" + results.q.text + "”",
                   results.q.kind.replaceAll("-", " "),
                   results.q.from && "from " + results.q.from,
@@ -256,48 +254,50 @@ function Crossref({ ctx }: { ctx: Props }) {
                   when(results.fetched),
                 ]
                   .filter(Boolean)
-                  .join(" · ")
-              : "Street trees and urban heat · Crossref metadata from " +
-                when(sample[0].fetched)}
-          </p>
-          {results && results.skipped > 0 && (
-            <p>{results.skipped} incomplete records omitted on this page.</p>
-          )}
-          {list.map((info, n) => (
-            <Result
-              key={info.fetched + "-" + String(info.entry.id) + "-" + n}
-              ctx={ctx}
-              info={info}
-              index={n}
-            />
-          ))}
-          {!list.length && (
-            <div className="noPapers">
-              <BookOpen />
-              <h4>No readable matches</h4>
-              <p>Try a shorter title, a DOI or a wider date range.</p>
-            </div>
-          )}
-          {results && (
-            <div className="reviewTop pager">
-              <button
-                className="secondary"
-                disabled={!!seconds || !!busy || !results.page}
-                onClick={() => load(results.q, results.page - 1)}
-              >
-                <ArrowLeft />
-                Previous
-              </button>
-              <span>Page {results.page + 1}</span>
-              <button
-                className="secondary"
-                disabled={!!seconds || !!busy || !results.more}
-                onClick={() => load(results.q, results.page + 1)}
-              >
-                Next
-                <ArrowRight />
-              </button>
-            </div>
+                  .join(" · ")}
+              </p>
+              {results && results.skipped > 0 && (
+                <p>
+                  {results.skipped} incomplete records omitted on this page.
+                </p>
+              )}
+              {list.map((info, n) => (
+                <Result
+                  key={info.fetched + "-" + String(info.entry.id) + "-" + n}
+                  ctx={ctx}
+                  info={info}
+                  index={n}
+                />
+              ))}
+              {!list.length && (
+                <div className="noPapers">
+                  <BookOpen />
+                  <h4>No readable matches</h4>
+                  <p>Try a shorter title, a DOI or a wider date range.</p>
+                </div>
+              )}
+              {results && (
+                <div className="reviewTop pager">
+                  <button
+                    className="secondary"
+                    disabled={!!seconds || !!busy || !results.page}
+                    onClick={() => load(results.q, results.page - 1)}
+                  >
+                    <ArrowLeft />
+                    Previous
+                  </button>
+                  <span>Page {results.page + 1}</span>
+                  <button
+                    className="secondary"
+                    disabled={!!seconds || !!busy || !results.more}
+                    onClick={() => load(results.q, results.page + 1)}
+                  >
+                    Next
+                    <ArrowRight />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
         <Shelf items={ctx.p.items} open={(i) => ctx.show("details", i)} />

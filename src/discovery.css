@@ -611,3 +611,30 @@
     display: none;
   }
 }
+
+.browseFields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.browseFields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+.browseFields select,
+.browseFields input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .browseFields {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .browseFields label:first-child {
+    grid-column: 1/-1;
+  }
+}

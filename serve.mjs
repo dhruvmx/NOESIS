@@ -3,6 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { extname } from "node:path";
 const mime = {
   ".html": "text/html",
+  ".gz": "application/gzip",
+  ".wasm": "application/wasm",
   ".svg": "image/svg+xml",
   ".js": "text/javascript",
   ".mjs": "text/javascript",
@@ -14,7 +16,7 @@ const address = "127.0.0.1";
 const port = Number(process.env.NOESIS_PORT || 5185);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw Error("Choose a local port between 1024 and 65535.");
-const { createApi } = await import("./server-build/api.mjs");
+const { createApi, mongoCatalog } = await import("./server-build/api.mjs");
 const api = createApi({
   directory: process.env.NOESIS_DATA || ".noesis",
   origin: "http://" + address + ":" + port,
@@ -23,6 +25,8 @@ const fonts = await readdir(new URL("./dist/assets/", import.meta.url));
 const font = fonts.find((f) =>
   /^dm-sans-latin-wght-normal-[\w-]+\.woff2$/.test(f),
 );
+let catalogRequest,
+  expires = 0;
 const server = createServer(async (req, res) => {
   if (req.url.startsWith("/api/")) return api.handle(req, res);
   const path = req.url.split("?")[0];
@@ -45,8 +49,13 @@ const server = createServer(async (req, res) => {
       : path === "/reader.woff2" && font
         ? "/assets/" + font
         : path;
+  const catalog =
+    /^\/assets\/catalog-[\w-]+\.json$/.test(asset) &&
+    fonts.includes(asset.slice(8));
   const type =
-    asset === "/bay.json" ? "application/json" : mime[extname(asset)];
+    catalog || asset === "/bay.json"
+      ? "application/json"
+      : mime[extname(asset)];
   if (
     req.headers.host !== address + ":" + port ||
     !["HEAD", "GET"].includes(req.method) ||
@@ -58,9 +67,25 @@ const server = createServer(async (req, res) => {
     return;
   }
   try {
-    const body = await readFile(new URL("./dist" + asset, import.meta.url));
+    let data;
+    let provider;
+    if (catalog && process.env.NOESIS_MONGODB_URI) {
+      try {
+        if (!catalogRequest || Date.now() > expires) {
+          expires = Date.now() + 300000;
+          catalogRequest = mongoCatalog();
+        }
+        data = await catalogRequest;
+        provider = "MongoDB Atlas";
+      } catch {
+        provider = "Crossref snapshot (database unavailable)";
+      }
+    }
+    const body =
+      data ?? (await readFile(new URL("./dist" + asset, import.meta.url)));
     res.writeHead(200, {
       "content-type": type,
+      ...(provider ? { "X-Catalog": provider } : {}),
       "cache-control": asset === "/bay.json" ? "no-store" : "no-cache",
       "x-content-type-options": "nosniff",
       "x-frame-options":

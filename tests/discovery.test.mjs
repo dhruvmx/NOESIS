@@ -284,3 +284,12 @@ test("provider cooldowns stop subsequent requests including successful Zotero Ba
     await assert.rejects(search({ text: "trees" }, 0, signal()), Backoff);
   assert.equal(calls.mock.callCount(), 2);
 });
+
+import { publicCatalog } from "../server/catalog.mjs";
+import { readFileSync as readCatalog } from "node:fs";
+test("MongoDB catalogue allows only public metadata and deduplicates DOI", () => {
+  const [a, b] = JSON.parse(readCatalog("data/catalog.json", "utf8"));
+  const row = { ...a, public: true, secret: "private" };
+  assert.deepEqual(publicCatalog([b, row, row]), [a]);
+  assert.throws(() => publicCatalog([b, { ...row, public: false }]));
+});

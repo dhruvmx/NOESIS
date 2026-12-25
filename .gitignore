@@ -16,3 +16,5 @@ private-reference/
 server-build/
 *.sqlite*
 *.db*
+
+public-site/

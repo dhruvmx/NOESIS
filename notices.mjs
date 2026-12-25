@@ -21,6 +21,36 @@ for (const [path, p] of Object.entries(lock)) {
     ? "node_modules/@napi-rs/canvas"
     : path;
   const license = readdirSync(base).find((n) => /^license/i.test(n));
+  if (
+    !license &&
+    ["@tesseract.js-data/eng", "tr46"].includes(name) &&
+    p.license === "MIT"
+  ) {
+    const { author } = JSON.parse(readFileSync(path + "/package.json", "utf8"));
+    notices.push(
+      name +
+        " " +
+        p.version +
+        "\nAuthor: " +
+        author +
+        "\n" +
+        readFileSync("docs/shadcn-license.txt", "utf8").replace(
+          /Copyright \(c\) 2023 shadcn/,
+          "Copyright (c) " + author,
+        ),
+    );
+    continue;
+  }
+  if (!license && name === "idb-keyval" && p.license === "Apache-2.0") {
+    notices.push(
+      name +
+        " " +
+        p.version +
+        " · Jake Archibald\n" +
+        readFileSync("node_modules/tesseract.js-core/LICENSE", "utf8"),
+    );
+    continue;
+  }
   if (!license) throw Error("No notice found for " + name);
   notices.push(
     name + " " + p.version + "\n" + readFileSync(base + "/" + license, "utf8"),
@@ -36,4 +66,14 @@ notices.push(
   "shadcn/ui · adapted Button and Alert components\n" +
     readFileSync("docs/shadcn-license.txt", "utf8"),
 );
-writeFileSync("THIRD-PARTY-NOTICES.txt", notices.join("\n\n"));
+notices.push(
+  "English OCR trained data · Tesseract contributors · Apache 2.0\nhttps://github.com/tesseract-ocr/tessdata_fast\n" +
+    readFileSync("node_modules/tesseract.js-core/LICENSE", "utf8"),
+);
+writeFileSync(
+  "THIRD-PARTY-NOTICES.txt",
+  notices
+    .join("\n\n")
+    .replace(/[ \t]+$/gm, "")
+    .trimEnd() + "\n",
+);

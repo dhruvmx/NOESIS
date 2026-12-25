@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+const catalog = JSON.parse(readFileSync("data/catalog.json", "utf8"));
 const [original] = JSON.parse(
   readFileSync("tests/fixtures/zotero-canopy.json"),
 );
@@ -68,15 +69,24 @@ test("offline discovery uses local selection, one durable identity, citation and
     if (r.url().startsWith("https:")) outgoing.push(r.url());
   });
   await p.goto("/?discover");
-  await expect(p.locator(".citationResult")).toHaveCount(4);
+  await expect(p.locator(".citationResult")).toHaveCount(12);
+  expect(catalog.length).toBeGreaterThan(2000);
+  await hit(p, "Next papers");
+  await expect(p.getByLabel("Catalogue page")).toHaveValue("1");
+  await p
+    .getByRole("combobox", { name: "Topic", exact: true })
+    .selectOption({ label: catalog.at(-1).subject });
+  await fill(p, "Filter papers", "no-matching-title-999999");
+  await expect(p.locator(".citationResult")).toHaveCount(0);
+  await hit(p, "Reset catalogue");
+  await fill(p, "Filter papers", catalog[0].entry.DOI);
+  await expect(p.locator(".citationResult")).toHaveCount(1);
   await p.evaluate(() => document.fonts.ready);
   await shot(p, "stage4-discover");
   await axe(p);
   const first = p.locator(".citationResult").first();
   await first.locator("summary").press("Enter");
-  await expect(first.locator("dl")).toContainText(
-    "10.1016/j.uclim.2024.102147",
-  );
+  await expect(first.locator("dl")).toContainText(catalog[0].entry.DOI);
   await button(first, "Save").press("Enter");
   await saved(p);
   await p.reload();
@@ -84,11 +94,11 @@ test("offline discovery uses local selection, one durable identity, citation and
   await expect(p.locator(".sourceRecord")).toContainText("Reference only");
   await hit(p, "Cite in brief");
   await saved(p);
-  await expect(p.locator(".cite").last()).toContainText("2024");
+  await expect(p.locator(".cite").last()).toContainText(
+    String(catalog[0].entry.issued["date-parts"][0][0]),
+  );
   const list = await download(p, /Source library/);
-  expect(
-    list.filter((e) => e.DOI === "10.1016/j.uclim.2024.102147"),
-  ).toHaveLength(1);
+  expect(list.filter((e) => e.DOI === catalog[0].entry.DOI)).toHaveLength(1);
   expect(outgoing).toEqual([]);
 });
 test("Zotero export preview preserves fields and rejects unsupported records, duplicate DOI, full restore", async ({
